@@ -304,14 +304,14 @@ function renderLine(
   let firstRow = true;
 
   while (nodeId !== undefined) {
-    const rowStartId = nodeId;
+    const rowStartId: number = nodeId;
     const rowStartDepth = depth;
-    const node = tree.nodes[rowStartId];
+    const node: TreeNode = tree.nodes[rowStartId];
     let pairedBlackId: number | undefined;
 
     // Folded, a branching ends the row: its moves go in folds below.
     if (rowStartDepth % 2 === 1 && !(marks.folding && node.children.length > 1)) {
-      const possibleBlackId = node.children[0];
+      const possibleBlackId: number | undefined = node.children[0];
       if (possibleBlackId !== undefined) pairedBlackId = possibleBlackId;
     }
 
@@ -343,7 +343,7 @@ function renderLine(
       ${branches.length ? `<div class="tree-variations">${branches.map((branch) => `<div class="tree-variation">${branch}</div>`).join("")}</div>` : ""}
     `;
 
-    const lastPlayedId = pairedBlackId ?? rowStartId;
+    const lastPlayedId: number = pairedBlackId ?? rowStartId;
     const nextDepth = rowStartDepth + (pairedBlackId === undefined ? 1 : 2);
     if (marks.folding && tree.nodes[lastPlayedId].children.length > 1) {
       html += renderFolds(tree, lastPlayedId, nextDepth, currentId, side, studyStartNodeId, marks);
