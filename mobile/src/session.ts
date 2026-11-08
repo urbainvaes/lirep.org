@@ -22,6 +22,7 @@ const CORRECT_PAUSE_MS = 700;
 const CELEBRATION_MS = 1800;
 const ANSWER_PAUSE_MS = 1500;
 const ROUND_PAUSE_MS = 1500;
+const RESUME_MS = 300;
 
 /** Renders the session; returns what to undo on leaving it. */
 export async function renderSession(app: HTMLElement, id: number): Promise<() => void> {
@@ -41,6 +42,10 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
         <div class="session__status">
           <span class="session__prompt" id="prompt" aria-live="polite"></span>
           <span class="session__progress" id="progress"></span>
+          <span class="session__steps">
+            <button class="session__step" type="button" id="back" aria-label="Previous position" title="Previous position" disabled>‹</button>
+            <button class="session__step" type="button" id="forward" aria-label="Next position" title="Next position" disabled>›</button>
+          </span>
         </div>
       </div>
       <div class="session__board"><div id="board" class="board"></div></div>
@@ -139,7 +144,7 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
 
   let shownNode = start; // the position on the board
   let previous: number | null = null; // the last question answered
-  function setPosition(nodeId: number, interactive: boolean): void {
+  function draw(nodeId: number, interactive: boolean): void {
     shownNode = nodeId;
     const chess = positionAt(tree, nodeId);
     board.set({
@@ -149,13 +154,56 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
       lastMove: lastMoveAt(tree, nodeId),
       movable: interactive ? { color: toColor(chess), dests: computeDests(chess) } : { color: undefined, dests: new Map() },
     });
+    (el("back") as HTMLButtonElement).disabled = (viewing ?? seen.length - 1) <= 0;
+    (el("forward") as HTMLButtonElement).disabled = viewing === null;
+    promptEl.parentElement!.classList.toggle("session__status--past", viewing !== null);
   }
 
-  // The session's next step, waiting a moment (paused by the analysis).
+  // The positions the board has gone through, from the line's first move:
+  // the questions, their answers, and the moves between them; where the
+  // walk goes on in another line, from where it leaves this one. ‹ › go
+  // back through them and on again, the session waiting meanwhile; the
+  // last is the live one.
+  const seen: number[] = [];
+  let viewing: number | null = null; // the one shown, if not the live one
+  let liveInteractive = false;
+  function remember(nodeId: number): void {
+    const last = seen.length ? seen[seen.length - 1] : null;
+    if (last === nodeId) return;
+    const before = new Set<number>();
+    for (let id = last; id !== null; id = tree.nodes[id].parentId) before.add(id);
+    const path: number[] = [];
+    for (let id: number | null = nodeId; id !== null && !before.has(id); id = tree.nodes[id].parentId) path.unshift(id);
+    seen.push(...(path.length ? path : [nodeId])); // back up the line: just that one
+  }
+
+  function setPosition(nodeId: number, interactive: boolean): void {
+    remember(nodeId);
+    liveInteractive = interactive;
+    viewing = null;
+    draw(nodeId, interactive);
+  }
+
+  function view(index: number): void {
+    if (index >= seen.length - 1) {
+      viewing = null;
+      draw(seen[seen.length - 1], liveInteractive);
+      if (pending) later(pending, RESUME_MS);
+      return;
+    }
+    if (viewing === null) window.clearTimeout(timer); // the session waits
+    viewing = index;
+    board.selectSquare(null);
+    draw(seen[index], false);
+  }
+
+  // The session's next step, waiting a moment (paused by the analysis,
+  // and while an earlier position is shown).
   let pending: (() => void) | null = null;
   function later(fn: () => void, ms: number): void {
     window.clearTimeout(timer);
     pending = fn;
+    if (viewing !== null) return;
     timer = window.setTimeout(() => {
       pending = null;
       fn();
@@ -255,6 +303,13 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
     board.set({ orientation: board.state.orientation === "white" ? "black" : "white" }),
   );
   el("full").addEventListener("click", () => (el("full").hidden = true));
+  el("back").addEventListener("click", () => {
+    const at = viewing ?? seen.length - 1;
+    if (at > 0) view(at - 1);
+  });
+  el("forward").addEventListener("click", () => {
+    if (viewing !== null) view(viewing + 1);
+  });
   // The analysis, on the board's position, or on the previous question
   // (its position, the answer one step on): the session pauses meanwhile.
   el("analysis").addEventListener("click", () => analyse(sanPathTo(tree, shownNode)));

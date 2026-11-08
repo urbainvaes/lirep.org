@@ -597,8 +597,40 @@ a {
 }
 
 .session__progress {
+  margin-left: auto;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
+}
+
+/* ‹ ›: back through the positions the session has shown, and on again. */
+.session__steps {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.session__step {
+  width: 34px;
+  height: 30px;
+  padding: 0 0 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.session__step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* An earlier position shown: the prompt is the live one's. */
+.session__status--past .session__prompt,
+.session__status--past .session__progress {
+  opacity: 0.4;
 }
 
 .session__warning {
