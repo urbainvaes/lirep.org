@@ -30,9 +30,9 @@ and the website always compute and record the same things.
   same queue and rules as on the website (`doc/practice.md`), your answers
   recorded the same way; a dot per answer (red when wrong; orange, yellow, green as the streak grows), the board's flip, and
   a brief "100%" the first time the study is fully known. ‹ › above the
-  board go back through the positions the session has shown (from the
-  line's first move, the previous questions and their answers included)
-  and on again; the session waits meanwhile.
+  board go back through the questions answered, each on its position
+  with its answer as an arrow and its dot larger, and on again to the
+  current position; the session waits meanwhile.
 - **Bullet**, from the bullet at the end of each Practice row: the website's game
   (`frontend/src/bulletRun.ts`), with the clock and Start under the board and
   the options (the line's choice, auto-restart, loading missing Explorer

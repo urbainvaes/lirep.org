@@ -602,7 +602,7 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* ‹ ›: back through the positions the session has shown, and on again. */
+/* ‹ ›: back through the session's answers, and on to the live position. */
 .session__steps {
   display: inline-flex;
   gap: 4px;
@@ -646,7 +646,7 @@ a {
   flex-wrap: nowrap;
   overflow: hidden;
   gap: 4px;
-  padding: 0 16px;
+  padding: 4px 16px;
 }
 
 .dots__dot {
@@ -654,6 +654,12 @@ a {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  transition: transform 0.15s ease-out;
+}
+
+/* The answer shown on the board, with ‹ › (session.ts). */
+.dots__dot--shown {
+  transform: scale(1.75);
 }
 
 .dots__dot--good {

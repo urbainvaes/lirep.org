@@ -43,8 +43,8 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
           <span class="session__prompt" id="prompt" aria-live="polite"></span>
           <span class="session__progress" id="progress"></span>
           <span class="session__steps">
-            <button class="session__step" type="button" id="back" aria-label="Previous position" title="Previous position" disabled>‹</button>
-            <button class="session__step" type="button" id="forward" aria-label="Next position" title="Next position" disabled>›</button>
+            <button class="session__step" type="button" id="back" aria-label="The previous answer" title="Previous answer" disabled>‹</button>
+            <button class="session__step" type="button" id="forward" aria-label="The next answer, then the current position" title="Next" disabled>›</button>
           </span>
         </div>
       </div>
@@ -134,67 +134,65 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
   // orange at 1, yellow at 2, green at the 3 that make it known (offline
   // too, as the server will have it). On one row, the oldest dropped when
   // it's full.
-  function dot(correct: boolean, streak?: number): void {
+  function dot(correct: boolean, streak?: number): HTMLElement {
     const dots = el("dots");
     const d = document.createElement("span");
     d.className = `dots__dot dots__dot--${correct ? "good" : "bad"}${correct && streak ? ` dots__dot--streak${Math.min(streak, 3)}` : ""}`;
     dots.append(d);
     while (dots.scrollWidth > dots.clientWidth && dots.firstChild) dots.firstChild.remove();
+    return d;
   }
 
   let shownNode = start; // the position on the board
   let previous: number | null = null; // the last question answered
-  function draw(nodeId: number, interactive: boolean): void {
+  // The questions answered this session, each with its dot: ‹ › go back
+  // through them, each on its position with its answer as an arrow and
+  // its dot larger, and on again to the live position; the session waits
+  // meanwhile.
+  const answers: { nodeId: number; dot: HTMLElement | null }[] = [];
+  let answerDot: HTMLElement | null = null; // the asked question's, once answered
+  let viewing: number | null = null; // the answer shown, if not the live position
+  let live = { nodeId: start, interactive: false };
+
+  function show(): void {
+    const answer = viewing === null ? null : answers[viewing];
+    const nodeId = answer ? (tree.nodes[answer.nodeId].parentId as number) : live.nodeId;
+    const interactive = !answer && live.interactive;
     shownNode = nodeId;
     const chess = positionAt(tree, nodeId);
+    const [orig, dest] = answer ? lastMoveAt(tree, answer.nodeId) : [];
     board.set({
       fen: chess.fen(),
       turnColor: toColor(chess),
       check: chess.isCheck(),
       lastMove: lastMoveAt(tree, nodeId),
       movable: interactive ? { color: toColor(chess), dests: computeDests(chess) } : { color: undefined, dests: new Map() },
+      drawable: { autoShapes: answer ? [{ orig, dest, brush: "blue" }] : [] },
     });
-    (el("back") as HTMLButtonElement).disabled = (viewing ?? seen.length - 1) <= 0;
+    answers.forEach((a, i) => a.dot?.classList.toggle("dots__dot--shown", i === viewing));
+    (el("back") as HTMLButtonElement).disabled = (viewing ?? answers.length) === 0;
     (el("forward") as HTMLButtonElement).disabled = viewing === null;
     promptEl.parentElement!.classList.toggle("session__status--past", viewing !== null);
   }
 
-  // The positions the board has gone through, from the line's first move:
-  // the questions, their answers, and the moves between them; where the
-  // walk goes on in another line, from where it leaves this one. ‹ › go
-  // back through them and on again, the session waiting meanwhile; the
-  // last is the live one.
-  const seen: number[] = [];
-  let viewing: number | null = null; // the one shown, if not the live one
-  let liveInteractive = false;
-  function remember(nodeId: number): void {
-    const last = seen.length ? seen[seen.length - 1] : null;
-    if (last === nodeId) return;
-    const before = new Set<number>();
-    for (let id = last; id !== null; id = tree.nodes[id].parentId) before.add(id);
-    const path: number[] = [];
-    for (let id: number | null = nodeId; id !== null && !before.has(id); id = tree.nodes[id].parentId) path.unshift(id);
-    seen.push(...(path.length ? path : [nodeId])); // back up the line: just that one
-  }
-
   function setPosition(nodeId: number, interactive: boolean): void {
-    remember(nodeId);
-    liveInteractive = interactive;
+    live = { nodeId, interactive };
     viewing = null;
-    draw(nodeId, interactive);
+    show();
   }
 
-  function view(index: number): void {
-    if (index >= seen.length - 1) {
+  // An answer (null: the live position again, and the session goes on).
+  function view(index: number | null): void {
+    if (index === null) {
       viewing = null;
-      draw(seen[seen.length - 1], liveInteractive);
+      show();
       if (pending) later(pending, RESUME_MS);
       return;
     }
     if (viewing === null) window.clearTimeout(timer); // the session waits
     viewing = index;
     board.selectSquare(null);
-    draw(seen[index], false);
+    show();
   }
 
   // The session's next step, waiting a moment (paused by the analysis,
@@ -247,6 +245,8 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
     awaiting = null;
     previous = nodeId;
     (el("previous") as HTMLButtonElement).disabled = false;
+    answers.push({ nodeId, dot: answerDot });
+    answerDot = null;
     answerBtn.hidden = true;
     setPosition(nodeId, false);
     prompt(text, tone);
@@ -265,7 +265,7 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
     if (left) return;
     // Offline, it waits to be sent: no warning, only the bar's count.
     el("warning").hidden = result !== null;
-    dot(correct, result?.streak);
+    answerDot = dot(correct, result?.streak);
     answered++;
     if (correct) right++;
     void showKnowledge();
@@ -304,11 +304,11 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
   );
   el("full").addEventListener("click", () => (el("full").hidden = true));
   el("back").addEventListener("click", () => {
-    const at = viewing ?? seen.length - 1;
+    const at = viewing ?? answers.length;
     if (at > 0) view(at - 1);
   });
   el("forward").addEventListener("click", () => {
-    if (viewing !== null) view(viewing + 1);
+    if (viewing !== null) view(viewing + 1 < answers.length ? viewing + 1 : null);
   });
   // The analysis, on the board's position, or on the previous question
   // (its position, the answer one step on): the session pauses meanwhile.
