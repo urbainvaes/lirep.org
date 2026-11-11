@@ -27,6 +27,14 @@ DEFAULT_EXPLORER_SETTINGS: dict[str, Any] = {
 }
 DEFAULT_SIDE = "white"
 
+# A new account's studies, the Queen's Gambit for White and the Queen's
+# Gambit Declined for Black: the Browse page's, as its Import makes them
+# (written by tools/build_browse_openings.py), so that Practice, here and in
+# the mobile app, has something from the first sign-in. Private, as a copy
+# is (duplicate_study): shared, they would be on the leaderboards once per
+# account.
+DEFAULT_STUDIES_PATH = Path(__file__).parent / "data" / "default-studies.json"
+
 @contextmanager
 def _connect() -> Iterator[sqlite3.Connection]:
     conn = sqlite3.connect(DB_PATH)
@@ -421,7 +429,9 @@ def register_user_limited(username: str, limit: int) -> int | None:
     """Like register_user, but a *new* user is refused (None) once `limit`
     users exist (0 = no limit). Users already registered always get their
     number back. The check and the insert share one write transaction, so two
-    simultaneous first sign-ins cannot both take the last place."""
+    simultaneous first sign-ins cannot both take the last place. A new user
+    gets the default studies (DEFAULT_STUDIES_PATH) in it too: this is
+    where a sign-in creates an account."""
     with _connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
@@ -430,8 +440,32 @@ def register_user_limited(username: str, limit: int) -> int | None:
                 return None
             conn.execute("INSERT INTO users (username) VALUES (?)", (username,))
             row = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
+            _add_default_studies(conn, username)
     assert row is not None
     return int(row["id"])
+
+
+def _add_default_studies(conn: sqlite3.Connection, owner: str) -> None:
+    """Gives a new account the default studies (DEFAULT_STUDIES_PATH), in
+    their order. A file missing or wrong leaves the account without them,
+    rather than without an account."""
+    try:
+        studies = json.loads(DEFAULT_STUDIES_PATH.read_text())["studies"]
+        rows = []
+        for position, study in enumerate(studies):
+            validate_tree(study["tree"], study["side"])
+            rows.append((
+                owner, study["name"], json.dumps(study["tree"]), json.dumps(study["explorerSettings"]),
+                study["side"], study["startNodeId"], position,
+            ))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.warning("No default studies for %s: %s", owner, exc)
+        return
+    conn.executemany(
+        "INSERT INTO studies (owner, name, tree, explorer_settings, side, start_node_id, shared, position)"
+        " VALUES (?, ?, ?, ?, ?, ?, 0, ?)",
+        rows,
+    )
 
 
 def touch_user(username: str) -> None:

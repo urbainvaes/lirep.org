@@ -1,0 +1,1744 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "slug": "queens-gambit",
+      "name": "Queen's Gambit",
+      "side": "white",
+      "tree": {
+        "nodes": {
+          "0": {
+            "id": 0,
+            "san": null,
+            "parentId": null,
+            "children": [
+              1
+            ]
+          },
+          "1": {
+            "id": 1,
+            "san": "d4",
+            "parentId": 0,
+            "children": [
+              2
+            ]
+          },
+          "2": {
+            "id": 2,
+            "san": "d5",
+            "parentId": 1,
+            "children": [
+              3
+            ]
+          },
+          "3": {
+            "id": 3,
+            "san": "c4",
+            "parentId": 2,
+            "children": [
+              4,
+              5,
+              32,
+              56,
+              67
+            ]
+          },
+          "4": {
+            "id": 4,
+            "san": "e6",
+            "parentId": 3,
+            "children": [
+              79
+            ]
+          },
+          "5": {
+            "id": 5,
+            "san": "c6",
+            "parentId": 3,
+            "children": [
+              6
+            ]
+          },
+          "6": {
+            "id": 6,
+            "san": "Nf3",
+            "parentId": 5,
+            "children": [
+              7
+            ]
+          },
+          "7": {
+            "id": 7,
+            "san": "Nf6",
+            "parentId": 6,
+            "children": [
+              8
+            ]
+          },
+          "8": {
+            "id": 8,
+            "san": "Nc3",
+            "parentId": 7,
+            "children": [
+              9,
+              10,
+              18
+            ]
+          },
+          "9": {
+            "id": 9,
+            "san": "dxc4",
+            "parentId": 8,
+            "children": [
+              23
+            ]
+          },
+          "10": {
+            "id": 10,
+            "san": "e6",
+            "parentId": 8,
+            "children": [
+              11
+            ]
+          },
+          "11": {
+            "id": 11,
+            "san": "e3",
+            "parentId": 10,
+            "children": [
+              12
+            ]
+          },
+          "12": {
+            "id": 12,
+            "san": "Nbd7",
+            "parentId": 11,
+            "children": [
+              13
+            ]
+          },
+          "13": {
+            "id": 13,
+            "san": "Qc2",
+            "parentId": 12,
+            "children": [
+              14
+            ]
+          },
+          "14": {
+            "id": 14,
+            "san": "Bd6",
+            "parentId": 13,
+            "children": [
+              15
+            ]
+          },
+          "15": {
+            "id": 15,
+            "san": "Bd3",
+            "parentId": 14,
+            "children": [
+              16
+            ]
+          },
+          "16": {
+            "id": 16,
+            "san": "O-O",
+            "parentId": 15,
+            "children": [
+              17
+            ]
+          },
+          "17": {
+            "id": 17,
+            "san": "O-O",
+            "parentId": 16,
+            "children": []
+          },
+          "18": {
+            "id": 18,
+            "san": "a6",
+            "parentId": 8,
+            "children": [
+              19
+            ]
+          },
+          "19": {
+            "id": 19,
+            "san": "e3",
+            "parentId": 18,
+            "children": [
+              20
+            ]
+          },
+          "20": {
+            "id": 20,
+            "san": "b5",
+            "parentId": 19,
+            "children": [
+              21
+            ]
+          },
+          "21": {
+            "id": 21,
+            "san": "b3",
+            "parentId": 20,
+            "children": [
+              22
+            ]
+          },
+          "22": {
+            "id": 22,
+            "san": "Bg4",
+            "parentId": 21,
+            "children": []
+          },
+          "23": {
+            "id": 23,
+            "san": "a4",
+            "parentId": 9,
+            "children": [
+              24
+            ]
+          },
+          "24": {
+            "id": 24,
+            "san": "Bf5",
+            "parentId": 23,
+            "children": [
+              25
+            ]
+          },
+          "25": {
+            "id": 25,
+            "san": "e3",
+            "parentId": 24,
+            "children": [
+              26
+            ]
+          },
+          "26": {
+            "id": 26,
+            "san": "e6",
+            "parentId": 25,
+            "children": [
+              27
+            ]
+          },
+          "27": {
+            "id": 27,
+            "san": "Bxc4",
+            "parentId": 26,
+            "children": [
+              28
+            ]
+          },
+          "28": {
+            "id": 28,
+            "san": "Bb4",
+            "parentId": 27,
+            "children": [
+              29
+            ]
+          },
+          "29": {
+            "id": 29,
+            "san": "O-O",
+            "parentId": 28,
+            "children": [
+              30
+            ]
+          },
+          "30": {
+            "id": 30,
+            "san": "O-O",
+            "parentId": 29,
+            "children": [
+              31
+            ]
+          },
+          "31": {
+            "id": 31,
+            "san": "Qe2",
+            "parentId": 30,
+            "children": []
+          },
+          "32": {
+            "id": 32,
+            "san": "dxc4",
+            "parentId": 3,
+            "children": [
+              33
+            ]
+          },
+          "33": {
+            "id": 33,
+            "san": "Nf3",
+            "parentId": 32,
+            "children": [
+              34,
+              35
+            ]
+          },
+          "34": {
+            "id": 34,
+            "san": "Nf6",
+            "parentId": 33,
+            "children": [
+              42
+            ]
+          },
+          "35": {
+            "id": 35,
+            "san": "a6",
+            "parentId": 33,
+            "children": [
+              36
+            ]
+          },
+          "36": {
+            "id": 36,
+            "san": "e3",
+            "parentId": 35,
+            "children": [
+              37
+            ]
+          },
+          "37": {
+            "id": 37,
+            "san": "Nf6",
+            "parentId": 36,
+            "children": [
+              38
+            ]
+          },
+          "38": {
+            "id": 38,
+            "san": "Bxc4",
+            "parentId": 37,
+            "children": [
+              39
+            ]
+          },
+          "39": {
+            "id": 39,
+            "san": "e6",
+            "parentId": 38,
+            "children": [
+              40
+            ]
+          },
+          "40": {
+            "id": 40,
+            "san": "O-O",
+            "parentId": 39,
+            "children": [
+              41
+            ]
+          },
+          "41": {
+            "id": 41,
+            "san": "c5",
+            "parentId": 40,
+            "children": []
+          },
+          "42": {
+            "id": 42,
+            "san": "e3",
+            "parentId": 34,
+            "children": [
+              43
+            ]
+          },
+          "43": {
+            "id": 43,
+            "san": "e6",
+            "parentId": 42,
+            "children": [
+              44
+            ]
+          },
+          "44": {
+            "id": 44,
+            "san": "Bxc4",
+            "parentId": 43,
+            "children": [
+              45
+            ]
+          },
+          "45": {
+            "id": 45,
+            "san": "c5",
+            "parentId": 44,
+            "children": [
+              46
+            ]
+          },
+          "46": {
+            "id": 46,
+            "san": "O-O",
+            "parentId": 45,
+            "children": [
+              47
+            ]
+          },
+          "47": {
+            "id": 47,
+            "san": "a6",
+            "parentId": 46,
+            "children": [
+              48
+            ]
+          },
+          "48": {
+            "id": 48,
+            "san": "a4",
+            "parentId": 47,
+            "children": [
+              49
+            ]
+          },
+          "49": {
+            "id": 49,
+            "san": "Nc6",
+            "parentId": 48,
+            "children": [
+              50
+            ]
+          },
+          "50": {
+            "id": 50,
+            "san": "Qe2",
+            "parentId": 49,
+            "children": [
+              51
+            ]
+          },
+          "51": {
+            "id": 51,
+            "san": "cxd4",
+            "parentId": 50,
+            "children": [
+              52
+            ]
+          },
+          "52": {
+            "id": 52,
+            "san": "Rd1",
+            "parentId": 51,
+            "children": [
+              53
+            ]
+          },
+          "53": {
+            "id": 53,
+            "san": "Be7",
+            "parentId": 52,
+            "children": [
+              54
+            ]
+          },
+          "54": {
+            "id": 54,
+            "san": "exd4",
+            "parentId": 53,
+            "children": [
+              55
+            ]
+          },
+          "55": {
+            "id": 55,
+            "san": "O-O",
+            "parentId": 54,
+            "children": []
+          },
+          "56": {
+            "id": 56,
+            "san": "Nc6",
+            "parentId": 3,
+            "children": [
+              57
+            ]
+          },
+          "57": {
+            "id": 57,
+            "san": "Nf3",
+            "parentId": 56,
+            "children": [
+              58
+            ]
+          },
+          "58": {
+            "id": 58,
+            "san": "Bg4",
+            "parentId": 57,
+            "children": [
+              59
+            ]
+          },
+          "59": {
+            "id": 59,
+            "san": "cxd5",
+            "parentId": 58,
+            "children": [
+              60
+            ]
+          },
+          "60": {
+            "id": 60,
+            "san": "Bxf3",
+            "parentId": 59,
+            "children": [
+              61
+            ]
+          },
+          "61": {
+            "id": 61,
+            "san": "gxf3",
+            "parentId": 60,
+            "children": [
+              62
+            ]
+          },
+          "62": {
+            "id": 62,
+            "san": "Qxd5",
+            "parentId": 61,
+            "children": [
+              63
+            ]
+          },
+          "63": {
+            "id": 63,
+            "san": "e3",
+            "parentId": 62,
+            "children": [
+              64
+            ]
+          },
+          "64": {
+            "id": 64,
+            "san": "e5",
+            "parentId": 63,
+            "children": [
+              65
+            ]
+          },
+          "65": {
+            "id": 65,
+            "san": "Nc3",
+            "parentId": 64,
+            "children": [
+              66
+            ]
+          },
+          "66": {
+            "id": 66,
+            "san": "Bb4",
+            "parentId": 65,
+            "children": []
+          },
+          "67": {
+            "id": 67,
+            "san": "e5",
+            "parentId": 3,
+            "children": [
+              68
+            ]
+          },
+          "68": {
+            "id": 68,
+            "san": "dxe5",
+            "parentId": 67,
+            "children": [
+              69
+            ]
+          },
+          "69": {
+            "id": 69,
+            "san": "d4",
+            "parentId": 68,
+            "children": [
+              70
+            ]
+          },
+          "70": {
+            "id": 70,
+            "san": "Nf3",
+            "parentId": 69,
+            "children": [
+              71
+            ]
+          },
+          "71": {
+            "id": 71,
+            "san": "Nc6",
+            "parentId": 70,
+            "children": [
+              72
+            ]
+          },
+          "72": {
+            "id": 72,
+            "san": "g3",
+            "parentId": 71,
+            "children": [
+              73
+            ]
+          },
+          "73": {
+            "id": 73,
+            "san": "Be6",
+            "parentId": 72,
+            "children": [
+              74
+            ]
+          },
+          "74": {
+            "id": 74,
+            "san": "Nbd2",
+            "parentId": 73,
+            "children": [
+              75
+            ]
+          },
+          "75": {
+            "id": 75,
+            "san": "Qd7",
+            "parentId": 74,
+            "children": [
+              76
+            ]
+          },
+          "76": {
+            "id": 76,
+            "san": "Bg2",
+            "parentId": 75,
+            "children": [
+              77
+            ]
+          },
+          "77": {
+            "id": 77,
+            "san": "O-O-O",
+            "parentId": 76,
+            "children": [
+              78
+            ]
+          },
+          "78": {
+            "id": 78,
+            "san": "O-O",
+            "parentId": 77,
+            "children": []
+          },
+          "79": {
+            "id": 79,
+            "san": "Nc3",
+            "parentId": 4,
+            "children": [
+              80,
+              81,
+              90
+            ]
+          },
+          "80": {
+            "id": 80,
+            "san": "Nf6",
+            "parentId": 79,
+            "children": [
+              101
+            ]
+          },
+          "81": {
+            "id": 81,
+            "san": "Be7",
+            "parentId": 79,
+            "children": [
+              82
+            ]
+          },
+          "82": {
+            "id": 82,
+            "san": "Nf3",
+            "parentId": 81,
+            "children": [
+              83
+            ]
+          },
+          "83": {
+            "id": 83,
+            "san": "Nf6",
+            "parentId": 82,
+            "children": [
+              84
+            ]
+          },
+          "84": {
+            "id": 84,
+            "san": "Bf4",
+            "parentId": 83,
+            "children": [
+              85
+            ]
+          },
+          "85": {
+            "id": 85,
+            "san": "O-O",
+            "parentId": 84,
+            "children": [
+              86
+            ]
+          },
+          "86": {
+            "id": 86,
+            "san": "e3",
+            "parentId": 85,
+            "children": [
+              87
+            ]
+          },
+          "87": {
+            "id": 87,
+            "san": "c5",
+            "parentId": 86,
+            "children": [
+              88
+            ]
+          },
+          "88": {
+            "id": 88,
+            "san": "dxc5",
+            "parentId": 87,
+            "children": [
+              89
+            ]
+          },
+          "89": {
+            "id": 89,
+            "san": "Bxc5",
+            "parentId": 88,
+            "children": []
+          },
+          "90": {
+            "id": 90,
+            "san": "c5",
+            "parentId": 79,
+            "children": [
+              91
+            ]
+          },
+          "91": {
+            "id": 91,
+            "san": "cxd5",
+            "parentId": 90,
+            "children": [
+              92
+            ]
+          },
+          "92": {
+            "id": 92,
+            "san": "exd5",
+            "parentId": 91,
+            "children": [
+              93
+            ]
+          },
+          "93": {
+            "id": 93,
+            "san": "Nf3",
+            "parentId": 92,
+            "children": [
+              94
+            ]
+          },
+          "94": {
+            "id": 94,
+            "san": "Nc6",
+            "parentId": 93,
+            "children": [
+              95
+            ]
+          },
+          "95": {
+            "id": 95,
+            "san": "g3",
+            "parentId": 94,
+            "children": [
+              96
+            ]
+          },
+          "96": {
+            "id": 96,
+            "san": "Nf6",
+            "parentId": 95,
+            "children": [
+              97
+            ]
+          },
+          "97": {
+            "id": 97,
+            "san": "Bg2",
+            "parentId": 96,
+            "children": [
+              98
+            ]
+          },
+          "98": {
+            "id": 98,
+            "san": "Be7",
+            "parentId": 97,
+            "children": [
+              99
+            ]
+          },
+          "99": {
+            "id": 99,
+            "san": "O-O",
+            "parentId": 98,
+            "children": [
+              100
+            ]
+          },
+          "100": {
+            "id": 100,
+            "san": "O-O",
+            "parentId": 99,
+            "children": []
+          },
+          "101": {
+            "id": 101,
+            "san": "Bg5",
+            "parentId": 80,
+            "children": [
+              102,
+              103
+            ]
+          },
+          "102": {
+            "id": 102,
+            "san": "Be7",
+            "parentId": 101,
+            "children": [
+              108
+            ]
+          },
+          "103": {
+            "id": 103,
+            "san": "Nbd7",
+            "parentId": 101,
+            "children": [
+              104
+            ]
+          },
+          "104": {
+            "id": 104,
+            "san": "e3",
+            "parentId": 103,
+            "children": [
+              105
+            ]
+          },
+          "105": {
+            "id": 105,
+            "san": "c6",
+            "parentId": 104,
+            "children": [
+              106
+            ]
+          },
+          "106": {
+            "id": 106,
+            "san": "Nf3",
+            "parentId": 105,
+            "children": [
+              107
+            ]
+          },
+          "107": {
+            "id": 107,
+            "san": "Qa5",
+            "parentId": 106,
+            "children": []
+          },
+          "108": {
+            "id": 108,
+            "san": "e3",
+            "parentId": 102,
+            "children": [
+              109
+            ]
+          },
+          "109": {
+            "id": 109,
+            "san": "O-O",
+            "parentId": 108,
+            "children": [
+              110
+            ]
+          },
+          "110": {
+            "id": 110,
+            "san": "Nf3",
+            "parentId": 109,
+            "children": [
+              111,
+              112
+            ]
+          },
+          "111": {
+            "id": 111,
+            "san": "h6",
+            "parentId": 110,
+            "children": [
+              119
+            ]
+          },
+          "112": {
+            "id": 112,
+            "san": "Nbd7",
+            "parentId": 110,
+            "children": [
+              113
+            ]
+          },
+          "113": {
+            "id": 113,
+            "san": "Rc1",
+            "parentId": 112,
+            "children": [
+              114
+            ]
+          },
+          "114": {
+            "id": 114,
+            "san": "c6",
+            "parentId": 113,
+            "children": [
+              115
+            ]
+          },
+          "115": {
+            "id": 115,
+            "san": "Bd3",
+            "parentId": 114,
+            "children": [
+              116
+            ]
+          },
+          "116": {
+            "id": 116,
+            "san": "dxc4",
+            "parentId": 115,
+            "children": [
+              117
+            ]
+          },
+          "117": {
+            "id": 117,
+            "san": "Bxc4",
+            "parentId": 116,
+            "children": [
+              118
+            ]
+          },
+          "118": {
+            "id": 118,
+            "san": "Nd5",
+            "parentId": 117,
+            "children": []
+          },
+          "119": {
+            "id": 119,
+            "san": "Bh4",
+            "parentId": 111,
+            "children": [
+              120
+            ]
+          },
+          "120": {
+            "id": 120,
+            "san": "b6",
+            "parentId": 119,
+            "children": [
+              121
+            ]
+          },
+          "121": {
+            "id": 121,
+            "san": "cxd5",
+            "parentId": 120,
+            "children": [
+              122
+            ]
+          },
+          "122": {
+            "id": 122,
+            "san": "Nxd5",
+            "parentId": 121,
+            "children": [
+              123
+            ]
+          },
+          "123": {
+            "id": 123,
+            "san": "Bxe7",
+            "parentId": 122,
+            "children": [
+              124
+            ]
+          },
+          "124": {
+            "id": 124,
+            "san": "Qxe7",
+            "parentId": 123,
+            "children": [
+              125
+            ]
+          },
+          "125": {
+            "id": 125,
+            "san": "Nxd5",
+            "parentId": 124,
+            "children": [
+              126
+            ]
+          },
+          "126": {
+            "id": 126,
+            "san": "exd5",
+            "parentId": 125,
+            "children": [
+              127
+            ]
+          },
+          "127": {
+            "id": 127,
+            "san": "Rc1",
+            "parentId": 126,
+            "children": [
+              128
+            ]
+          },
+          "128": {
+            "id": 128,
+            "san": "Be6",
+            "parentId": 127,
+            "children": []
+          }
+        },
+        "rootId": 0,
+        "nextId": 129
+      },
+      "startNodeId": 3,
+      "explorerSettings": {
+        "source": "lichess",
+        "database": "lichess",
+        "minRating": 1600,
+        "speeds": [
+          "blitz"
+        ],
+        "enabled": true,
+        "player": null,
+        "leafValue": "explorer",
+        "depth": 16
+      }
+    },
+    {
+      "slug": "qgd",
+      "name": "Queen's Gambit Declined",
+      "side": "black",
+      "tree": {
+        "nodes": {
+          "0": {
+            "id": 0,
+            "san": null,
+            "parentId": null,
+            "children": [
+              1
+            ]
+          },
+          "1": {
+            "id": 1,
+            "san": "d4",
+            "parentId": 0,
+            "children": [
+              2
+            ]
+          },
+          "2": {
+            "id": 2,
+            "san": "d5",
+            "parentId": 1,
+            "children": [
+              3
+            ]
+          },
+          "3": {
+            "id": 3,
+            "san": "c4",
+            "parentId": 2,
+            "children": [
+              4
+            ]
+          },
+          "4": {
+            "id": 4,
+            "san": "e6",
+            "parentId": 3,
+            "children": [
+              5,
+              6,
+              26
+            ]
+          },
+          "5": {
+            "id": 5,
+            "san": "Nc3",
+            "parentId": 4,
+            "children": [
+              38
+            ]
+          },
+          "6": {
+            "id": 6,
+            "san": "Nf3",
+            "parentId": 4,
+            "children": [
+              7
+            ]
+          },
+          "7": {
+            "id": 7,
+            "san": "Nf6",
+            "parentId": 6,
+            "children": [
+              8,
+              9
+            ]
+          },
+          "8": {
+            "id": 8,
+            "san": "g3",
+            "parentId": 7,
+            "children": [
+              15
+            ]
+          },
+          "9": {
+            "id": 9,
+            "san": "Nc3",
+            "parentId": 7,
+            "children": [
+              10
+            ]
+          },
+          "10": {
+            "id": 10,
+            "san": "Be7",
+            "parentId": 9,
+            "children": [
+              11
+            ]
+          },
+          "11": {
+            "id": 11,
+            "san": "Bf4",
+            "parentId": 10,
+            "children": [
+              12
+            ]
+          },
+          "12": {
+            "id": 12,
+            "san": "O-O",
+            "parentId": 11,
+            "children": [
+              13
+            ]
+          },
+          "13": {
+            "id": 13,
+            "san": "e3",
+            "parentId": 12,
+            "children": [
+              14
+            ]
+          },
+          "14": {
+            "id": 14,
+            "san": "c5",
+            "parentId": 13,
+            "children": []
+          },
+          "15": {
+            "id": 15,
+            "san": "Be7",
+            "parentId": 8,
+            "children": [
+              16
+            ]
+          },
+          "16": {
+            "id": 16,
+            "san": "Bg2",
+            "parentId": 15,
+            "children": [
+              17
+            ]
+          },
+          "17": {
+            "id": 17,
+            "san": "O-O",
+            "parentId": 16,
+            "children": [
+              18
+            ]
+          },
+          "18": {
+            "id": 18,
+            "san": "O-O",
+            "parentId": 17,
+            "children": [
+              19
+            ]
+          },
+          "19": {
+            "id": 19,
+            "san": "dxc4",
+            "parentId": 18,
+            "children": [
+              20
+            ]
+          },
+          "20": {
+            "id": 20,
+            "san": "Qc2",
+            "parentId": 19,
+            "children": [
+              21
+            ]
+          },
+          "21": {
+            "id": 21,
+            "san": "a6",
+            "parentId": 20,
+            "children": [
+              22
+            ]
+          },
+          "22": {
+            "id": 22,
+            "san": "Qxc4",
+            "parentId": 21,
+            "children": [
+              23
+            ]
+          },
+          "23": {
+            "id": 23,
+            "san": "b5",
+            "parentId": 22,
+            "children": [
+              24
+            ]
+          },
+          "24": {
+            "id": 24,
+            "san": "Qc2",
+            "parentId": 23,
+            "children": [
+              25
+            ]
+          },
+          "25": {
+            "id": 25,
+            "san": "Bb7",
+            "parentId": 24,
+            "children": []
+          },
+          "26": {
+            "id": 26,
+            "san": "cxd5",
+            "parentId": 4,
+            "children": [
+              27
+            ]
+          },
+          "27": {
+            "id": 27,
+            "san": "exd5",
+            "parentId": 26,
+            "children": [
+              28
+            ]
+          },
+          "28": {
+            "id": 28,
+            "san": "Nc3",
+            "parentId": 27,
+            "children": [
+              29
+            ]
+          },
+          "29": {
+            "id": 29,
+            "san": "Nf6",
+            "parentId": 28,
+            "children": [
+              30
+            ]
+          },
+          "30": {
+            "id": 30,
+            "san": "Bg5",
+            "parentId": 29,
+            "children": [
+              31
+            ]
+          },
+          "31": {
+            "id": 31,
+            "san": "c6",
+            "parentId": 30,
+            "children": [
+              32
+            ]
+          },
+          "32": {
+            "id": 32,
+            "san": "e3",
+            "parentId": 31,
+            "children": [
+              33
+            ]
+          },
+          "33": {
+            "id": 33,
+            "san": "Be7",
+            "parentId": 32,
+            "children": [
+              34
+            ]
+          },
+          "34": {
+            "id": 34,
+            "san": "Bd3",
+            "parentId": 33,
+            "children": [
+              35
+            ]
+          },
+          "35": {
+            "id": 35,
+            "san": "Nbd7",
+            "parentId": 34,
+            "children": [
+              36
+            ]
+          },
+          "36": {
+            "id": 36,
+            "san": "Qc2",
+            "parentId": 35,
+            "children": [
+              37
+            ]
+          },
+          "37": {
+            "id": 37,
+            "san": "O-O",
+            "parentId": 36,
+            "children": []
+          },
+          "38": {
+            "id": 38,
+            "san": "Nf6",
+            "parentId": 5,
+            "children": [
+              39,
+              40,
+              52
+            ]
+          },
+          "39": {
+            "id": 39,
+            "san": "Bg5",
+            "parentId": 38,
+            "children": [
+              64
+            ]
+          },
+          "40": {
+            "id": 40,
+            "san": "cxd5",
+            "parentId": 38,
+            "children": [
+              41
+            ]
+          },
+          "41": {
+            "id": 41,
+            "san": "exd5",
+            "parentId": 40,
+            "children": [
+              42
+            ]
+          },
+          "42": {
+            "id": 42,
+            "san": "Bg5",
+            "parentId": 41,
+            "children": [
+              43
+            ]
+          },
+          "43": {
+            "id": 43,
+            "san": "c6",
+            "parentId": 42,
+            "children": [
+              44
+            ]
+          },
+          "44": {
+            "id": 44,
+            "san": "Qc2",
+            "parentId": 43,
+            "children": [
+              45
+            ]
+          },
+          "45": {
+            "id": 45,
+            "san": "Be7",
+            "parentId": 44,
+            "children": [
+              46
+            ]
+          },
+          "46": {
+            "id": 46,
+            "san": "e3",
+            "parentId": 45,
+            "children": [
+              47
+            ]
+          },
+          "47": {
+            "id": 47,
+            "san": "Nbd7",
+            "parentId": 46,
+            "children": [
+              48
+            ]
+          },
+          "48": {
+            "id": 48,
+            "san": "Bd3",
+            "parentId": 47,
+            "children": [
+              49
+            ]
+          },
+          "49": {
+            "id": 49,
+            "san": "O-O",
+            "parentId": 48,
+            "children": [
+              50
+            ]
+          },
+          "50": {
+            "id": 50,
+            "san": "Nf3",
+            "parentId": 49,
+            "children": [
+              51
+            ]
+          },
+          "51": {
+            "id": 51,
+            "san": "Re8",
+            "parentId": 50,
+            "children": []
+          },
+          "52": {
+            "id": 52,
+            "san": "Nf3",
+            "parentId": 38,
+            "children": [
+              53
+            ]
+          },
+          "53": {
+            "id": 53,
+            "san": "Be7",
+            "parentId": 52,
+            "children": [
+              54
+            ]
+          },
+          "54": {
+            "id": 54,
+            "san": "Bf4",
+            "parentId": 53,
+            "children": [
+              55
+            ]
+          },
+          "55": {
+            "id": 55,
+            "san": "O-O",
+            "parentId": 54,
+            "children": [
+              56
+            ]
+          },
+          "56": {
+            "id": 56,
+            "san": "e3",
+            "parentId": 55,
+            "children": [
+              57
+            ]
+          },
+          "57": {
+            "id": 57,
+            "san": "c5",
+            "parentId": 56,
+            "children": [
+              58
+            ]
+          },
+          "58": {
+            "id": 58,
+            "san": "dxc5",
+            "parentId": 57,
+            "children": [
+              59
+            ]
+          },
+          "59": {
+            "id": 59,
+            "san": "Bxc5",
+            "parentId": 58,
+            "children": [
+              60
+            ]
+          },
+          "60": {
+            "id": 60,
+            "san": "Qc2",
+            "parentId": 59,
+            "children": [
+              61
+            ]
+          },
+          "61": {
+            "id": 61,
+            "san": "Nc6",
+            "parentId": 60,
+            "children": [
+              62
+            ]
+          },
+          "62": {
+            "id": 62,
+            "san": "a3",
+            "parentId": 61,
+            "children": [
+              63
+            ]
+          },
+          "63": {
+            "id": 63,
+            "san": "Qa5",
+            "parentId": 62,
+            "children": []
+          },
+          "64": {
+            "id": 64,
+            "san": "Be7",
+            "parentId": 39,
+            "children": [
+              65,
+              66
+            ]
+          },
+          "65": {
+            "id": 65,
+            "san": "e3",
+            "parentId": 64,
+            "children": [
+              72
+            ]
+          },
+          "66": {
+            "id": 66,
+            "san": "Nf3",
+            "parentId": 64,
+            "children": [
+              67
+            ]
+          },
+          "67": {
+            "id": 67,
+            "san": "O-O",
+            "parentId": 66,
+            "children": [
+              68
+            ]
+          },
+          "68": {
+            "id": 68,
+            "san": "e3",
+            "parentId": 67,
+            "children": [
+              69
+            ]
+          },
+          "69": {
+            "id": 69,
+            "san": "h6",
+            "parentId": 68,
+            "children": [
+              70
+            ]
+          },
+          "70": {
+            "id": 70,
+            "san": "Bh4",
+            "parentId": 69,
+            "children": [
+              71
+            ]
+          },
+          "71": {
+            "id": 71,
+            "san": "b6",
+            "parentId": 70,
+            "children": []
+          },
+          "72": {
+            "id": 72,
+            "san": "O-O",
+            "parentId": 65,
+            "children": [
+              73
+            ]
+          },
+          "73": {
+            "id": 73,
+            "san": "Nf3",
+            "parentId": 72,
+            "children": [
+              74
+            ]
+          },
+          "74": {
+            "id": 74,
+            "san": "h6",
+            "parentId": 73,
+            "children": [
+              75
+            ]
+          },
+          "75": {
+            "id": 75,
+            "san": "Bh4",
+            "parentId": 74,
+            "children": [
+              76
+            ]
+          },
+          "76": {
+            "id": 76,
+            "san": "b6",
+            "parentId": 75,
+            "children": [
+              77
+            ]
+          },
+          "77": {
+            "id": 77,
+            "san": "cxd5",
+            "parentId": 76,
+            "children": [
+              78
+            ]
+          },
+          "78": {
+            "id": 78,
+            "san": "Nxd5",
+            "parentId": 77,
+            "children": [
+              79
+            ]
+          },
+          "79": {
+            "id": 79,
+            "san": "Bxe7",
+            "parentId": 78,
+            "children": [
+              80
+            ]
+          },
+          "80": {
+            "id": 80,
+            "san": "Qxe7",
+            "parentId": 79,
+            "children": [
+              81
+            ]
+          },
+          "81": {
+            "id": 81,
+            "san": "Nxd5",
+            "parentId": 80,
+            "children": [
+              82
+            ]
+          },
+          "82": {
+            "id": 82,
+            "san": "exd5",
+            "parentId": 81,
+            "children": [
+              83
+            ]
+          },
+          "83": {
+            "id": 83,
+            "san": "Rc1",
+            "parentId": 82,
+            "children": [
+              84
+            ]
+          },
+          "84": {
+            "id": 84,
+            "san": "Be6",
+            "parentId": 83,
+            "children": []
+          }
+        },
+        "rootId": 0,
+        "nextId": 85
+      },
+      "startNodeId": 4,
+      "explorerSettings": {
+        "source": "lichess",
+        "database": "lichess",
+        "minRating": 1600,
+        "speeds": [
+          "blitz"
+        ],
+        "enabled": true,
+        "player": null,
+        "leafValue": "explorer",
+        "depth": 16
+      }
+    }
+  ]
+}

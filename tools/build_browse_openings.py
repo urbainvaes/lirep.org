@@ -23,6 +23,10 @@ Their stats, frontend/public/openings/stats.json, come from
 tools/browse_stats.mjs, each with its study file's SHA-256: an opening whose
 file changes here loses its stats, until that script is run again.
 
+The openings of DEFAULT_STUDIES are also written, as studies ready to be
+stored, to backend/app/data/default-studies.json: a new account starts
+with them (backend/app/store.py), as if imported from the Browse page.
+
   tools/build_browse_openings.py
 """
 
@@ -39,6 +43,7 @@ import chess.pgn
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "openings"
 OUT = ROOT / "frontend" / "public" / "openings"
+DEFAULTS_OUT = ROOT / "backend" / "app" / "data" / "default-studies.json"
 
 # The cards' order within a side: by White's first move, then as listed.
 OPENINGS_ORDER = [
@@ -47,7 +52,11 @@ OPENINGS_ORDER = [
     "qgd", "kings-indian", "nimzo-indian",
 ]
 
-# The Explorer settings an imported study gets (Lirep's defaults).
+# A new account's studies, in their order: one for White, one for Black.
+DEFAULT_STUDIES = ["queens-gambit", "qgd"]
+
+# The Explorer settings in the study files (an import takes the stats'
+# settings over them, when there are stats).
 EXPLORER_SETTINGS = {"source": "lichess", "database": "lichess", "minRating": None, "speeds": ["blitz", "rapid", "classical"]}
 
 
@@ -163,6 +172,7 @@ def main() -> None:
     (OUT / "index.json").write_text(json.dumps({"version": 1, "openings": entries}, indent=2, ensure_ascii=False) + "\n")
     print(f"Wrote {len(entries)} openings to {OUT.relative_to(ROOT)}/")
     prune_stats({entry["slug"]: OUT / entry["file"] for entry in entries})
+    write_defaults()
 
 
 def prune_stats(files: dict[str, Path]) -> None:
@@ -181,6 +191,54 @@ def prune_stats(files: dict[str, Path]) -> None:
         stats["openings"] = kept
         path.write_text(json.dumps(stats, indent=2) + "\n")
         print(f"Stats out of date, dropped (run tools/browse_stats.mjs): {', '.join(dropped)}")
+
+
+def study_tree(study: dict) -> tuple[dict, int | None]:
+    """A study file's moves as a study's tree, and its starting point's
+    node, as the browser's Import builds them (studyFromFile in
+    frontend/src/studyFile.ts): the root is 0, the others are numbered in
+    the file's order, and a move's variations come after it among its
+    parent's children."""
+    nodes: dict[str, dict] = {"0": {"id": 0, "san": None, "parentId": None, "children": []}}
+
+    def add_line(moves: list[dict], parent: int) -> None:
+        for move in moves:
+            ident = len(nodes)
+            node = {"id": ident, "san": move["san"], "parentId": parent, "children": []}
+            if move.get("comment"):
+                node["comment"] = move["comment"]
+            nodes[str(ident)] = node
+            nodes[str(parent)]["children"].append(ident)
+            for variation in move.get("variations", []):
+                add_line(variation, parent)
+            parent = ident
+
+    add_line(study["moves"], 0)
+    start = 0
+    for san in study.get("start", []):
+        start = next(c for c in nodes[str(start)]["children"] if nodes[str(c)]["san"] == san)
+    return {"nodes": nodes, "rootId": 0, "nextId": len(nodes)}, start or None
+
+
+def write_defaults() -> None:
+    """DEFAULT_STUDIES, with the Explorer settings the Browse page's Import
+    gives them: the study file's, and over them the stats' (browse.ts)."""
+    path = OUT / "stats.json"
+    stats_settings = json.loads(path.read_text())["settings"] if path.exists() else {}
+    studies = []
+    for slug in DEFAULT_STUDIES:
+        study = json.loads((OUT / f"{slug}.lirep.json").read_text())
+        tree, start_node_id = study_tree(study)
+        studies.append({
+            "slug": slug,
+            "name": study["name"],
+            "side": study["side"],
+            "tree": tree,
+            "startNodeId": start_node_id,
+            "explorerSettings": {**study["explorerSettings"], **stats_settings},
+        })
+    DEFAULTS_OUT.write_text(json.dumps({"version": 1, "studies": studies}, indent=2, ensure_ascii=False) + "\n")
+    print(f"Wrote a new account's studies ({', '.join(DEFAULT_STUDIES)}) to {DEFAULTS_OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

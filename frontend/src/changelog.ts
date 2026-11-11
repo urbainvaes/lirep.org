@@ -123,6 +123,14 @@ const DAYS: Day[] = [
           <a href="/m/">mobile app</a> is made for the phone, and openings are easier to create on a computer, on the website. Its ✕
           hides it for good in that browser.</p>`,
       },
+      {
+        area: "Home",
+        summary: "A new account starts with the Queen's Gambit and the Queen's Gambit Declined",
+        details: `<p>A new account now has two studies from its first sign-in, the Browse page's Queen's Gambit for White and Queen's
+          Gambit Declined for Black, as if imported from there: something to practise at once, on the website or in the mobile app, and
+          to change or archive. Unlike a study you create, they start private, so the Community leaderboards don't list one copy per
+          account; share them to put them there.</p>`,
+      },
     ],
   },
   {
