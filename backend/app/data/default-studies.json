@@ -1042,6 +1042,53 @@
         "player": null,
         "leafValue": "explorer",
         "depth": 16
+      },
+      "stats": {
+        "winProbability": 0.5513195358687717,
+        "winRate": 0.5247668185333108,
+        "lossProbability": 0.4221277467957676,
+        "leafValue": "explorer",
+        "scoreDepth": null,
+        "leafGames": null,
+        "stockfishLeaves": 0,
+        "coverage": [
+          0.8089234812505329,
+          0.4854552064207942,
+          0.2990182315793524,
+          0.11884937959172716,
+          0.060602406081640046,
+          0.02798291257699232,
+          0.012132463111020314,
+          0.0031348503446448923,
+          0.002304685752656345
+        ],
+        "winProbabilityCalculatedAt": "2026-11-03T18:49:55.124201+00:00",
+        "winProbabilityMovesFingerprint": "7d70b9de5e6d14c7",
+        "source": "lichess",
+        "database": "lichess",
+        "minRating": 1600,
+        "player": null,
+        "speeds": [
+          "blitz"
+        ],
+        "nodesEvaluated": 105,
+        "explorerCalls": 68,
+        "evalCp": 55.9852799451359,
+        "evalMisses": 0,
+        "evalCalculatedAt": "2026-11-03T19:00:59.154849+00:00",
+        "evalOrigin": "local",
+        "evalDepth": 16,
+        "evalMethod": 3,
+        "evalMovesFingerprint": "7d70b9de5e6d14c7",
+        "evalSettings": {
+          "source": "lichess",
+          "database": "lichess",
+          "minRating": 1600,
+          "speeds": [
+            "blitz"
+          ],
+          "player": null
+        }
       }
     },
     {
@@ -1738,6 +1785,53 @@
         "player": null,
         "leafValue": "explorer",
         "depth": 16
+      },
+      "stats": {
+        "winProbability": 0.48001098992687286,
+        "winRate": 0.44903768578410225,
+        "lossProbability": 0.48901570593035637,
+        "leafValue": "explorer",
+        "scoreDepth": null,
+        "leafGames": null,
+        "stockfishLeaves": 0,
+        "coverage": [
+          0.8790100634556001,
+          0.6823755912535181,
+          0.3867218291628141,
+          0.26166113715572115,
+          0.15631535110964212,
+          0.05064685065630425,
+          0.029546119816308537,
+          0.010015366773739185,
+          0.001754102059320128
+        ],
+        "winProbabilityCalculatedAt": "2026-11-04T14:45:57.063142+00:00",
+        "winProbabilityMovesFingerprint": "4959365bb99d598e",
+        "source": "lichess",
+        "database": "lichess",
+        "minRating": 1600,
+        "player": null,
+        "speeds": [
+          "blitz"
+        ],
+        "nodesEvaluated": 74,
+        "explorerCalls": 37,
+        "evalCp": -3.2487431566891245,
+        "evalMisses": 0,
+        "evalCalculatedAt": "2026-11-04T14:52:22.555906+00:00",
+        "evalOrigin": "local",
+        "evalDepth": 16,
+        "evalMethod": 3,
+        "evalMovesFingerprint": "4959365bb99d598e",
+        "evalSettings": {
+          "source": "lichess",
+          "database": "lichess",
+          "minRating": 1600,
+          "speeds": [
+            "blitz"
+          ],
+          "player": null
+        }
       }
     }
   ]

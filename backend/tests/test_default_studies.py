@@ -36,6 +36,22 @@ class DefaultStudiesTests(unittest.TestCase):
             settings = ExplorerSettings(**study["explorerSettings"])
             self.assertEqual((settings.minRating, settings.speeds), (1600, ["blitz"]))
 
+    def test_with_their_stats_up_to_date(self):
+        store.register_user_limited("alice", 0)
+        for study in store.list_studies("alice"):
+            stats = study["stats"]
+            # Calculated from these very moves: the Stats page shows them as current.
+            self.assertEqual(stats["winProbabilityMovesFingerprint"], study["movesFingerprint"])
+            self.assertEqual(stats["evalMovesFingerprint"], study["movesFingerprint"])
+            self.assertTrue(0 < stats["winProbability"] < 1)
+            self.assertIsInstance(stats["evalCp"], float)
+            # With the study's own Explorer settings.
+            settings = study["explorerSettings"]
+            self.assertEqual(
+                (stats["source"], stats["database"], stats["minRating"], stats["speeds"]),
+                (settings["source"], settings["database"], settings["minRating"], settings["speeds"]),
+            )
+
     def test_only_once(self):
         store.register_user_limited("alice", 0)
         store.register_user_limited("alice", 0)

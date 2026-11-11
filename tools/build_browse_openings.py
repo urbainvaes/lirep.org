@@ -25,9 +25,13 @@ file changes here loses its stats, until that script is run again.
 
 The openings of DEFAULT_STUDIES are also written, as studies ready to be
 stored, to backend/app/data/default-studies.json: a new account starts
-with them (backend/app/store.py), as if imported from the Browse page.
+with them (backend/app/store.py), as if imported from the Browse page, with
+their stats as the Stats page saved them (stats.json's "saved"), when they
+are up to date. tools/browse_stats.mjs writes that file again (--defaults)
+when it has calculated them.
 
   tools/build_browse_openings.py
+  tools/build_browse_openings.py --defaults   only default-studies.json
 """
 
 from __future__ import annotations
@@ -153,6 +157,8 @@ def build(path: Path) -> tuple[dict, dict]:
 
 
 def main() -> None:
+    if sys.argv[1:] == ["--defaults"]:
+        return write_defaults()
     sources = {p.stem: p for p in sorted(SOURCE.glob("*.pgn"))}
     unknown = set(sources) - set(OPENINGS_ORDER)
     missing = set(OPENINGS_ORDER) - set(sources)
@@ -222,20 +228,27 @@ def study_tree(study: dict) -> tuple[dict, int | None]:
 
 def write_defaults() -> None:
     """DEFAULT_STUDIES, with the Explorer settings the Browse page's Import
-    gives them: the study file's, and over them the stats' (browse.ts)."""
+    gives them (the study file's, and over them the stats', as browse.ts
+    does) and their saved stats, if those are of the study file as it is."""
     path = OUT / "stats.json"
-    stats_settings = json.loads(path.read_text())["settings"] if path.exists() else {}
+    stats = json.loads(path.read_text()) if path.exists() else {"settings": {}, "openings": {}}
     studies = []
     for slug in DEFAULT_STUDIES:
-        study = json.loads((OUT / f"{slug}.lirep.json").read_text())
+        file = OUT / f"{slug}.lirep.json"
+        study = json.loads(file.read_text())
         tree, start_node_id = study_tree(study)
+        entry = stats["openings"].get(slug, {})
+        saved = entry.get("saved") if entry.get("file") == hashlib.sha256(file.read_bytes()).hexdigest() else None
+        if saved is None:
+            print(f"No stats for {slug} (run tools/browse_stats.mjs {slug})")
         studies.append({
             "slug": slug,
             "name": study["name"],
             "side": study["side"],
             "tree": tree,
             "startNodeId": start_node_id,
-            "explorerSettings": {**study["explorerSettings"], **stats_settings},
+            "explorerSettings": {**study["explorerSettings"], **stats["settings"]},
+            "stats": saved,
         })
     DEFAULTS_OUT.write_text(json.dumps({"version": 1, "studies": studies}, indent=2, ensure_ascii=False) + "\n")
     print(f"Wrote a new account's studies ({', '.join(DEFAULT_STUDIES)}) to {DEFAULTS_OUT.relative_to(ROOT)}")

@@ -30,8 +30,10 @@ DEFAULT_SIDE = "white"
 # A new account's studies, the Queen's Gambit for White and the Queen's
 # Gambit Declined for Black: the Browse page's, as its Import makes them
 # (written by tools/build_browse_openings.py), so that Practice, here and in
-# the mobile app, has something from the first sign-in. Private, as a copy
-# is (duplicate_study): shared, they would be on the leaderboards once per
+# the mobile app, has something from the first sign-in; with their stats, as
+# calculated for the Browse page (tools/browse_stats.mjs), so their badges
+# and expected results show at once. Private, as a copy is
+# (duplicate_study): shared, they would be on the leaderboards once per
 # account.
 DEFAULT_STUDIES_PATH = Path(__file__).parent / "data" / "default-studies.json"
 
@@ -454,16 +456,17 @@ def _add_default_studies(conn: sqlite3.Connection, owner: str) -> None:
         rows = []
         for position, study in enumerate(studies):
             validate_tree(study["tree"], study["side"])
+            stats = study.get("stats")
             rows.append((
                 owner, study["name"], json.dumps(study["tree"]), json.dumps(study["explorerSettings"]),
-                study["side"], study["startNodeId"], position,
+                study["side"], study["startNodeId"], json.dumps(stats) if stats else None, position,
             ))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         logger.warning("No default studies for %s: %s", owner, exc)
         return
     conn.executemany(
-        "INSERT INTO studies (owner, name, tree, explorer_settings, side, start_node_id, shared, position)"
-        " VALUES (?, ?, ?, ?, ?, ?, 0, ?)",
+        "INSERT INTO studies (owner, name, tree, explorer_settings, side, start_node_id, stats, shared, position)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)",
         rows,
     )
 

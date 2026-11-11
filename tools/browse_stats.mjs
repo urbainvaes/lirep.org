@@ -18,6 +18,9 @@
 // end. stats.json is written after each opening, and so are the explorer's
 // answers with these settings, to backend/app/data/explorer-seed.json, which
 // the backend puts in its shared cache at startup (backend/app/cache.py).
+// stats.json keeps each opening's stats as the Stats page saved them too
+// ("saved"): a new account's studies start with them
+// (tools/build_browse_openings.py --defaults, run at the end).
 //
 //   node tools/browse_stats.mjs                 every opening
 //   node tools/browse_stats.mjs italian french  only these (by slug)
@@ -278,6 +281,7 @@ async function main() {
         evalDepth: result.evalDepth,
         scoreCalculatedAt: result.winProbabilityCalculatedAt,
         evalCalculatedAt: result.evalCalculatedAt,
+        saved: result,
       };
       writeFileSync(STATS_FILE, JSON.stringify(stats, null, 2) + "\n");
       exportExplorerAnswers();
@@ -289,6 +293,15 @@ async function main() {
     stop(backend);
     stop(vite);
   }
+  writeDefaults();
+}
+
+/** A new account's studies, with the stats just calculated. */
+function writeDefaults() {
+  const python = join(BACKEND, ".venv", "bin", "python");
+  const result = spawnSync(python, [join(ROOT, "tools", "build_browse_openings.py"), "--defaults"], { encoding: "utf8" });
+  if (result.status !== 0) throw new Error(result.stderr);
+  log(result.stdout.trim());
 }
 
 main().catch((error) => {
