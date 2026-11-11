@@ -114,6 +114,18 @@ function focusFigure(): string {
 
 const DAYS: Day[] = [
   {
+    date: "2026-11-12",
+    changes: [
+      {
+        area: "Everywhere",
+        summary: "On a phone, a note points to the mobile app",
+        details: `<p>Opened on a phone, every page of the website has an orange note under the header: the
+          <a href="/m/">mobile app</a> is made for the phone, and openings are easier to create on a computer, on the website. Its ✕
+          hides it for good in that browser.</p>`,
+      },
+    ],
+  },
+  {
     date: "2026-11-04",
     changes: [
       {

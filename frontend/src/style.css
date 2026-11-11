@@ -151,6 +151,55 @@ input,
   display: none !important;
 }
 
+/* On a phone, under the header (mobileHint.ts): the mobile app. In the
+   site's orange, apart from the tips' blue. */
+.mobile-hint {
+  background: color-mix(in srgb, var(--lirep) 14%, var(--page-bg));
+  border-bottom: 1px solid color-mix(in srgb, var(--lirep) 45%, var(--border));
+  color: var(--text-strong);
+}
+
+.mobile-hint__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 8px 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-hint__text {
+  flex: 1;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.mobile-hint__link {
+  color: var(--lirep);
+  font-weight: 600;
+}
+
+.mobile-hint__close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.mobile-hint__close:hover {
+  color: var(--text-strong);
+}
+
+.focus-mode .mobile-hint {
+  display: none;
+}
+
 /* The home page's "Getting started". */
 .tips-card {
   margin: 0 0 28px;

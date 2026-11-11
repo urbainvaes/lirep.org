@@ -4,6 +4,7 @@ import "./sourceLink";
 import "./menu";
 import "./headerAutoHide";
 import "./tips";
+import "./mobileHint";
 
 export interface MeResponse {
   authenticated: boolean;
