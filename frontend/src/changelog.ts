@@ -131,6 +131,13 @@ const DAYS: Day[] = [
           the website or in the mobile app, and to change or remove. Unlike a study you create, they start private, so the Community
           leaderboards don't list one copy per account; share them to put them there. The home page's “Getting started” tip says so.</p>`,
       },
+      {
+        area: "Community",
+        summary: "A tip on getting an opening on the leaderboards",
+        details: `<p>With tips on, the Community page explains that an opening appears on the leaderboards once its stats are
+          calculated, on its Stats page (the badge at the top right of its card on the home page, then Recalculate), again after its
+          moves change, and only if it is shared.</p>`,
+      },
     ],
   },
   {

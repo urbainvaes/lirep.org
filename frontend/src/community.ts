@@ -2,7 +2,9 @@ import { LEAF_VALUE_LABELS, LIREP_DATASET, type LeafValue } from "./explorer";
 import { applyBoardTheme } from "./board";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { observeMiniBoards } from "./miniBoard";
+import { pieceBadgeHtml } from "./scoreTiers";
 import { bindTitleScroll, cardBoardSpec, studyBadgeHtml, studyCardBodyHtml, splitStudyName, studySizeHtml } from "./studyCard";
+import { bindTip, tipFooterHtml } from "./tips";
 
 interface Summary {
   players: number;
@@ -340,6 +342,24 @@ async function loadTopPlayers(container: HTMLElement): Promise<void> {
   }
 }
 
+// Shown with tips on (tips.ts): how an opening gets on the leaderboards.
+function communityTipsHtml(): string {
+  return `
+    <section class="tips tips-card" aria-label="Leaderboard tips">
+      <h2 class="tips-card__title">Getting on the leaderboards</h2>
+      <ul class="tips-card__list">
+        <li><strong>An opening appears once its stats are calculated.</strong> Calculate them on its Stats page: on the
+          <a href="/">home page</a>, click the badge <span class="tips-icon">${pieceBadgeHtml("gold", "sm")}</span> at the top
+          right of the study's card, then <em>Recalculate</em>. After you change its moves, calculate them again: until then
+          it leaves the leaderboards.</li>
+        <li>Only shared studies appear. Studies are shared by default, except the two a new account starts with; sharing is
+          switched on or off on the study's page.</li>
+      </ul>
+      ${tipFooterHtml()}
+    </section>
+  `;
+}
+
 function render(
   main: HTMLElement,
   summary: Summary,
@@ -367,6 +387,7 @@ function render(
           </div>
         </div>
       </div>
+      ${communityTipsHtml()}
       <p class="community-note">
         Each card shows the rating band and time controls it was calculated with, so compare cards with the same
         settings; results from one player's games are not ranked. Studies are shared by default; authors can
@@ -390,6 +411,7 @@ function render(
     </section>
   `;
   void loadTopPlayers(main.querySelector<HTMLElement>("#top-players")!);
+  bindTip(main.querySelector<HTMLElement>(".tips-card")!, "community");
 
   const message = main.querySelector<HTMLElement>("#community-message")!;
   const tables = main.querySelector<HTMLElement>(`#${BY_EXPECTED_SCORE.id}`)!;
