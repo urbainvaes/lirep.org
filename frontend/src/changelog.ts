@@ -127,7 +127,7 @@ const DAYS: Day[] = [
         area: "Home",
         summary: "A new account starts with the Queen's Gambit and the Queen's Gambit Declined",
         details: `<p>A new account now has two studies from its first sign-in, the Browse page's Queen's Gambit for White and Queen's
-          Gambit Declined for Black, as if imported from there, with their stats already calculated: something to practise at once, on
+          Gambit Declined for Black, named “Example opening: …”, as if imported from there, with their stats already calculated: something to practise at once, on
           the website or in the mobile app, and to change or remove. Unlike a study you create, they start private, so the Community
           leaderboards don't list one copy per account; share them to put them there. The home page's “Getting started” tip says so.</p>`,
       },

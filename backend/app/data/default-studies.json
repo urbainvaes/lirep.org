@@ -3,7 +3,7 @@
   "studies": [
     {
       "slug": "queens-gambit",
-      "name": "Queen's Gambit",
+      "name": "Example opening: Queen's Gambit",
       "side": "white",
       "tree": {
         "nodes": {
@@ -1093,7 +1093,7 @@
     },
     {
       "slug": "qgd",
-      "name": "Queen's Gambit Declined",
+      "name": "Example opening: Queen's Gambit Declined",
       "side": "black",
       "tree": {
         "nodes": {

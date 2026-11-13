@@ -56,8 +56,11 @@ OPENINGS_ORDER = [
     "qgd", "kings-indian", "nimzo-indian",
 ]
 
-# A new account's studies, in their order: one for White, one for Black.
+# A new account's studies, in their order: one for White, one for Black,
+# named "Example opening: <the opening>" (shown as the cards' title and
+# their variation's line, as a name with a colon is).
 DEFAULT_STUDIES = ["queens-gambit", "qgd"]
+DEFAULT_NAME = "Example opening: {}"
 
 # The Explorer settings in the study files (an import takes the stats'
 # settings over them, when there are stats).
@@ -243,7 +246,7 @@ def write_defaults() -> None:
             print(f"No stats for {slug} (run tools/browse_stats.mjs {slug})")
         studies.append({
             "slug": slug,
-            "name": study["name"],
+            "name": DEFAULT_NAME.format(study["name"]),
             "side": study["side"],
             "tree": tree,
             "startNodeId": start_node_id,

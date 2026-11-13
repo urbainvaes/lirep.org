@@ -22,7 +22,10 @@ class DefaultStudiesTests(unittest.TestCase):
         studies = store.list_studies("alice")
         self.assertEqual(
             [(s["name"], s["side"], s["shared"]) for s in studies],
-            [("Queen's Gambit", "white", False), ("Queen's Gambit Declined", "black", False)],
+            [
+                ("Example opening: Queen's Gambit", "white", False),
+                ("Example opening: Queen's Gambit Declined", "black", False),
+            ],
         )
         for study in studies:
             nodes = study["tree"]["nodes"]
