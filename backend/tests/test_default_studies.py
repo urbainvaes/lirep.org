@@ -66,7 +66,7 @@ class DefaultStudiesTests(unittest.TestCase):
         self.assertEqual(store.list_studies("bob"), [])
 
     def test_without_the_file_the_account_is_still_made(self):
-        with patch.object(store, "DEFAULT_STUDIES_PATH", self.directory / "missing.json"), self.assertLogs(store.logger, "WARNING"):
+        with patch.object(store, "BROWSE_OPENINGS_PATH", self.directory / "missing.json"), self.assertLogs(store.logger, "WARNING"):
             self.assertEqual(store.register_user_limited("alice", 0), 1)
         self.assertEqual(store.list_studies("alice"), [])
 

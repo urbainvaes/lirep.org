@@ -49,10 +49,14 @@ optimisation.
 - Preview, `browse.html?o=<slug>`: the read-only tree viewer (the shared
   opening page's), opened at the starting point, with "Import to my
   studies".
-- Import reads the opening's study file with `studyFromFile` and creates the
-  study with `POST /api/studies`, as the home page's Import of a file does:
-  same name, side, tree and starting point, with the default Explorer
-  settings. No backend change was needed: the catalogue is static files.
+- Import asks the server to create the study (`POST
+  /api/browse/<slug>/import`), from its own copy of the openings,
+  `backend/app/data/browse-openings.json` (written with the static files by
+  `tools/build_browse_openings.py`): same name, side, tree and starting
+  point, the Explorer settings the Browse stats were calculated with, and
+  those stats, as the Stats page saved them (`tools/browse_stats.mjs`), so
+  the study's badge and results show at once. A new account's two example
+  openings are made the same way.
 
 ## Next
 

@@ -27,15 +27,22 @@ DEFAULT_EXPLORER_SETTINGS: dict[str, Any] = {
 }
 DEFAULT_SIDE = "white"
 
+# The Browse page's openings, as studies ready to be stored (written by
+# tools/build_browse_openings.py): their moves, the Explorer settings their
+# stats were calculated with, and those stats (tools/browse_stats.mjs), so
+# that a study made from one shows its badge and expected results at once.
+# The Browse page's Import makes one (import_browse_opening), and so does a
+# new account's first sign-in (DEFAULT_STUDIES).
+BROWSE_OPENINGS_PATH = Path(__file__).parent / "data" / "browse-openings.json"
+
 # A new account's studies, the Queen's Gambit for White and the Queen's
-# Gambit Declined for Black: the Browse page's, as its Import makes them
-# (written by tools/build_browse_openings.py), so that Practice, here and in
-# the mobile app, has something from the first sign-in; with their stats, as
-# calculated for the Browse page (tools/browse_stats.mjs), so their badges
-# and expected results show at once. Private, as a copy is
-# (duplicate_study): shared, they would be on the leaderboards once per
-# account.
-DEFAULT_STUDIES_PATH = Path(__file__).parent / "data" / "default-studies.json"
+# Gambit Declined for Black, so that Practice, here and in the mobile app,
+# has something from the first sign-in. Named as examples (the cards show
+# "Example opening" as the title, the opening on the variation's line).
+# Private, as a copy is (duplicate_study): shared, they would be on the
+# leaderboards once per account.
+DEFAULT_STUDIES = ("queens-gambit", "qgd")
+DEFAULT_STUDY_NAME = "Example opening: {}"
 
 @contextmanager
 def _connect() -> Iterator[sqlite3.Connection]:
@@ -432,7 +439,7 @@ def register_user_limited(username: str, limit: int) -> int | None:
     users exist (0 = no limit). Users already registered always get their
     number back. The check and the insert share one write transaction, so two
     simultaneous first sign-ins cannot both take the last place. A new user
-    gets the default studies (DEFAULT_STUDIES_PATH) in it too: this is
+    gets the default studies (DEFAULT_STUDIES) in it too: this is
     where a sign-in creates an account."""
     with _connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -447,28 +454,57 @@ def register_user_limited(username: str, limit: int) -> int | None:
     return int(row["id"])
 
 
+def _browse_openings() -> dict[str, dict[str, Any]]:
+    """The Browse page's openings (BROWSE_OPENINGS_PATH), by slug."""
+    return json.loads(BROWSE_OPENINGS_PATH.read_text())["openings"]
+
+
+def _insert_browse_study(
+    conn: sqlite3.Connection, owner: str, opening: dict[str, Any], *, name: str, shared: bool, position: int | None = None
+) -> int:
+    """Stores a study made from one of the Browse page's openings, with its
+    stats; returns its id."""
+    validate_tree(opening["tree"], opening["side"])
+    stats = opening.get("stats")
+    cur = conn.execute(
+        "INSERT INTO studies (owner, name, tree, explorer_settings, side, start_node_id, stats, shared, position)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            owner, name, json.dumps(opening["tree"]), json.dumps(opening["explorerSettings"]), opening["side"],
+            opening["startNodeId"], json.dumps(stats) if stats else None, 1 if shared else 0, position,
+        ),
+    )
+    assert cur.lastrowid is not None
+    return cur.lastrowid
+
+
 def _add_default_studies(conn: sqlite3.Connection, owner: str) -> None:
-    """Gives a new account the default studies (DEFAULT_STUDIES_PATH), in
-    their order. A file missing or wrong leaves the account without them,
-    rather than without an account."""
+    """Gives a new account the default studies (DEFAULT_STUDIES), in their
+    order. A file missing or wrong leaves the account without them, rather
+    than without an account."""
     try:
-        studies = json.loads(DEFAULT_STUDIES_PATH.read_text())["studies"]
-        rows = []
-        for position, study in enumerate(studies):
-            validate_tree(study["tree"], study["side"])
-            stats = study.get("stats")
-            rows.append((
-                owner, study["name"], json.dumps(study["tree"]), json.dumps(study["explorerSettings"]),
-                study["side"], study["startNodeId"], json.dumps(stats) if stats else None, position,
-            ))
+        openings = _browse_openings()
+        for position, slug in enumerate(DEFAULT_STUDIES):
+            opening = openings[slug]
+            _insert_browse_study(
+                conn, owner, opening, name=DEFAULT_STUDY_NAME.format(opening["name"]), shared=False, position=position
+            )
     except (OSError, ValueError, KeyError, TypeError) as exc:
         logger.warning("No default studies for %s: %s", owner, exc)
-        return
-    conn.executemany(
-        "INSERT INTO studies (owner, name, tree, explorer_settings, side, start_node_id, stats, shared, position)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)",
-        rows,
-    )
+
+
+def import_browse_opening(owner: str, slug: str) -> dict[str, Any] | None:
+    """A new study of the owner's made from the Browse page's opening `slug`
+    (its Import): its moves, the Explorer settings of its stats, and the
+    stats. Shared, as any new study is. None if there's no such opening."""
+    opening = _browse_openings().get(slug)
+    if opening is None:
+        return None
+    with _connect() as conn:
+        study_id = _insert_browse_study(conn, owner, opening, name=opening["name"], shared=True)
+        row = conn.execute(f"SELECT {_COLUMNS} FROM studies WHERE id = ?", (study_id,)).fetchone()
+    assert row is not None
+    return _row_to_study(row)
 
 
 def touch_user(username: str) -> None:

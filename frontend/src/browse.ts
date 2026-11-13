@@ -17,8 +17,9 @@ import { renderTreeViewer } from "./treeViewer";
 // Browse (browse.html): standard openings, with their usual moves, to
 // preview and import as studies. The list and the studies are static files
 // (public/openings/, built from openings/*.pgn by
-// tools/build_browse_openings.py); importing creates the study as the home
-// page's Import does. A preview is browse.html?o=<slug>.
+// tools/build_browse_openings.py); importing asks the server, which has the
+// same openings, to create the study, with the Explorer settings its stats
+// were calculated with and those stats. A preview is browse.html?o=<slug>.
 
 interface BrowseOpening {
   slug: string;
@@ -72,15 +73,12 @@ async function loadStudy(opening: BrowseOpening): Promise<ImportedStudy> {
 }
 
 /** Creates the study in your studies, with the Explorer settings its stats
- * were calculated with, if there are stats; returns its id. */
-async function importOpening(opening: BrowseOpening, stats: BrowseStats | null): Promise<number> {
-  const { games: _games, ...study } = await loadStudy(opening);
-  const explorerSettings = { ...study.explorerSettings, ...(stats?.settings ?? {}) };
-  const res = await fetch("/api/studies", {
+ * were calculated with and the stats themselves (the server's copy of the
+ * openings, backend/app/data/browse-openings.json); returns its id. */
+async function importOpening(opening: BrowseOpening): Promise<number> {
+  const res = await fetch(`/api/browse/${encodeURIComponent(opening.slug)}/import`, {
     method: "POST",
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...study, explorerSettings }),
   });
   if (!res.ok) throw new Error(String(res.status));
   return (await res.json()).id;
@@ -95,13 +93,13 @@ function importHtml(opening: BrowseOpening, signedIn: boolean): string {
     : `<a class="btn btn-secondary" href="${signInHref()}">Sign in to import</a>`;
 }
 
-function bindImports(root: HTMLElement, openings: BrowseOpening[], message: HTMLElement, stats: BrowseStats | null): void {
+function bindImports(root: HTMLElement, openings: BrowseOpening[], message: HTMLElement): void {
   root.querySelectorAll<HTMLButtonElement>("[data-import]").forEach((button) => {
     const opening = openings.find((o) => o.slug === button.dataset.import)!;
     button.addEventListener("click", async () => {
       button.disabled = true;
       try {
-        const id = await importOpening(opening, stats);
+        const id = await importOpening(opening);
         button.textContent = "Imported";
         message.hidden = false;
         message.innerHTML = `Imported “${escapeHtml(opening.name)}” into your studies. <a href="/study.html?id=${id}">Open it</a>`;
@@ -172,7 +170,7 @@ function renderList(main: HTMLElement, openings: BrowseOpening[], signedIn: bool
     ${sideHtml(openings, "white", signedIn, stats)}
     ${sideHtml(openings, "black", signedIn, stats)}
   `;
-  bindImports(main, openings, main.querySelector<HTMLElement>("#browse-message")!, stats);
+  bindImports(main, openings, main.querySelector<HTMLElement>("#browse-message")!);
   bindTitleScroll(main);
   observeMiniBoards(main, cardBoardSpec);
 }
@@ -202,7 +200,7 @@ async function renderPreview(main: HTMLElement, opening: BrowseOpening, signedIn
   button?.addEventListener("click", async () => {
     button.disabled = true;
     try {
-      const id = await importOpening(opening, stats);
+      const id = await importOpening(opening);
       button.textContent = "Imported";
       message!.innerHTML = `Added to your studies. <a href="/study.html?id=${id}">Open it</a>`;
     } catch {

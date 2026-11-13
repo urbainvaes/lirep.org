@@ -105,6 +105,18 @@ def create_study(payload: StudyIn, request: Request) -> dict:
     )
 
 
+@router.post("/api/browse/{slug}/import")
+def import_browse_opening(slug: str, request: Request) -> dict:
+    """The Browse page's Import: a new study made from one of its openings,
+    with the Explorer settings its stats were calculated with, and those
+    stats (store.BROWSE_OPENINGS_PATH)."""
+    owner = _require_owner(request)
+    study = store.import_browse_opening(owner, slug)
+    if study is None:
+        raise HTTPException(status_code=404, detail="no such opening")
+    return study
+
+
 class ArchivedIn(BaseModel):
     archived: bool
 

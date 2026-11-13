@@ -23,15 +23,17 @@ Their stats, frontend/public/openings/stats.json, come from
 tools/browse_stats.mjs, each with its study file's SHA-256: an opening whose
 file changes here loses its stats, until that script is run again.
 
-The openings of DEFAULT_STUDIES are also written, as studies ready to be
-stored, to backend/app/data/default-studies.json: a new account starts
-with them (backend/app/store.py), as if imported from the Browse page, with
-their stats as the Stats page saved them (stats.json's "saved"), when they
-are up to date. tools/browse_stats.mjs writes that file again (--defaults)
-when it has calculated them.
+The openings are also written for the backend, as studies ready to be
+stored, to backend/app/data/browse-openings.json: their trees, the
+Explorer settings their stats were calculated with, and their stats as the
+Stats page saved them (stats.json's "saved"), when they are up to date.
+The Browse page's Import creates a study from there (POST
+/api/browse/<slug>/import), and so does a new account's first sign-in, for
+its example openings (backend/app/store.py). tools/browse_stats.mjs writes
+that file again (--backend) when it has calculated stats.
 
   tools/build_browse_openings.py
-  tools/build_browse_openings.py --defaults   only default-studies.json
+  tools/build_browse_openings.py --backend   only browse-openings.json
 """
 
 from __future__ import annotations
@@ -47,7 +49,7 @@ import chess.pgn
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "openings"
 OUT = ROOT / "frontend" / "public" / "openings"
-DEFAULTS_OUT = ROOT / "backend" / "app" / "data" / "default-studies.json"
+BACKEND_OUT = ROOT / "backend" / "app" / "data" / "browse-openings.json"
 
 # The cards' order within a side: by White's first move, then as listed.
 OPENINGS_ORDER = [
@@ -55,12 +57,6 @@ OPENINGS_ORDER = [
     "najdorf", "french", "caro-kann", "petroff", "scandinavian",
     "qgd", "kings-indian", "nimzo-indian",
 ]
-
-# A new account's studies, in their order: one for White, one for Black,
-# named "Example opening: <the opening>" (shown as the cards' title and
-# their variation's line, as a name with a colon is).
-DEFAULT_STUDIES = ["queens-gambit", "qgd"]
-DEFAULT_NAME = "Example opening: {}"
 
 # The Explorer settings in the study files (an import takes the stats'
 # settings over them, when there are stats).
@@ -160,8 +156,8 @@ def build(path: Path) -> tuple[dict, dict]:
 
 
 def main() -> None:
-    if sys.argv[1:] == ["--defaults"]:
-        return write_defaults()
+    if sys.argv[1:] == ["--backend"]:
+        return write_backend()
     sources = {p.stem: p for p in sorted(SOURCE.glob("*.pgn"))}
     unknown = set(sources) - set(OPENINGS_ORDER)
     missing = set(OPENINGS_ORDER) - set(sources)
@@ -181,7 +177,7 @@ def main() -> None:
     (OUT / "index.json").write_text(json.dumps({"version": 1, "openings": entries}, indent=2, ensure_ascii=False) + "\n")
     print(f"Wrote {len(entries)} openings to {OUT.relative_to(ROOT)}/")
     prune_stats({entry["slug"]: OUT / entry["file"] for entry in entries})
-    write_defaults()
+    write_backend()
 
 
 def prune_stats(files: dict[str, Path]) -> None:
@@ -229,33 +225,34 @@ def study_tree(study: dict) -> tuple[dict, int | None]:
     return {"nodes": nodes, "rootId": 0, "nextId": len(nodes)}, start or None
 
 
-def write_defaults() -> None:
-    """DEFAULT_STUDIES, with the Explorer settings the Browse page's Import
-    gives them (the study file's, and over them the stats', as browse.ts
-    does) and their saved stats, if those are of the study file as it is."""
+def write_backend() -> None:
+    """Every opening in index.json, as the backend creates a study from it:
+    with the Explorer settings of its stats (stats.json's, over the study
+    file's, which an import would otherwise have) and its saved stats, if
+    those are of the study file as it is. One opening a line."""
     path = OUT / "stats.json"
     stats = json.loads(path.read_text()) if path.exists() else {"settings": {}, "openings": {}}
-    studies = []
-    for slug in DEFAULT_STUDIES:
-        file = OUT / f"{slug}.lirep.json"
+    lines = []
+    for item in json.loads((OUT / "index.json").read_text())["openings"]:
+        slug = item["slug"]
+        file = OUT / item["file"]
         study = json.loads(file.read_text())
         tree, start_node_id = study_tree(study)
         entry = stats["openings"].get(slug, {})
         saved = entry.get("saved") if entry.get("file") == hashlib.sha256(file.read_bytes()).hexdigest() else None
         if saved is None:
             print(f"No stats for {slug} (run tools/browse_stats.mjs {slug})")
-        studies.append({
-            "slug": slug,
-            "name": DEFAULT_NAME.format(study["name"]),
+        opening = {
+            "name": study["name"],
             "side": study["side"],
             "tree": tree,
             "startNodeId": start_node_id,
             "explorerSettings": {**study["explorerSettings"], **stats["settings"]},
             "stats": saved,
-        })
-    DEFAULTS_OUT.write_text(json.dumps({"version": 1, "studies": studies}, indent=2, ensure_ascii=False) + "\n")
-    print(f"Wrote a new account's studies ({', '.join(DEFAULT_STUDIES)}) to {DEFAULTS_OUT.relative_to(ROOT)}")
-
+        }
+        lines.append(f"{json.dumps(slug)}: {json.dumps(opening, ensure_ascii=False, separators=(',', ':'))}")
+    BACKEND_OUT.write_text('{"version": 1, "openings": {\n' + ",\n".join(lines) + "\n}}\n")
+    print(f"Wrote {len(lines)} openings for the backend to {BACKEND_OUT.relative_to(ROOT)}")
 
 if __name__ == "__main__":
     main()

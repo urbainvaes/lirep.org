@@ -114,6 +114,18 @@ function focusFigure(): string {
 
 const DAYS: Day[] = [
   {
+    date: "2026-11-14",
+    changes: [
+      {
+        area: "Browse",
+        summary: "An imported opening comes with its stats",
+        details: `<p>Importing an opening from Browse now gives the study its stats as well as the settings they were calculated with
+          (Lichess's blitz games rated 1600+, Stockfish at depth 16): its badge, expected score, coverage and expected evaluation show
+          at once, up to date, without recalculating. Change its moves, and they are calculated again as for any study.</p>`,
+      },
+    ],
+  },
+  {
     date: "2026-11-12",
     changes: [
       {

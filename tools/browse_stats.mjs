@@ -19,8 +19,9 @@
 // answers with these settings, to backend/app/data/explorer-seed.json, which
 // the backend puts in its shared cache at startup (backend/app/cache.py).
 // stats.json keeps each opening's stats as the Stats page saved them too
-// ("saved"): a new account's studies start with them
-// (tools/build_browse_openings.py --defaults, run at the end).
+// ("saved"): a study imported from Browse, or a new account's example
+// openings, start with them (tools/build_browse_openings.py --backend, run
+// at the end, puts them where the backend reads them).
 //
 //   node tools/browse_stats.mjs                 every opening
 //   node tools/browse_stats.mjs italian french  only these (by slug)
@@ -241,9 +242,9 @@ async function main() {
 
       await page.goto(`${origin}/stat.html?id=${id}`, { waitUntil: "networkidle" });
       await page.locator("#recalc-all:not([disabled])").waitFor({ timeout: 60_000 });
+      const started = Date.now();
       await page.click("#recalc-all");
       log(`${opening.name}: calculating`);
-      const started = Date.now();
       let result;
       let lastProgress = "";
       let lastLogged = 0;
@@ -251,8 +252,13 @@ async function main() {
         await page.waitForTimeout(15_000);
         const study = await api(`/api/studies/${id}`);
         const s = study.stats ?? {};
-        const scored = s.winProbability != null && s.winProbabilityMovesFingerprint === study.movesFingerprint;
-        const evaluated = s.evalCp != null && s.evalDepth === SETTINGS.depth && s.evalMovesFingerprint === study.movesFingerprint;
+        // Calculated since Recalculate: an imported study has the last
+        // run's stats from the start.
+        const fresh = (at) => at != null && Date.parse(at) >= started - 1000;
+        const scored = s.winProbability != null && s.winProbabilityMovesFingerprint === study.movesFingerprint
+          && fresh(s.winProbabilityCalculatedAt);
+        const evaluated = s.evalCp != null && s.evalDepth === SETTINGS.depth && s.evalMovesFingerprint === study.movesFingerprint
+          && fresh(s.evalCalculatedAt);
         // The page's progress, logged when it changes (at most once a minute);
         // an error there ends the run.
         const progress = await page.evaluate(() => ["score", "eval"].map((id) => {
@@ -293,13 +299,13 @@ async function main() {
     stop(backend);
     stop(vite);
   }
-  writeDefaults();
+  writeBackendOpenings();
 }
 
-/** A new account's studies, with the stats just calculated. */
-function writeDefaults() {
+/** The openings as the backend imports them, with the stats just calculated. */
+function writeBackendOpenings() {
   const python = join(BACKEND, ".venv", "bin", "python");
-  const result = spawnSync(python, [join(ROOT, "tools", "build_browse_openings.py"), "--defaults"], { encoding: "utf8" });
+  const result = spawnSync(python, [join(ROOT, "tools", "build_browse_openings.py"), "--backend"], { encoding: "utf8" });
   if (result.status !== 0) throw new Error(result.stderr);
   log(result.stdout.trim());
 }

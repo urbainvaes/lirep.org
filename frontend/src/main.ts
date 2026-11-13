@@ -66,7 +66,7 @@ function homeTipsHtml(): string {
       <h2 class="tips-card__title">Getting started</h2>
       <ul class="tips-card__list">
         <li><strong>Create a study from scratch.</strong> The <em>New White study</em> and <em>New Black study</em> cards below open an empty board: name the study, then play your moves and the replies you expect. It saves itself as you go.</li>
-        <li><strong>Start from a standard opening.</strong> <a href="/browse.html">Browse</a> lists the main openings, with their usual lines and their expected results: preview one, then <em>Import</em> it and make it yours by adding or changing moves.</li>
+        <li><strong>Start from a standard opening.</strong> <a href="/browse.html">Browse</a> lists the main openings, with their usual lines and their expected results: preview one, then <em>Import</em> it, with its stats, and make it yours by adding or changing moves.</li>
         <li><strong>Two openings are included by default.</strong> A new account starts with the Queen's Gambit, for White, and the Queen's Gambit Declined, for Black, from Browse, with their stats: the “Example opening” cards below. Feel free to change them or to remove them (archive or delete them).</li>
       </ul>
       ${tipFooterHtml()}
