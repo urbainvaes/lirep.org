@@ -16,47 +16,25 @@ import {
 } from "./studyCard";
 
 // Import a Lirep study file (see studyFile.ts) as a new study, then open it.
+// Whether each side shows its archived studies, remembered in this browser
+// (the key without a side: from when one switch showed both).
 const SHOW_ARCHIVED_KEY = "home-show-archived";
 
-function savedShowArchived(): boolean {
+function savedShowArchived(side: "white" | "black"): boolean {
   try {
-    return localStorage.getItem(SHOW_ARCHIVED_KEY) === "1";
+    return (localStorage.getItem(`${SHOW_ARCHIVED_KEY}-${side}`) ?? localStorage.getItem(SHOW_ARCHIVED_KEY)) === "1";
   } catch {
     return false;
   }
 }
 
-// The archived studies, after the others: their own section when shown,
-// by side as above (a side with none is left out), then the switch that
-// shows them (only when there are some), just above Import, so it stays in
-// place when switched.
-function archivedHtml(archived: StudyCardData[], shown: boolean): string {
-  if (!archived.length) return "";
-  const sides = (["white", "black"] as const)
-    .map((side) => ({ side, cards: archived.filter((study) => study.side === side) }))
-    .filter(({ cards }) => cards.length)
-    .map(
-      ({ side, cards }) => `
-            <div class="opening-group__side">
-              <h4>Openings for ${side === "white" ? "White" : "Black"}</h4>
-              <div class="studies-grid">${cards.map(renderStudyCardWithActions).join("")}</div>
-            </div>`,
-    )
-    .join("");
-  return `
-    ${
-      shown
-        ? `<section class="opening-group opening-group--archived">
-            <h2>Archived</h2>
-            <p class="opening-group__note">Kept, but off the Practice and Community pages. Restore one to bring it back; the bin deletes it for good.</p>
-            ${sides}
-          </section>`
-        : ""
-    }
-    <div class="archived-bar">
-      <button id="show-archived" class="study-switch" type="button" role="switch" aria-checked="${shown}"><span class="study-switch__track" aria-hidden="true"></span>Show archived (${archived.length})</button>
-    </div>
-  `;
+// After each side's title, when it has archived studies: the switch that
+// shows them, at the end of its cards.
+function showArchivedHtml(count: number, shown: boolean, side: "white" | "black"): string {
+  if (!count) return "";
+  return `<button class="study-switch opening-group__archived-switch" type="button" role="switch" aria-checked="${shown}"
+    data-show-archived="${side}" title="Archived studies are kept, but off the Practice and Community pages: Restore brings one back, the bin deletes it for good">
+    <span class="study-switch__track" aria-hidden="true"></span>Show archived (${count})</button>`;
 }
 
 /** Shown with tips on (tips.ts): how to make a first study. */
@@ -151,16 +129,21 @@ async function init(): Promise<void> {
     // Keep the new-study action available if loading fails.
   }
 
-  let showArchived = savedShowArchived();
+  const showArchived = { white: savedShowArchived("white"), black: savedShowArchived("black") };
   // Set up once the first render has defined `render`, and again after each.
   let enableReorder = (): void => {};
   const render = (): void => {
     const active = studies.filter((study) => !study.archived);
-    const archived = studies.filter((study) => study.archived);
+    const archived = (side: "white" | "black") => studies.filter((study) => study.archived && study.side === side);
     grid.innerHTML =
       homeTipsHtml() +
-      renderStudyGroups(active, renderStudyCardWithActions, "studies-grid", renderNewStudyCard) +
-      archivedHtml(archived, showArchived) +
+      renderStudyGroups(
+        active,
+        renderStudyCardWithActions,
+        "studies-grid",
+        (side) => renderNewStudyCard(side) + (showArchived[side] ? archived(side).map(renderStudyCardWithActions).join("") : ""),
+        (side) => showArchivedHtml(archived(side).length, showArchived[side], side),
+      ) +
       importStudyHtml() +
       `<p id="archive-note" class="archive-note" role="status" aria-live="polite" hidden></p>`;
     bindStudyImport(grid);
@@ -170,10 +153,11 @@ async function init(): Promise<void> {
   enableReorder = bindStudyReorder(grid, studies, render);
   render();
   grid.addEventListener("click", (event) => {
-    if (!(event.target as Element).closest("#show-archived")) return;
-    showArchived = !showArchived;
+    const side = (event.target as Element).closest<HTMLElement>("[data-show-archived]")?.dataset.showArchived;
+    if (side !== "white" && side !== "black") return;
+    showArchived[side] = !showArchived[side];
     try {
-      localStorage.setItem(SHOW_ARCHIVED_KEY, showArchived ? "1" : "0");
+      localStorage.setItem(`${SHOW_ARCHIVED_KEY}-${side}`, showArchived[side] ? "1" : "0");
     } catch {
       // Remembered for this visit only.
     }

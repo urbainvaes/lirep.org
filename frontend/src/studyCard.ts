@@ -23,11 +23,15 @@ export function brokenStudyHtml(reason: string): string {
   return `<p class="study-card__broken">This study's moves can't be read (${escapeHtml(reason)}). They are kept as they are: write to <a href="mailto:contact@lirep.org">contact@lirep.org</a> to recover them.</p>`;
 }
 
+/** The studies by side. `renderAddition`: cards after each side's (the
+ * home page's New study, then its archived studies); `afterTitle`: what
+ * follows each side's title (the home page's Show archived). */
 export function renderStudyGroups(
   studies: StudyCardData[],
   renderCard: (study: StudyCardData) => string,
   gridClass: "studies-grid" | "practice-grid",
   renderAddition?: (side: "white" | "black") => string,
+  afterTitle?: (side: "white" | "black") => string,
 ): string {
   return `
     <div class="opening-groups">
@@ -37,7 +41,7 @@ export function renderStudyGroups(
         const cards = group.map(renderCard).join("") + (renderAddition?.(side) ?? "");
         return `
           <section class="opening-group">
-            <h2>${title}</h2>
+            <h2>${title}${afterTitle?.(side) ?? ""}</h2>
             <div class="${gridClass}">
               ${cards || `<p class="opening-group__empty">No openings for ${side === "white" ? "White" : "Black"} yet.</p>`}
             </div>
@@ -463,12 +467,15 @@ export function bindStudyReorder(root: HTMLElement, studies: StudyCardData[], re
         forceFallback: true,
         fallbackTolerance: 5,
         ghostClass: "studies-ghost",
-        draggable: "[data-study-id]",
+        // Archived cards, after New study when shown, stay where they are.
+        draggable: "[data-study-id]:not(.study-card--archived)",
         // The copy's name, while duplicating, stays a text field.
         filter: "input",
         preventOnFilter: false,
-        // The New study card stays last.
-        onMove: (event) => !(event.related.classList.contains("study-card--new") && event.willInsertAfter),
+        // The New study card stays after the studies, and the archived after it.
+        onMove: (event) =>
+          !event.related.classList.contains("study-card--archived") &&
+          !(event.related.classList.contains("study-card--new") && event.willInsertAfter),
         onStart: () => {
           justDragged = true;
         },

@@ -419,9 +419,11 @@ body {
 
 :root[data-background] .site-main--cards .profile-header {
   width: fit-content;
-  /* The padding taken from around it: the text stays where it was. */
-  margin: -10px 0 14px -16px;
-  padding: 10px 16px;
+  /* Centred over the cards; the padding taken from above and below it, so
+     the cards stay where they were. */
+  margin: -10px auto 14px;
+  padding: 10px 20px;
+  text-align: center;
   border-radius: 10px;
   background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
   -webkit-backdrop-filter: blur(12px);
@@ -1032,6 +1034,20 @@ body {
   font-weight: 700;
 }
 
+/* A side's title, then its Show archived switch. */
+.opening-group h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.opening-group h2 .opening-group__archived-switch {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
 .opening-group__empty {
   grid-column: 1 / -1;
   margin: 0;
@@ -1145,40 +1161,17 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Archived studies (main.ts): after the others, behind a switch, their
-   cards faded with a dashed border and their badge still, so they read as
-   put away. */
-.archived-bar {
-  margin-top: 20px;
-}
-
-.opening-group--archived {
-  margin-top: 44px;
-}
-
-/* The archived section's sides, each under a smaller heading, as on the
-   leaderboards. */
-.opening-group__side + .opening-group__side {
-  margin-top: 24px;
-}
-
-.opening-group--archived h4 {
-  margin-bottom: 10px;
-  padding-bottom: 6px;
-  border-bottom-width: 1px;
-  font-size: 0.95rem;
-}
-
-.opening-group__note {
-  margin: -4px 0 12px;
-  color: var(--text-dim);
-  font-size: 0.85rem;
-}
-
-.study-card--archived {
+/* An archived study's card (shown at the end of its side, with Show
+   archived): dashed, faded, and striped, so it reads as put away. (Doubled
+   class: over .study-card's own background and border, further down.) */
+.study-card.study-card--archived {
   border-style: dashed;
-  background: transparent;
-  opacity: 0.75;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--panel-bg) 0 10px,
+    color-mix(in srgb, var(--panel-bg) 78%, var(--text-dim)) 10px 20px
+  );
+  opacity: 0.8;
   transition: opacity 0.15s;
 }
 
