@@ -5444,6 +5444,51 @@ details[open] > summary.tree-fold__head::before {
   height: 34px;
 }
 
+/* On a desktop, a session's title line is a compact pill at the top, like
+   the study editor's: its name, then the badge and the buttons. */
+@media (min-width: 1001px) {
+  .site-main:has(> .practice-session) {
+    --main-pad-top: 8px;
+    padding-top: var(--main-pad-top);
+  }
+
+  .practice-session__header,
+  :root[data-background] .practice-session__header {
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 18px;
+    padding: 3px 6px 3px 16px;
+    gap: 4px 18px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  :root[data-background] .practice-session__header {
+    background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
+  }
+
+  .practice-session__header .page-title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .practice-session__header-right {
+    gap: 8px;
+  }
+
+  .practice-session__header .btn {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
+  .practice-session__header .practice-knowledge-badge strong {
+    font-size: 1rem;
+  }
+}
+
 /* Focus mode in practice and bullet: the tools stay, as the way out; the
    board is as large as the window's height allows, beside the panel. */
 .focus-mode .practice-session__header {
