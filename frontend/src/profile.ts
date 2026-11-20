@@ -59,7 +59,7 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
       <div class="profile-section__heading">
         <div>
           <h2>Background</h2>
-          <p class="profile-subtitle">A picture around the website's pages, on all your devices (the mobile app has its own, on its Profile tab).</p>
+          <p class="profile-subtitle">A picture around the website's pages, on all your devices.</p>
         </div>
       </div>
       ${backgroundChoicesHtml()}

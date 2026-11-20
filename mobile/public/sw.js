@@ -2,8 +2,7 @@
 // keeps what the app last loaded, so that it opens and works offline.
 //
 // - The app's page: from the network, else the copy kept.
-// - Its scripts and styles (hashed names), the site's fonts, icons and
-//   background pictures,
+// - Its scripts and styles (hashed names), the site's fonts and icons,
 //   Stockfish, and the board's images and sounds from Lichess's CDN: kept
 //   once fetched, then served from the copy.
 // - The API's answers (studies, practice, queues): from the network, else,
@@ -125,7 +124,7 @@ self.addEventListener("fetch", (event) => {
       if (cachedApi(url.pathname)) event.respondWith(fromNetworkFirst(request, DATA, API_TIMEOUT_MS, undefined, event));
       return;
     }
-    if (/^\/(m\/assets|fonts|backgrounds|engine)\//.test(url.pathname) || /^\/(icon-|favicon|apple-touch-icon)/.test(url.pathname)) {
+    if (/^\/(m\/assets|fonts|engine)\//.test(url.pathname) || /^\/(icon-|favicon|apple-touch-icon)/.test(url.pathname)) {
       event.respondWith(fromCacheFirst(request));
       return;
     }

@@ -18,9 +18,8 @@ export default defineConfig({
     proxy: {
       "/api": "http://127.0.0.1:8000",
       "/auth": "http://127.0.0.1:8000",
-      // The site's own files the app uses: its fonts, icons and background
-      // pictures.
-      "^/(fonts|backgrounds|icon-|apple-touch-icon|favicon)": "http://127.0.0.1:5173",
+      // The site's own files the app uses: its fonts and icons.
+      "^/(fonts|icon-|apple-touch-icon|favicon)": "http://127.0.0.1:5173",
     },
   },
   build: { outDir: "dist", emptyOutDir: true },

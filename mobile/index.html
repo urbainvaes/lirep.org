@@ -8,12 +8,6 @@
         var t = localStorage.getItem("theme");
         document.documentElement.dataset.theme =
           t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        // The background picture: the app's own (src/background.ts).
-        var b = localStorage.getItem("lirep-m-background");
-        if (b && b !== "none" && (/^[a-z-]+$/.test(b) || /^https:\/\/[^\s"'()\\<>]+$/.test(b))) {
-          document.documentElement.dataset.background = "";
-          document.documentElement.style.setProperty("--bg-image", 'url("' + (b.indexOf("https://") === 0 ? b : "/backgrounds/" + b + ".webp") + '")');
-        }
       } catch (e) {}
     </script>
     <title>Lirep</title>
