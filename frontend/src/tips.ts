@@ -1,10 +1,10 @@
 // Tips: a "?" in the header, after the theme toggle, shows or hides them on
 // every page (the home page's "Getting started", the study editor's guide to
-// its buttons). On until switched off; remembered in this browser. While on,
-// <html> has the class "tips-on", which shows the elements with the class
-// "tips" (style.css), and the button is filled in. A tip can also be hidden
-// alone, for this page view only ("Hide this tip now"): it is back the next
-// time the page opens.
+// its buttons). On until switched off; remembered in this browser, and on
+// again when a new account signs in. While on, <html> has the class
+// "tips-on", which shows the elements with the class "tips" (style.css), and
+// the button is filled in. A tip can also be hidden alone, for this page view
+// only ("Hide this tip now"): it is back the next time the page opens.
 
 const STORAGE_KEY = "tips";
 
@@ -48,7 +48,18 @@ function saved(): boolean {
   }
 }
 
+/** Whether this browser just signed in to a new account: the sign-in
+ * leaves a cookie (auth.py's NEW_ACCOUNT_COOKIE), read once here. */
+function newAccount(): boolean {
+  const cookie = "lirep-new-account";
+  if (!document.cookie.split("; ").some((pair) => pair.startsWith(`${cookie}=`))) return false;
+  document.cookie = `${cookie}=; path=/; max-age=0`;
+  return true;
+}
+
 let on = saved();
+// A new account starts with tips on, even where they were switched off.
+if (newAccount() && !on) setTips(true);
 // At once, before the page is drawn: no tips flashing in or out.
 document.documentElement.classList.toggle("tips-on", on);
 

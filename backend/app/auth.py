@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict
 
-from .config import FRONTEND_URL, HTTP_TIMEOUT, LICHESS_CLIENT_ID, MAX_USERS, REDIRECT_URI
+from .config import FRONTEND_URL, HTTP_TIMEOUT, LICHESS_CLIENT_ID, MAX_USERS, REDIRECT_URI, SESSION_HTTPS_ONLY
 from .store import (
     delete_account,
     get_user,
@@ -35,6 +35,9 @@ PREFERENCES_URL = "https://lichess.org/api/account/preferences"
 # (see /api/board-theme below). Requesting it here means anyone who logged
 # in before this scope was added needs to sign out and back in once.
 OAUTH_SCOPE = "preference:read"
+
+# Left by the sign-in that creates an account, for tips.ts (see callback).
+NEW_ACCOUNT_COOKIE = "lirep-new-account"
 
 router = APIRouter()
 
@@ -180,6 +183,7 @@ async def callback(
         )
 
     account = account_resp.json()
+    new_account = get_user(account["username"]) is None
     if register_user_limited(account["username"], MAX_USERS) is None:
         # Beta is full: nothing is kept (no session), and the token is revoked.
         try:
@@ -196,7 +200,15 @@ async def callback(
     request.session["title"] = account.get("title")
     touch_user(account["username"])
     next_path = _local_path(request.session.pop("oauth_next", None))
-    return RedirectResponse(f"{FRONTEND_URL}{next_path}" if next_path else FRONTEND_URL)
+    response = RedirectResponse(f"{FRONTEND_URL}{next_path}" if next_path else FRONTEND_URL)
+    if new_account:
+        # A new account starts with tips on, even in a browser where they
+        # were switched off: the website's tips.ts reads this cookie and
+        # removes it (the mobile app has no tips, so it waits there).
+        response.set_cookie(
+            NEW_ACCOUNT_COOKIE, "1", max_age=30 * 24 * 3600, samesite="lax", secure=SESSION_HTTPS_ONLY
+        )
+    return response
 
 
 async def _revoke_lichess_token(token: str) -> None:

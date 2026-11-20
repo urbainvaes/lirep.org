@@ -114,6 +114,18 @@ function focusFigure(): string {
 
 const DAYS: Day[] = [
   {
+    date: "2026-11-15",
+    changes: [
+      {
+        area: "Everywhere",
+        summary: "A new account starts with tips on",
+        details: `<p>Tips are on until switched off, and the switch is remembered in the browser. A new account now starts with them
+          on even in a browser where they were switched off before, for instance by another account: its first sign-in switches them
+          back on there, once.</p>`,
+      },
+    ],
+  },
+  {
     date: "2026-11-14",
     changes: [
       {
