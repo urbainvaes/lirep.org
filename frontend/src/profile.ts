@@ -1,4 +1,5 @@
 import { badgeIcons, badgeShine, ICONS, setBadgePrefs, SHINES, type BadgeIcons, type BadgeShine } from "./badgePrefs";
+import { palette, PALETTES, setPalette, type Palette } from "./palette";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { ratedCount, ratingGridHtml, type Ratings } from "./ratings";
 import { PIECES, pieceBadgeHtml, TIER_LABELS, TIERS, tierThreshold } from "./scoreTiers";
@@ -46,7 +47,28 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
     <section class="profile-section">
       <div class="profile-section__heading">
         <div>
-          <h2>Appearance</h2>
+          <h2>Colours</h2>
+          <p class="profile-subtitle">The website's backgrounds and text, in the light and the dark theme, on all your devices.</p>
+        </div>
+      </div>
+      <fieldset class="palette-choices" aria-label="Colours">
+        ${PALETTES.map(
+          (p) => `<label class="palette-choice">
+            <input type="radio" name="palette" value="${p.value}" ${p.value === palette() ? "checked" : ""} />
+            <span class="palette-choice__swatch" aria-hidden="true">
+              <span style="background:${p.dark[0]};color:${p.dark[1]}">Aa</span><span style="background:${p.light[0]};color:${p.light[1]}">Aa</span>
+            </span>
+            <span class="palette-choice__name">${p.label}${p.value === "blue" ? ' <span class="palette-choice__default">default</span>' : ""}</span>
+          </label>`,
+        ).join("")}
+      </fieldset>
+      <span id="profile-palette-status" class="profile-subtitle" role="status"></span>
+    </section>
+
+    <section class="profile-section">
+      <div class="profile-section__heading">
+        <div>
+          <h2>Badges</h2>
           <p class="profile-subtitle">How the studies' badges look, here and in the mobile app, on all your devices:
             their shine is the expected score's tier, their piece the expected evaluation's.</p>
         </div>
@@ -231,6 +253,15 @@ function bindBadgePrefs(): void {
   });
 }
 
+// The site's colours: applied at once, all over the page.
+function bindPalette(): void {
+  const status = document.getElementById("profile-palette-status");
+  document.querySelector(".palette-choices")?.addEventListener("change", async (e) => {
+    const saved = await setPalette((e.target as HTMLInputElement).value as Palette);
+    if (status) status.textContent = saved ? "" : "Shown in this browser, but not saved with your account. Please try again.";
+  });
+}
+
 function bindAnonymousToggle(): void {
   const input = document.getElementById("profile-anonymous") as HTMLInputElement | null;
   const status = document.getElementById("profile-anonymous-status");
@@ -276,6 +307,7 @@ async function init(): Promise<void> {
     }
     const profile: ProfileResponse = await profileRes.json();
     renderProfile(main, profile);
+    bindPalette();
     bindBadgePrefs();
     bindAnonymousToggle();
     bindServerCacheToggle();

@@ -355,13 +355,15 @@ def set_anonymous(payload: AnonymousIn, request: Request) -> dict:
 
 
 class PreferencesIn(BaseModel):
-    """How the studies' badges look (the website's badgePrefs.ts), on every
-    device. Only the ones given change."""
+    """How the studies' badges look (the website's badgePrefs.ts) and the
+    site's colours (palette.ts), on every device. Only the ones given
+    change."""
 
     model_config = ConfigDict(extra="forbid")
 
     badgeShine: Literal["vivid", "subtle", "flat"] | None = None
     badgeIcons: Literal["lichess", "staunty", "pixel"] | None = None
+    palette: Literal["blue", "grey", "green", "red", "teal", "purple"] | None = None
 
 
 @router.put("/api/profile/preferences")

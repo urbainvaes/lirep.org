@@ -32,19 +32,19 @@ input,
 }
 
 :root {
-  --page-bg: #161512;
-  --panel-bg: #262421;
-  --header-bg: #2e2a24;
+  --page-bg: #12151a;
+  --panel-bg: #1f242c;
+  --header-bg: #262c35;
   /* Boxes nested inside a panel, on every page (the Stats page's cards, the
      editor's Explorer settings and shortcuts, the docs' callouts): a step
-     lighter than --panel-bg, in the same warm palette, so that --text-dim
+     lighter than --panel-bg, in the same slate-blue palette, so that --text-dim
      still reads at over 5:1 on it. Borders are a step lighter again, so
      their edges show. */
-  --card-nested-bg: #33302c;
-  --border: #403d39;
-  --text: #bababa;
-  --text-dim: #a3a3a3;
-  --text-strong: #ffffff;
+  --card-nested-bg: #2b323c;
+  --border: #3a424e;
+  --text: #b8c0cc;
+  --text-dim: #9ea8b6;
+  --text-strong: #f4f7fb;
   --primary: #3692e7;
   --primary-hover: #4aa0f0;
   --good: #3fbf60;
@@ -62,16 +62,16 @@ input,
 }
 
 
-/* Light theme — lichess.org's own light palette (see reference/lichess). */
+/* Light theme — slate-blue tinted neutrals, matching the dark theme. */
 :root[data-theme="light"] {
-  --page-bg: #edebe9;
-  --panel-bg: #ffffff;
-  --header-bg: #e4e1dd;
-  --card-nested-bg: #f3f1ee;
-  --border: #d4d1cc;
-  --text: #4d4d4d;
-  --text-dim: #6f6f6f;
-  --text-strong: #1a1a1a;
+  --page-bg: #e6eaf0;
+  --panel-bg: #f8fafc;
+  --header-bg: #dce2ea;
+  --card-nested-bg: #eef2f6;
+  --border: #cdd5df;
+  --text: #434b57;
+  --text-dim: #5f6977;
+  --text-strong: #161b22;
   --primary: #1f78d1;
   --primary-hover: #1565b3;
   --good: #1d8a3a;
@@ -86,6 +86,120 @@ input,
   --pct-white: #4d4d4d;
   --pct-black: #4d4d4d;
   color-scheme: light;
+}
+
+/* The other palettes (Profile → Colours; palette.ts): the same tokens,
+   tinted another way, for each theme; the default, blue, is above. Grey
+   is lichess.org's own warm greys, as the site first had. */
+
+:root[data-palette="grey"]:not([data-theme="light"]) {
+  --page-bg: #161512;
+  --panel-bg: #262421;
+  --header-bg: #2e2a24;
+  --card-nested-bg: #33302c;
+  --border: #403d39;
+  --text: #bababa;
+  --text-dim: #a3a3a3;
+  --text-strong: #ffffff;
+}
+
+:root[data-palette="grey"][data-theme="light"] {
+  --page-bg: #edebe9;
+  --panel-bg: #ffffff;
+  --header-bg: #e4e1dd;
+  --card-nested-bg: #f3f1ee;
+  --border: #d4d1cc;
+  --text: #4d4d4d;
+  --text-dim: #6f6f6f;
+  --text-strong: #1a1a1a;
+}
+
+:root[data-palette="green"]:not([data-theme="light"]) {
+  --page-bg: #121613;
+  --panel-bg: #1f2621;
+  --header-bg: #262e28;
+  --card-nested-bg: #2c352e;
+  --border: #3b463e;
+  --text: #b9c4bb;
+  --text-dim: #9faca2;
+  --text-strong: #f4f8f4;
+}
+
+:root[data-palette="green"][data-theme="light"] {
+  --page-bg: #e7ece7;
+  --panel-bg: #f9fbf8;
+  --header-bg: #dce4dc;
+  --card-nested-bg: #eef3ee;
+  --border: #ccd7cd;
+  --text: #444d46;
+  --text-dim: #5d695f;
+  --text-strong: #171d18;
+}
+
+:root[data-palette="teal"]:not([data-theme="light"]) {
+  --page-bg: #101718;
+  --panel-bg: #1c2627;
+  --header-bg: #232e30;
+  --card-nested-bg: #293436;
+  --border: #374547;
+  --text: #b5c5c6;
+  --text-dim: #9aadae;
+  --text-strong: #f2f8f8;
+}
+
+:root[data-palette="teal"][data-theme="light"] {
+  --page-bg: #e4eded;
+  --panel-bg: #f7fbfb;
+  --header-bg: #d8e4e4;
+  --card-nested-bg: #ecf3f3;
+  --border: #c9d8d8;
+  --text: #404d4e;
+  --text-dim: #5a696a;
+  --text-strong: #142021;
+}
+
+:root[data-palette="red"]:not([data-theme="light"]) {
+  --page-bg: #181213;
+  --panel-bg: #281f20;
+  --header-bg: #312527;
+  --card-nested-bg: #372a2c;
+  --border: #48383a;
+  --text: #cbbcbd;
+  --text-dim: #b2a1a3;
+  --text-strong: #fbf3f3;
+}
+
+:root[data-palette="red"][data-theme="light"] {
+  --page-bg: #f0e7e7;
+  --panel-bg: #fcf8f8;
+  --header-bg: #e8dbdb;
+  --card-nested-bg: #f6eeee;
+  --border: #dccbcb;
+  --text: #554446;
+  --text-dim: #6c595b;
+  --text-strong: #211617;
+}
+
+:root[data-palette="purple"]:not([data-theme="light"]) {
+  --page-bg: #151219;
+  --panel-bg: #241f2b;
+  --header-bg: #2b2534;
+  --card-nested-bg: #312a3a;
+  --border: #403849;
+  --text: #c1bacb;
+  --text-dim: #a89fb4;
+  --text-strong: #f7f4fb;
+}
+
+:root[data-palette="purple"][data-theme="light"] {
+  --page-bg: #ebe7f0;
+  --panel-bg: #faf8fc;
+  --header-bg: #e1dbea;
+  --card-nested-bg: #f2eef6;
+  --border: #d3cbdf;
+  --text: #4a4356;
+  --text-dim: #635b70;
+  --text-strong: #1b1622;
 }
 
 .theme-toggle {
@@ -547,6 +661,70 @@ body {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+}
+
+/* Profile → Colours: one card per palette, its swatch showing the panel and
+   the text in the dark theme, then the light. */
+.palette-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.palette-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.palette-choice:has(input:checked) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.palette-choice:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.palette-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.palette-choice__swatch {
+  display: flex;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.palette-choice__swatch > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.palette-choice__name {
+  color: var(--text-strong);
+}
+
+.palette-choice__default {
+  color: var(--text-dim);
+  font-size: 0.85em;
+  font-weight: 400;
 }
 
 /* Every badge, as the choices make them look: tiers by pieces. */

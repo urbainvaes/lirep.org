@@ -29,10 +29,16 @@ class PreferencesTests(unittest.TestCase):
         self.assertEqual(self.me()["preferences"], {})
         auth.set_preferences(auth.PreferencesIn(badgeShine="flat"), self.request)
         auth.set_preferences(auth.PreferencesIn(badgeIcons="lichess"), self.request)
-        self.assertEqual(self.me()["preferences"], {"badgeShine": "flat", "badgeIcons": "lichess"})
+        auth.set_preferences(auth.PreferencesIn(palette="green"), self.request)
+        self.assertEqual(self.me()["preferences"], {"badgeShine": "flat", "badgeIcons": "lichess", "palette": "green"})
 
     def test_unknown_values_and_fields_are_refused(self):
-        for bad in ({"badgeShine": "sparkly"}, {"badgeIcons": "emoji"}, {"theme": "dark"}):
+        for bad in (
+            {"badgeShine": "sparkly"},
+            {"badgeIcons": "emoji"},
+            {"palette": "pink"},
+            {"theme": "dark"},
+        ):
             with self.subTest(bad=bad), self.assertRaises(ValidationError):
                 auth.PreferencesIn(**bad)
 
