@@ -21,6 +21,7 @@ import {
 } from "./bulletRun";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
 import { escapeHtml } from "./layout";
+import { bindTip, tipFooterHtml } from "./tips";
 import { lastMoveLabel, numberedLine } from "./tree";
 
 export type { BulletStudy } from "./bulletRun";
@@ -51,24 +52,31 @@ export function renderBullet(
   initialStats: BulletStats | null,
   variation: string[] | null = null,
 ): void {
-  const fromParam = variation === null ? "" : `&amp;from=${startNodeId}`;
   const variationTag =
     variation === null || variation.length === 0
       ? ""
       : ` <span class="bullet-title-tag" title="Only the moves after ${escapeHtml(numberedLine(variation))}">After ${escapeHtml(lastMoveLabel(variation))}</span>`;
+  // The score, in the title line where Practice has its knowledge.
   const statsHtml =
     variation === null
-      ? `<span class="bullet-stats" title="Runs that reached the end of the preparation, out of all runs, in the last 30 days">Successes in the last month: <strong id="bullet-stats">—</strong></span>`
-      : `<span class="bullet-stats" title="The Bullet score is about the whole study">Runs from a variation don't count toward the Bullet score<strong id="bullet-stats" hidden></strong></span>`;
+      ? `<span class="practice-knowledge-badge" title="Runs that reached the end of the preparation, out of all runs, in the last 30 days"><span>Last month</span><strong id="bullet-stats">—</strong></span>`
+      : `<span class="practice-knowledge-badge" title="A variation's runs don't count toward the Bullet score, which is the whole study's"><span>Not counted</span><strong id="bullet-stats" hidden></strong></span>`;
   main.innerHTML = `
     <div class="practice-session bullet">
       <div class="practice-session__header">
-        <h1 class="page-title">${escapeHtml(study.name)} <span class="bullet-title-tag">Bullet</span>${variationTag}</h1>
+        <span class="practice-session__mode" title="Bullet" aria-hidden="true" data-icon="&#xe032;"></span>
+        <h1 class="page-title">${escapeHtml(study.name)}${variationTag}</h1>
         <div class="practice-session__header-right">
-          <a class="btn btn-secondary" href="/practice-session.html?id=${study.id}${fromParam}">Practice instead</a>
-          ${variation === null ? `<a class="btn btn-secondary" href="/practice.html">Back to Practice</a>` : `<a class="btn btn-secondary" href="/study.html?id=${study.id}">Back to the study</a>`}
+          ${statsHtml}
+          <a class="btn btn-secondary" href="${variation === null ? "/practice.html" : `/study.html?id=${study.id}`}">End session</a>
         </div>
       </div>
+      <section class="tips tips-card bullet-tip" aria-label="Bullet tips">
+        <h2 class="tips-card__title">Bullet</h2>
+        <p>Reach the end of your preparation before the clock runs out: 1 minute, plus 2 seconds for each correct
+          move. The computer answers as players do in the Explorer; a wrong move ends the run.</p>
+        ${tipFooterHtml()}
+      </section>
       <div class="practice-layout">
         <div class="bullet-board-col">
           <div class="practice-session__tools">
@@ -76,7 +84,6 @@ export function renderBullet(
             ${FOCUS_BUTTON_HTML}
             <button id="bullet-options-btn" class="bullet-options-btn" type="button" aria-expanded="false" aria-controls="bullet-options" title="Options" aria-label="Options"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
             <span id="bullet-cycle" class="bullet-cycle" hidden></span>
-            ${statsHtml}
           </div>
           <div id="bullet-options" class="bullet-options" hidden>
             <button id="bullet-auto-restart" class="study-switch" type="button" role="switch" aria-checked="false"><span class="study-switch__track" aria-hidden="true"></span>Auto-restart after a success</button>
@@ -105,10 +112,6 @@ export function renderBullet(
         </div>
         <div class="bullet-side-col">
           <div class="study-card bullet-info" role="note">
-            <p>
-              Reach the end of your preparation before the clock runs out: 1 minute, plus 2 seconds for each correct
-              move. The computer answers as players do in the Explorer; a wrong move ends the run.
-            </p>
             <p id="bullet-data-note">Reading the Explorer data in this browser…</p>
             <button id="bullet-load-explorer" class="btn btn-primary bullet-info__btn" type="button" hidden></button>
           </div>
@@ -137,6 +140,7 @@ export function renderBullet(
   const clockTimeEl = document.getElementById("bullet-clock-time") as HTMLElement;
   const clockFillEl = document.getElementById("bullet-clock-fill") as HTMLElement;
   const statusEl = document.getElementById("bullet-status") as HTMLElement;
+  bindTip(main.querySelector<HTMLElement>(".bullet-tip")!, "bullet");
   const startBtn = document.getElementById("bullet-start") as HTMLButtonElement;
   const statsEl = document.getElementById("bullet-stats") as HTMLElement;
   const dataNoteEl = document.getElementById("bullet-data-note") as HTMLElement;

@@ -434,7 +434,6 @@ body {
 
 :root[data-background] .practice-session__header,
 :root[data-background] .practice-session__tools .btn-secondary,
-:root[data-background] .bullet-stats,
 :root[data-background] .bullet-status {
   border-radius: 10px;
   background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
@@ -450,7 +449,6 @@ body {
   padding: 10px 16px;
 }
 
-:root[data-background] .bullet-stats,
 :root[data-background] .bullet-status {
   padding: 3px 10px;
 }
@@ -4927,6 +4925,15 @@ details[open] > summary.tree-fold__head::before {
   min-width: 0;
 }
 
+/* Bullet's rules, a tip above the board (not in focus mode). */
+.bullet-tip {
+  margin-bottom: 16px;
+}
+
+.focus-mode .bullet-tip {
+  display: none;
+}
+
 .bullet-side-col .practice-history:empty {
   display: none;
 }
@@ -5029,17 +5036,7 @@ details[open] > summary.tree-fold__head::before {
   font-size: 0.85rem;
 }
 
-.bullet-stats {
-  margin-left: auto;
-  color: var(--text-dim);
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
 
-.bullet-stats strong {
-  color: var(--text-strong);
-  font-size: 1rem;
-}
 
 /* The popup at the end of the preparation: confetti falling over the page,
    the box popping in. */
@@ -5412,6 +5409,36 @@ details[open] > summary.tree-fold__head::before {
   margin: 0;
 }
 
+/* The session's kind, as an icon first in its title line: Practice's
+   arrows, Bullet's lightning. */
+.practice-session__mode {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--primary);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.practice-session__header {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* On a narrow screen, the score and End session go under the name. */
+.practice-session__header .page-title {
+  flex-basis: 12em;
+}
+
+.practice-session__header-right {
+  margin-left: auto;
+}
+
+.practice-session__header .page-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .practice-session__header-right {
   display: flex;
   align-items: center;
@@ -5509,7 +5536,7 @@ details[open] > summary.tree-fold__head::before {
 
   /* Bullet: the tools and the clock's row are in the board's column. */
   .focus-mode .bullet .practice-layout {
-    grid-template-columns: minmax(0, min(calc(100vh - 140px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(calc(100vh - 140px), 60%)) minmax(0, 1fr);
   }
 }
 
@@ -5534,8 +5561,24 @@ details[open] > summary.tree-fold__head::before {
     grid-template-columns: minmax(0, min(calc(100vh - 225px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
   }
 
+  /* Bullet: the board in the middle, the Explorer data's note and the
+     runs on its right. */
   .bullet .practice-layout {
-    grid-template-columns: minmax(0, min(calc(100vh - 278px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(calc(100vh - 278px), 60%)) minmax(0, 1fr);
+  }
+
+  .bullet .bullet-board-col {
+    grid-column: 2;
+  }
+
+  /* While its tip shows, the board leaves it room (the tip is about 150px
+     with its margin), so that the clock stays in the window. */
+  :root.tips-on .bullet:has(> .bullet-tip:not([hidden])) .practice-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(calc(100vh - 430px), 60%)) minmax(0, 1fr);
+  }
+
+  .bullet .bullet-side-col {
+    grid-column: 3;
   }
 
   /* No page scroll for the padding under it. */
