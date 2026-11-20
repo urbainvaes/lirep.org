@@ -9,15 +9,15 @@
 
 export type Palette = "blue" | "grey" | "green" | "red" | "teal" | "purple";
 
-/** Each palette's name, and the colours its swatch shows: the panel's and
- * the text's, in the dark theme then the light. */
-export const PALETTES: { value: Palette; label: string; dark: [string, string]; light: [string, string] }[] = [
-  { value: "blue", label: "Blue", dark: ["#1f242c", "#b8c0cc"], light: ["#f8fafc", "#434b57"] },
-  { value: "grey", label: "Grey", dark: ["#262421", "#bababa"], light: ["#ffffff", "#4d4d4d"] },
-  { value: "green", label: "Green", dark: ["#1f2621", "#b9c4bb"], light: ["#f9fbf8", "#444d46"] },
-  { value: "teal", label: "Teal", dark: ["#1c2627", "#b5c5c6"], light: ["#f7fbfb", "#404d4e"] },
-  { value: "red", label: "Red", dark: ["#281f20", "#cbbcbd"], light: ["#fcf8f8", "#554446"] },
-  { value: "purple", label: "Purple", dark: ["#241f2b", "#c1bacb"], light: ["#faf8fc", "#4a4356"] },
+/** Each palette's name, and the colour its choice shows: the tint itself,
+ * plain, rather than the pale shades it gives the page. */
+export const PALETTES: { value: Palette; label: string; color: string }[] = [
+  { value: "blue", label: "Blue", color: "#3d6fd1" },
+  { value: "grey", label: "Grey", color: "#8c8680" },
+  { value: "green", label: "Green", color: "#3c9a5c" },
+  { value: "teal", label: "Teal", color: "#2a9d9a" },
+  { value: "red", label: "Red", color: "#c94848" },
+  { value: "purple", label: "Purple", color: "#8a5bd0" },
 ];
 
 // Must match the inline script in every page's <head>.

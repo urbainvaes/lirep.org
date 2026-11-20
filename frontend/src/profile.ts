@@ -1,7 +1,7 @@
 import { badgeIcons, badgeShine, ICONS, setBadgePrefs, SHINES, type BadgeIcons, type BadgeShine } from "./badgePrefs";
 import { palette, PALETTES, setPalette, type Palette } from "./palette";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
-import { ratedCount, ratingGridHtml, type Ratings } from "./ratings";
+import { ratingGridHtml, type Ratings } from "./ratings";
 import { PIECES, pieceBadgeHtml, TIER_LABELS, TIERS, tierThreshold } from "./scoreTiers";
 
 interface ProfileResponse {
@@ -33,16 +33,7 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
         ${profile.maxUsers ? `<span class="beta-tag" title="This beta is limited to ${profile.maxUsers} users">beta limit</span>` : ""}</p>
     </div>
 
-    <section class="profile-section">
-      <div class="profile-section__heading">
-        <div>
-          <h2>Ratings</h2>
-          <p class="profile-subtitle">Lichess rated games by time control</p>
-        </div>
-        <span class="profile-section__aside">${ratedCount(profile.ratings)} active formats</span>
-      </div>
-      ${ratingGridHtml(profile.ratings)}
-    </section>
+    <div class="profile-ratings">${ratingGridHtml(profile.ratings)}</div>
 
     <section class="profile-section">
       <div class="profile-section__heading">
@@ -55,9 +46,7 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
         ${PALETTES.map(
           (p) => `<label class="palette-choice">
             <input type="radio" name="palette" value="${p.value}" ${p.value === palette() ? "checked" : ""} />
-            <span class="palette-choice__swatch" aria-hidden="true">
-              <span style="background:${p.dark[0]};color:${p.dark[1]}">Aa</span><span style="background:${p.light[0]};color:${p.light[1]}">Aa</span>
-            </span>
+            <span class="palette-choice__dot" style="background:${p.color}" aria-hidden="true"></span>
             <span class="palette-choice__name">${p.label}${p.value === "blue" ? ' <span class="palette-choice__default">default</span>' : ""}</span>
           </label>`,
         ).join("")}

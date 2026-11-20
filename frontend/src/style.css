@@ -601,33 +601,38 @@ body {
   font-size: 0.9rem;
 }
 
-/* Each part of the profile (ratings, colours, badges, privacy, storage,
-   account): a card of its own. */
-.profile-section {
+.profile-section + .profile-section {
+  margin-top: 34px;
+}
+
+/* Each part of your profile (colours, badges, privacy, storage, account):
+   a card of its own. Only there: the player and community pages share
+   these sections, as they were. */
+#profile-main .profile-section {
   padding: 20px 24px;
   background: var(--panel-bg);
   border: 1px solid var(--border);
   border-radius: 10px;
 }
 
-.profile-section + .profile-section {
+#profile-main .profile-section + .profile-section {
   margin-top: 16px;
 }
 
 /* Cards inside a card: a step lighter, as elsewhere. */
-.profile-section .rating-card,
-.profile-section .palette-choice {
+#profile-main .profile-section .palette-choice {
   background: var(--card-nested-bg);
 }
 
-.profile-section .rating-grid {
-  margin-bottom: 0;
-}
-
 @media (max-width: 600px) {
-  .profile-section {
+  #profile-main .profile-section {
     padding: 16px;
   }
+}
+
+/* The ratings, at the top: on the page itself, no card around them. */
+.profile-ratings .rating-grid {
+  margin-bottom: 24px;
 }
 
 .profile-section__heading {
@@ -688,11 +693,10 @@ body {
   cursor: pointer;
 }
 
-/* Profile → Colours: one card per palette, its swatch showing the panel and
-   the text in the dark theme, then the light. */
+/* Profile → Colours: one choice per palette, its colour as a dot. */
 .palette-choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin: 0;
   padding: 0;
@@ -702,11 +706,11 @@ body {
 .palette-choice {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -726,20 +730,11 @@ body {
   pointer-events: none;
 }
 
-.palette-choice__swatch {
-  display: flex;
-  height: 40px;
-  overflow: hidden;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-}
-
-.palette-choice__swatch > span {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
+.palette-choice__dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
 .palette-choice__name {
@@ -4318,8 +4313,11 @@ details[open] > summary.tree-fold__head::before {
   color: var(--bad);
 }
 
-.profile-section.profile-delete {
-  margin-top: 32px;
+/* Account (deleting it): spaced like the other cards, but tinted red, a
+   danger zone. */
+#profile-main .profile-section.profile-delete {
+  background: color-mix(in srgb, var(--bad) 8%, var(--panel-bg));
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--border));
 }
 
 .profile-delete .btn {
