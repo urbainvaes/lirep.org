@@ -381,7 +381,8 @@ body {
    as the page scrolls. Behind the content column, a veil of the page's
    colour, blurred, so the text stays readable: a box of its own, the
    picture whole around it, above and below too. A page whose content is
-   all on cards (site-main--cards) has none: the picture shows between the
+   all on cards (site-main--cards), or a board's with its panels (the
+   study editor's, site-main--board), has none: the picture shows between the
    cards, and its heading gets a frosted box of its own. The
    header lets the picture show through a little. */
 :root[data-background] body {
@@ -397,7 +398,7 @@ body {
    the page's top padding) to 28px from the column's bottom, so the picture
    shows whole above and below it; the page's own layout is untouched, so
    the content is where it would be without a picture. */
-:root[data-background] .site-main:not(.site-main--cards)::before {
+:root[data-background] .site-main:not(.site-main--cards, .site-main--board)::before {
   --veil-top: max(8px, calc(var(--main-pad-top) - 20px));
   content: "";
   position: absolute;
@@ -412,7 +413,7 @@ body {
 
 /* Wide enough to spare: a little more room on either side of the text. */
 @media (min-width: 1180px) {
-  :root[data-background] .site-main:not(.site-main--cards)::before {
+  :root[data-background] .site-main:not(.site-main--cards, .site-main--board)::before {
     inset: var(--veil-top) -16px 28px;
   }
 }
@@ -4517,6 +4518,16 @@ details[open] > summary.tree-fold__head::before {
   margin: -12px 0 20px;
   color: var(--text-dim);
   font-size: 1.05rem;
+}
+
+/* An intro that opens the page (no title above it to tuck under). */
+.site-main > .doc-intro:first-child {
+  margin-top: 0;
+}
+
+/* Browse's intro: as wide as the openings under it. */
+#browse-main .doc-intro {
+  max-width: none;
 }
 
 .doc-section {
