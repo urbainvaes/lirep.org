@@ -363,7 +363,7 @@ BACKGROUNDS = (
     *("carina", "andromeda", "earthset", "aurora"),  # space
     *("dunes", "sand-sea", "monument-valley", "valley-from-space"),  # desert
     *("tetons", "rainier", "fuji"),  # mountains
-    *("forest-sunbeams", "autumn-forest", "bamboo", "jungle"),  # forest
+    *("forest-sunbeams", "autumn-forest", "bamboo", "hoh-rainforest"),  # forest
     *("rialto-sunset", "rialto-waves", "horizon", "great-wave", "tropical-beach", "ripples"),  # sea
 )
 BACKGROUND_URL = re.compile(r"https://[^\s\"'()\\<>]+")

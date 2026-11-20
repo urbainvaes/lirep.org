@@ -22,7 +22,7 @@ thumbnail (`<name>-thumb.webp`).
 | `forest-sunbeams.webp` | Sunbeam through forest, Nov 2009. (40971ffd2f2046aea4121cc40616f9b3) | Mount Rainier National Park | Public domain | https://commons.wikimedia.org/wiki/File:Sunbeam_through_forest,_Nov_2009._(40971ffd2f2046aea4121cc40616f9b3).JPG |
 | `autumn-forest.webp` | Autumn Forest Wet Bark | Martin Vorel | CC0 | https://commons.wikimedia.org/wiki/File:Autumn_Forest_Wet_Bark.jpg |
 | `bamboo.webp` | Arashiyama Bamboo Grove (Unsplash) | Erol Ahmed | CC0 | https://commons.wikimedia.org/wiki/File:Arashiyama_Bamboo_Grove_(Unsplash).jpg |
-| `jungle.webp` | USVI IMG 5371 - Tropical palms frame a lush green jungle revealing a serene beach and turquoise ocean beyond | Government of the US Virgin Islands | Public domain | https://commons.wikimedia.org/wiki/File:USVI_IMG_5371_-_Tropical_palms_frame_a_lush_green_jungle_revealing_a_serene_beach_and_turquoise_ocean_beyond.jpg |
+| `hoh-rainforest.webp` | Hanging mossy branch, Hoh Rainforest | Olympic National Park | Public domain | https://commons.wikimedia.org/wiki/File:Hanging_mossy_branch_hoh_rainforest_c_bubar_march_05-2015_(22656700368).jpg |
 | `monument-valley.webp` | Oljato-Monument Valley, United States (Unsplash R9S19dOFlcs) | Dawn Armfield | CC0 | https://commons.wikimedia.org/wiki/File:Oljato-Monument_Valley,_United_States_(Unsplash_R9S19dOFlcs).jpg |
 | `valley-from-space.webp` | Monument Valley Landsat 8 | NASA Earth Observatory (Landsat 8) | Public domain | https://commons.wikimedia.org/wiki/File:Monument_Valley_Landsat_8.jpg |
 | `fuji.webp` | Mount Fuji at sunset, March 2025 | Romain Guy | CC0 | https://commons.wikimedia.org/wiki/File:Mount_Fuji_at_sunset,_March_2025.jpg |
