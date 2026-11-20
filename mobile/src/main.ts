@@ -10,6 +10,7 @@
 //   #/community   the leaderboards (#/community/eval: by evaluation)
 //   #/profile     the account: the badges' look, signing out
 
+import "./background";
 import "@web/theme";
 import { syncBadgePrefs } from "@web/badgePrefs";
 import "./style.css";

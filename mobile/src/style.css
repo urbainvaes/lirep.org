@@ -110,6 +110,60 @@ a {
   color: #fff;
 }
 
+/* ---- The background picture (Profile; background.ts) -------------------
+   Behind every screen, staying put as it scrolls, whole where there is no
+   panel; the bar and the tabs let it show through a little, and the few
+   words outside a panel (a list's group titles, an empty list's note, a
+   session's prompt, the profile's name) are on a frosted pill. The
+   analysis, a layer of its own, keeps its plain background. */
+/* A layer of its own, fixed to the screen: phones' browsers (Safari's
+   above all) don't keep a page's background fixed, and the page may be
+   shorter than the screen. */
+:root[data-background] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-image) center / cover no-repeat, var(--page-bg);
+  pointer-events: none;
+}
+
+:root[data-background] body {
+  background: transparent;
+}
+
+:root[data-background] .bar,
+:root[data-background] .tabs {
+  background: color-mix(in srgb, var(--panel-bg) 80%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+:root[data-background] .group__title,
+:root[data-background] .list__empty,
+:root[data-background] .session__status,
+:root[data-background] .stats__name {
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+:root[data-background] .list__empty {
+  margin-inline: auto;
+  border-radius: 12px;
+}
+
+:root[data-background] .session__status {
+  width: auto;
+  margin: 0 12px 6px;
+  border-radius: 12px;
+}
+
 /* ---- The top bar and the tabs ---------------------------------------- */
 
 .bar {
@@ -433,6 +487,63 @@ a {
 }
 
 /* ---- The profile -------------------------------------------------------- */
+
+/* The Background card's choices: a tile per picture, a few to a row. */
+.bg-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.bg-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.bg-tile[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.bg-tile__thumb {
+  height: 54px;
+  border-radius: 5px;
+  background: var(--page-bg) center / cover no-repeat;
+}
+
+.bg-tile__name {
+  overflow: hidden;
+  padding: 0 2px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bg-own {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.bg-own input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 0.9rem;
+}
 
 .profile__label {
   margin: 16px 0 8px;
