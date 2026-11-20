@@ -9,21 +9,23 @@
 // behind the content column through a veil of the page's colour, so the
 // text stays readable.
 
+export const THEMES = ["Space", "Desert", "Mountains", "Forest", "Sea"] as const;
+
 export interface BackgroundPicture {
   value: string;
   label: string;
-  theme: "Chess" | "Space" | "Desert" | "Mountains" | "Sea";
+  theme: (typeof THEMES)[number];
   credit: string;
   source: string;
 }
 
 export const PICTURES: BackgroundPicture[] = [
-  { value: "vintage-pieces", label: "Vintage pieces", theme: "Chess", credit: "Lou Levit, CC0", source: "https://commons.wikimedia.org/wiki/File:Vintage_chess_pieces_(Unsplash).jpg" },
-  { value: "gold-silver", label: "Gold and silver", theme: "Chess", credit: "The People's Internet, CC0", source: "https://commons.wikimedia.org/wiki/File:Gold-Silver_Chess_Set.jpg" },
   { value: "carina", label: "Cosmic Cliffs", theme: "Space", credit: "NASA, ESA, CSA, STScI", source: "https://images.nasa.gov/details/carina_nebula" },
   { value: "andromeda", label: "Andromeda", theme: "Space", credit: "NASA/JPL-Caltech", source: "https://images.nasa.gov/details/PIA04921" },
   { value: "earthset", label: "Earthset", theme: "Space", credit: "NASA", source: "https://images.nasa.gov/details/art002e021278" },
   { value: "aurora", label: "Aurora", theme: "Space", credit: "NASA", source: "https://images.nasa.gov/details/iss072e159172" },
+  { value: "pillars", label: "Pillars of Creation", theme: "Space", credit: "NASA, ESA, Hubble Heritage Team", source: "https://images.nasa.gov/details/GSFC_20171208_Archive_e000842" },
+  { value: "saturn", label: "Saturn", theme: "Space", credit: "NASA/JPL/Space Science Institute", source: "https://images.nasa.gov/details/PIA06193" },
   { value: "dunes", label: "Death Valley", theme: "Desert", credit: "Lisa Ann Yount, CC0", source: "https://commons.wikimedia.org/wiki/File:Death_Valley_dunes_(23802298723).jpg" },
   { value: "sand-sea", label: "Great Sand Sea", theme: "Desert", credit: "NASA", source: "https://commons.wikimedia.org/wiki/File:ISS-31_Linear_dunes_in_the_Great_Sand_Sea_in_southwest_Egypt.jpg" },
   { value: "tetons", label: "Grand Teton", theme: "Mountains", credit: "The People's Internet, CC0", source: "https://commons.wikimedia.org/wiki/File:Grand_Teton_National_Park_Mountains.jpg" },
@@ -33,7 +35,6 @@ export const PICTURES: BackgroundPicture[] = [
   { value: "horizon", label: "Horizon", theme: "Sea", credit: "Colin Maynard, CC0", source: "https://commons.wikimedia.org/wiki/File:Ocean_view_towards_the_pale_yellow_horizon_(Unsplash).jpg" },
 ];
 
-export const THEMES = ["Chess", "Space", "Desert", "Mountains", "Sea"] as const;
 
 // Must match the inline script in every page's <head>, and the backend's
 // PreferencesIn: an address that can go into url("…") as is.

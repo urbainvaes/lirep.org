@@ -69,8 +69,7 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
           value="${isOwnPicture(background()) ? escapeHtml(background()) : ""}" />
         <button class="btn btn-secondary" type="submit">Use it</button>
       </form>
-      <p class="profile-subtitle background-credits">All free of rights:
-        ${PICTURES.map((p) => `<a href="${p.source}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.label)}</a> (${escapeHtml(p.credit)})`).join(", ")}.</p>
+      <p class="profile-subtitle background-credits" id="background-credit">${backgroundCreditHtml(background())}</p>
       <span id="profile-background-status" class="profile-subtitle" role="status"></span>
     </section>
 
@@ -262,6 +261,14 @@ function bindBadgePrefs(): void {
   });
 }
 
+// The chosen picture's author and source (all are free of rights).
+function backgroundCreditHtml(value: string): string {
+  const picture = PICTURES.find((p) => p.value === value);
+  if (!picture) return "";
+  return `${escapeHtml(picture.label)}: ${escapeHtml(picture.credit)}, free of rights —
+    <a href="${picture.source}" target="_blank" rel="noopener noreferrer">source</a>`;
+}
+
 // None, the site's pictures by theme, and your own when it's the one chosen.
 function backgroundChoicesHtml(): string {
   const current = background();
@@ -295,7 +302,10 @@ function bindBackground(): void {
   };
   const bindChoices = () =>
     document.getElementById("background-choices")?.addEventListener("change", async (e) => {
-      report(await setBackground((e.target as HTMLInputElement).value));
+      const value = (e.target as HTMLInputElement).value;
+      const credit = document.getElementById("background-credit");
+      if (credit) credit.innerHTML = backgroundCreditHtml(value);
+      report(await setBackground(value));
     });
   bindChoices();
   document.getElementById("background-own")?.addEventListener("submit", async (e) => {
@@ -308,6 +318,8 @@ function bindBackground(): void {
     const saved = await setBackground(url);
     const choices = document.getElementById("background-choices");
     if (choices) choices.outerHTML = backgroundChoicesHtml();
+    const credit = document.getElementById("background-credit");
+    if (credit) credit.innerHTML = "";
     bindChoices();
     report(saved);
   });

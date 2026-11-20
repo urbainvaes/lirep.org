@@ -8,12 +8,12 @@ thumbnail (`<name>-thumb.webp`).
 
 | File | Picture | Author | License | Source |
 |---|---|---|---|---|
-| `vintage-pieces.webp` | Vintage chess pieces on a wooden board | Lou Levit | CC0 | https://commons.wikimedia.org/wiki/File:Vintage_chess_pieces_(Unsplash).jpg |
-| `gold-silver.webp` | A gold and silver chess set | The People's Internet | CC0 | https://commons.wikimedia.org/wiki/File:Gold-Silver_Chess_Set.jpg |
 | `carina.webp` | Webb's NIRCam image of the "Cosmic Cliffs" in the Carina Nebula | NASA, ESA, CSA, STScI | Public domain | https://images.nasa.gov/details/carina_nebula |
 | `andromeda.webp` | The Andromeda galaxy, seen by GALEX | NASA/JPL-Caltech | Public domain | https://images.nasa.gov/details/PIA04921 |
 | `earthset.webp` | "A Breathtaking Earthset from Orion", Artemis II | NASA | Public domain | https://images.nasa.gov/details/art002e021278 |
 | `aurora.webp` | The aurora borealis over the Earth, from the ISS | NASA | Public domain | https://images.nasa.gov/details/iss072e159172 |
+| `pillars.webp` | The "Pillars of Creation" in the Eagle Nebula, Hubble in near-infrared | NASA, ESA, Hubble Heritage Team | Public domain | https://images.nasa.gov/details/GSFC_20171208_Archive_e000842 |
+| `saturn.webp` | Saturn, Cassini's portrait | NASA/JPL/Space Science Institute | Public domain | https://images.nasa.gov/details/PIA06193 |
 | `dunes.webp` | Death Valley dunes | Lisa Ann Yount | CC0 | https://commons.wikimedia.org/wiki/File:Death_Valley_dunes_(23802298723).jpg |
 | `sand-sea.webp` | Linear dunes in the Great Sand Sea, Egypt, from the ISS | NASA | Public domain | https://commons.wikimedia.org/wiki/File:ISS-31_Linear_dunes_in_the_Great_Sand_Sea_in_southwest_Egypt.jpg |
 | `tetons.webp` | Grand Teton National Park mountains | The People's Internet | CC0 | https://commons.wikimedia.org/wiki/File:Grand_Teton_National_Park_Mountains.jpg |
