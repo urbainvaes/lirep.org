@@ -10,6 +10,11 @@
           t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         var p = localStorage.getItem("lirep-palette");
         if (/^(grey|green|red|teal|purple)$/.test(p)) document.documentElement.dataset.palette = p;
+        var b = localStorage.getItem("lirep-background");
+        if (b && (/^[a-z-]+$/.test(b) || /^https:\/\/[^\s"'()\\<>]+$/.test(b)) && b !== "none") {
+          document.documentElement.dataset.background = "";
+          document.documentElement.style.setProperty("--bg-image", 'url("' + (b[0] === "h" && b.indexOf("https://") === 0 ? b : "/backgrounds/" + b + ".webp") + '")');
+        }
       } catch (e) {}
     </script>
     <meta name="description" content="The algorithm behind the editor's suggested moves: a greedy maximization of a study's expected score, one move at a time." />

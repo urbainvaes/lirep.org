@@ -1,5 +1,6 @@
 import "./theme";
 import { syncBadgePrefs } from "./badgePrefs";
+import { syncBackground } from "./background";
 import { syncPalette } from "./palette";
 import "./sourceLink";
 import "./menu";
@@ -12,8 +13,8 @@ export interface MeResponse {
   username?: string;
   displayName?: string; // the pen name, if any, else the username
   title?: string | null;
-  /** The account's preferences (badgePrefs.ts, palette.ts). */
-  preferences?: { badgeShine?: string; badgeIcons?: string; palette?: string };
+  /** The account's preferences (badgePrefs.ts, palette.ts, background.ts). */
+  preferences?: { badgeShine?: string; badgeIcons?: string; palette?: string; background?: string };
 }
 
 /** Safe in element content and in quoted attribute values: serializing
@@ -41,6 +42,7 @@ export async function fetchMe(): Promise<MeResponse> {
     const data: MeResponse = await res.json();
     syncBadgePrefs(data.preferences);
     syncPalette(data.preferences);
+    syncBackground(data.preferences);
     try {
       sessionStorage.setItem("auth-state", JSON.stringify(data));
     } catch {

@@ -1,4 +1,5 @@
 import { badgeIcons, badgeShine, ICONS, setBadgePrefs, SHINES, type BadgeIcons, type BadgeShine } from "./badgePrefs";
+import { background, isOwnPicture, PICTURES, setBackground, THEMES } from "./background";
 import { palette, PALETTES, setPalette, type Palette } from "./palette";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { ratingGridHtml, type Ratings } from "./ratings";
@@ -52,6 +53,25 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
         ).join("")}
       </fieldset>
       <span id="profile-palette-status" class="profile-subtitle" role="status"></span>
+    </section>
+
+    <section class="profile-section">
+      <div class="profile-section__heading">
+        <div>
+          <h2>Background</h2>
+          <p class="profile-subtitle">A picture around the website's pages, on all your devices.</p>
+        </div>
+      </div>
+      ${backgroundChoicesHtml()}
+      <form id="background-own" class="background-own">
+        <label for="background-own-url">Your own picture</label>
+        <input id="background-own-url" type="url" inputmode="url" placeholder="https://…" maxlength="500"
+          value="${isOwnPicture(background()) ? escapeHtml(background()) : ""}" />
+        <button class="btn btn-secondary" type="submit">Use it</button>
+      </form>
+      <p class="profile-subtitle background-credits">All free of rights:
+        ${PICTURES.map((p) => `<a href="${p.source}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.label)}</a> (${escapeHtml(p.credit)})`).join(", ")}.</p>
+      <span id="profile-background-status" class="profile-subtitle" role="status"></span>
     </section>
 
     <section class="profile-section">
@@ -242,6 +262,57 @@ function bindBadgePrefs(): void {
   });
 }
 
+// None, the site's pictures by theme, and your own when it's the one chosen.
+function backgroundChoicesHtml(): string {
+  const current = background();
+  const card = (value: string, label: string, thumb: string | null) => `
+    <label class="background-choice">
+      <input type="radio" name="background" value="${escapeHtml(value)}" ${value === current ? "checked" : ""} />
+      <span class="background-choice__thumb" aria-hidden="true"${thumb ? ` style="background-image:url('${thumb}')"` : ""}></span>
+      <span class="background-choice__name">${escapeHtml(label)}</span>
+    </label>`;
+  return `
+    <fieldset class="background-choices" id="background-choices" aria-label="Background">
+      <div class="background-choices__row">
+        ${card("none", "None", null)}
+        ${isOwnPicture(current) ? card(current, "Your own", current) : ""}
+      </div>
+      ${THEMES.map((theme) => {
+        const pictures = PICTURES.filter((p) => p.theme === theme);
+        return pictures.length
+          ? `<p class="background-choices__theme">${theme}</p>
+            <div class="background-choices__row">${pictures.map((p) => card(p.value, p.label, `/backgrounds/${p.value}-thumb.webp`)).join("")}</div>`
+          : "";
+      }).join("")}
+    </fieldset>`;
+}
+
+// The background: applied at once, to this page too.
+function bindBackground(): void {
+  const status = document.getElementById("profile-background-status");
+  const report = (saved: boolean) => {
+    if (status) status.textContent = saved ? "" : "Shown in this browser, but not saved with your account. Please try again.";
+  };
+  const bindChoices = () =>
+    document.getElementById("background-choices")?.addEventListener("change", async (e) => {
+      report(await setBackground((e.target as HTMLInputElement).value));
+    });
+  bindChoices();
+  document.getElementById("background-own")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = (document.getElementById("background-own-url") as HTMLInputElement).value.trim();
+    if (!/^https:\/\/[^\s"'()\\<>]+$/.test(url) || url.length > 500) {
+      if (status) status.textContent = "Give the picture's address, starting with https://.";
+      return;
+    }
+    const saved = await setBackground(url);
+    const choices = document.getElementById("background-choices");
+    if (choices) choices.outerHTML = backgroundChoicesHtml();
+    bindChoices();
+    report(saved);
+  });
+}
+
 // The site's colours: applied at once, all over the page.
 function bindPalette(): void {
   const status = document.getElementById("profile-palette-status");
@@ -297,6 +368,7 @@ async function init(): Promise<void> {
     const profile: ProfileResponse = await profileRes.json();
     renderProfile(main, profile);
     bindPalette();
+    bindBackground();
     bindBadgePrefs();
     bindAnonymousToggle();
     bindServerCacheToggle();

@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import logging
+import re
 import secrets
 from typing import Literal
 from urllib.parse import quote, urlencode
@@ -8,7 +9,7 @@ from urllib.parse import quote, urlencode
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from .config import FRONTEND_URL, HTTP_TIMEOUT, LICHESS_CLIENT_ID, MAX_USERS, REDIRECT_URI, SESSION_HTTPS_ONLY
 from .store import (
@@ -354,16 +355,39 @@ def set_anonymous(payload: AnonymousIn, request: Request) -> dict:
     return {"anonymous": payload.anonymous}
 
 
+# The site's own background pictures (frontend/public/backgrounds, see its
+# CREDITS.md; background.ts), and an address of your own that can go into
+# CSS's url("…") as is.
+BACKGROUNDS = (
+    "none",
+    *("carina", "andromeda", "earthset", "aurora"),  # space
+    *("dunes", "sand-sea"),  # desert
+    *("tetons", "rainier"),  # mountains
+    *("rialto-sunset", "rialto-waves", "horizon"),  # sea
+)
+BACKGROUND_URL = re.compile(r"https://[^\s\"'()\\<>]+")
+
+
 class PreferencesIn(BaseModel):
-    """How the studies' badges look (the website's badgePrefs.ts) and the
-    site's colours (palette.ts), on every device. Only the ones given
-    change."""
+    """How the studies' badges look (the website's badgePrefs.ts), the
+    site's colours (palette.ts) and its background picture (background.ts),
+    on every device. Only the ones given change."""
 
     model_config = ConfigDict(extra="forbid")
 
     badgeShine: Literal["vivid", "subtle", "flat"] | None = None
     badgeIcons: Literal["lichess", "staunty", "pixel"] | None = None
     palette: Literal["blue", "grey", "green", "red", "teal", "purple"] | None = None
+    background: str | None = None
+
+    @field_validator("background")
+    @classmethod
+    def _background(cls, value: str | None) -> str | None:
+        if value is None or value in BACKGROUNDS:
+            return value
+        if len(value) <= 500 and BACKGROUND_URL.fullmatch(value):
+            return value
+        raise ValueError("not a background picture")
 
 
 @router.put("/api/profile/preferences")
