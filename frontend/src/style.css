@@ -382,7 +382,8 @@ body {
    colour, blurred, so the text stays readable: a box of its own, the
    picture whole around it, above and below too. A page whose content is
    all on cards (site-main--cards), or a board's with its panels (the
-   study editor's, site-main--board), has none: the picture shows between the
+   study editor's, site-main--board; a Practice or Bullet session's, whose
+   title row gets a frosted box instead), has none: the picture shows between the
    cards, and its heading gets a frosted box of its own. The
    header lets the picture show through a little. */
 :root[data-background] body {
@@ -398,7 +399,7 @@ body {
    the page's top padding) to 28px from the column's bottom, so the picture
    shows whole above and below it; the page's own layout is untouched, so
    the content is where it would be without a picture. */
-:root[data-background] .site-main:not(.site-main--cards, .site-main--board)::before {
+:root[data-background] .site-main:not(.site-main--cards, .site-main--board):not(:has(> .practice-session))::before {
   --veil-top: max(8px, calc(var(--main-pad-top) - 20px));
   content: "";
   position: absolute;
@@ -413,7 +414,7 @@ body {
 
 /* Wide enough to spare: a little more room on either side of the text. */
 @media (min-width: 1180px) {
-  :root[data-background] .site-main:not(.site-main--cards, .site-main--board)::before {
+  :root[data-background] .site-main:not(.site-main--cards, .site-main--board):not(:has(> .practice-session))::before {
     inset: var(--veil-top) -16px 28px;
   }
 }
@@ -429,6 +430,33 @@ body {
   background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+}
+
+:root[data-background] .practice-session__header,
+:root[data-background] .practice-session__tools .btn-secondary,
+:root[data-background] .bullet-stats,
+:root[data-background] .bullet-status {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* A session's title row: framed, its padding taken from around it, so
+   nothing moves. */
+:root[data-background] .practice-session__header {
+  align-items: center;
+  margin: -10px -16px 6px;
+  padding: 10px 16px;
+}
+
+:root[data-background] .bullet-stats,
+:root[data-background] .bullet-status {
+  padding: 3px 10px;
+}
+
+:root[data-background] .practice-session__tools .btn-secondary {
+  border-radius: 4px;
 }
 
 :root[data-background] .site-header {
