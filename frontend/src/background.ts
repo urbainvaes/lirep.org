@@ -12,12 +12,14 @@
 export interface BackgroundPicture {
   value: string;
   label: string;
-  theme: "Space" | "Desert" | "Mountains" | "Sea";
+  theme: "Chess" | "Space" | "Desert" | "Mountains" | "Sea";
   credit: string;
   source: string;
 }
 
 export const PICTURES: BackgroundPicture[] = [
+  { value: "vintage-pieces", label: "Vintage pieces", theme: "Chess", credit: "Lou Levit, CC0", source: "https://commons.wikimedia.org/wiki/File:Vintage_chess_pieces_(Unsplash).jpg" },
+  { value: "gold-silver", label: "Gold and silver", theme: "Chess", credit: "The People's Internet, CC0", source: "https://commons.wikimedia.org/wiki/File:Gold-Silver_Chess_Set.jpg" },
   { value: "carina", label: "Cosmic Cliffs", theme: "Space", credit: "NASA, ESA, CSA, STScI", source: "https://images.nasa.gov/details/carina_nebula" },
   { value: "andromeda", label: "Andromeda", theme: "Space", credit: "NASA/JPL-Caltech", source: "https://images.nasa.gov/details/PIA04921" },
   { value: "earthset", label: "Earthset", theme: "Space", credit: "NASA", source: "https://images.nasa.gov/details/art002e021278" },
@@ -31,7 +33,7 @@ export const PICTURES: BackgroundPicture[] = [
   { value: "horizon", label: "Horizon", theme: "Sea", credit: "Colin Maynard, CC0", source: "https://commons.wikimedia.org/wiki/File:Ocean_view_towards_the_pale_yellow_horizon_(Unsplash).jpg" },
 ];
 
-export const THEMES = ["Space", "Desert", "Mountains", "Sea"] as const;
+export const THEMES = ["Chess", "Space", "Desert", "Mountains", "Sea"] as const;
 
 // Must match the inline script in every page's <head>, and the backend's
 // PreferencesIn: an address that can go into url("…") as is.

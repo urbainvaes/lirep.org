@@ -8,6 +8,8 @@ thumbnail (`<name>-thumb.webp`).
 
 | File | Picture | Author | License | Source |
 |---|---|---|---|---|
+| `vintage-pieces.webp` | Vintage chess pieces on a wooden board | Lou Levit | CC0 | https://commons.wikimedia.org/wiki/File:Vintage_chess_pieces_(Unsplash).jpg |
+| `gold-silver.webp` | A gold and silver chess set | The People's Internet | CC0 | https://commons.wikimedia.org/wiki/File:Gold-Silver_Chess_Set.jpg |
 | `carina.webp` | Webb's NIRCam image of the "Cosmic Cliffs" in the Carina Nebula | NASA, ESA, CSA, STScI | Public domain | https://images.nasa.gov/details/carina_nebula |
 | `andromeda.webp` | The Andromeda galaxy, seen by GALEX | NASA/JPL-Caltech | Public domain | https://images.nasa.gov/details/PIA04921 |
 | `earthset.webp` | "A Breathtaking Earthset from Orion", Artemis II | NASA | Public domain | https://images.nasa.gov/details/art002e021278 |

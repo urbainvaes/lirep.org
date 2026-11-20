@@ -360,6 +360,7 @@ def set_anonymous(payload: AnonymousIn, request: Request) -> dict:
 # CSS's url("…") as is.
 BACKGROUNDS = (
     "none",
+    *("vintage-pieces", "gold-silver"),  # chess
     *("carina", "andromeda", "earthset", "aurora"),  # space
     *("dunes", "sand-sea"),  # desert
     *("tetons", "rainier"),  # mountains
