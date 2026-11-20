@@ -39,7 +39,7 @@ class PreferencesTests(unittest.TestCase):
             {"badgeShine": "sparkly"},
             {"badgeIcons": "emoji"},
             {"palette": "pink"},
-            {"background": "saturn"},
+            {"background": "pluto"},
             {"background": "http://example.com/a.jpg"},
             {"background": 'https://example.com/a.jpg") ; x: url("y'},
             {"theme": "dark"},
