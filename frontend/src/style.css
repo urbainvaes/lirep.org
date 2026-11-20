@@ -601,8 +601,33 @@ body {
   font-size: 0.9rem;
 }
 
+/* Each part of the profile (ratings, colours, badges, privacy, storage,
+   account): a card of its own. */
+.profile-section {
+  padding: 20px 24px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
 .profile-section + .profile-section {
-  margin-top: 34px;
+  margin-top: 16px;
+}
+
+/* Cards inside a card: a step lighter, as elsewhere. */
+.profile-section .rating-card,
+.profile-section .palette-choice {
+  background: var(--card-nested-bg);
+}
+
+.profile-section .rating-grid {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .profile-section {
+    padding: 16px;
+  }
 }
 
 .profile-section__heading {
@@ -4293,8 +4318,8 @@ details[open] > summary.tree-fold__head::before {
   color: var(--bad);
 }
 
-.profile-delete {
-  margin-top: 40px;
+.profile-section.profile-delete {
+  margin-top: 32px;
 }
 
 .profile-delete .btn {
