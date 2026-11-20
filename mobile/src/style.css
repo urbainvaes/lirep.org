@@ -944,6 +944,31 @@ button.bar__back {
   line-height: 1;
 }
 
+/* The analysis's buttons, on one line however many: they share it, up to
+   their usual size. Stockfish and the Explorer, when on, in the accent. */
+.analysis .session__toolbar {
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding-inline: 10px;
+}
+
+.analysis .session__toolbar .icon-button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 52px;
+  font-size: 1.25rem;
+}
+
+.analysis .session__toolbar .analysis__step {
+  font-size: 2rem;
+}
+
+.icon-button[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .analysis__number {
   margin-left: 6px;
   color: var(--text-dim);

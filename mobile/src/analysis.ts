@@ -105,10 +105,10 @@ export function openAnalysis(o: AnalysisOptions): () => void {
         ? `<a class="icon-button" id="an-practice-here" aria-label="Practice from here" title="Practice from here">${PRACTICE_ICON}</a>
       <a class="icon-button" id="an-bullet-here" aria-label="Bullet from here" title="Bullet from here (not counted)"><span data-icon="&#xe032;" aria-hidden="true"></span></a>`
         : ""}
-      <button class="chip" type="button" id="an-tool-engine" aria-pressed="false">Stockfish</button>
-      <button class="chip" type="button" id="an-tool-explorer" aria-pressed="false">Explorer</button>
       <button class="icon-button analysis__step" type="button" id="an-prev" aria-label="Previous move">‹</button>
       <button class="icon-button analysis__step" type="button" id="an-next" aria-label="Next move">›</button>
+      <button class="icon-button" type="button" id="an-tool-engine" aria-pressed="false" aria-label="Stockfish" title="Stockfish"><span data-icon="&#xe05f;" aria-hidden="true"></span></button>
+      <button class="icon-button" type="button" id="an-tool-explorer" aria-pressed="false" aria-label="Opening Explorer" title="Opening Explorer"><span data-icon="&#xe03b;" aria-hidden="true"></span></button>
     </div>
   `;
   if (o.screen) o.screen.root.replaceChildren(layer);
