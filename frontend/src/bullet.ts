@@ -111,11 +111,10 @@ export function renderBullet(
           <a id="bullet-analysis" class="bullet-analysis-link" target="_blank" rel="noopener noreferrer" hidden>Analyse this run on Lichess</a>
         </div>
         <div class="bullet-side-col">
-          <div class="study-card bullet-info" role="note">
-            <p id="bullet-data-note">Reading the Explorer data in this browser…</p>
+          <div class="study-card bullet-info" id="bullet-info" role="note" hidden>
+            <p id="bullet-data-note"></p>
             <button id="bullet-load-explorer" class="btn btn-primary bullet-info__btn" type="button" hidden></button>
           </div>
-          <ul id="bullet-history" class="practice-history"></ul>
         </div>
       </div>
       <div id="bullet-done" class="bullet-done" role="dialog" aria-modal="true" aria-labelledby="bullet-done-title" hidden>
@@ -145,7 +144,6 @@ export function renderBullet(
   const statsEl = document.getElementById("bullet-stats") as HTMLElement;
   const dataNoteEl = document.getElementById("bullet-data-note") as HTMLElement;
   const loadExplorerBtn = document.getElementById("bullet-load-explorer") as HTMLButtonElement;
-  const historyEl = document.getElementById("bullet-history") as HTMLElement;
   const doneEl = document.getElementById("bullet-done") as HTMLElement;
   const doneConfettiEl = document.getElementById("bullet-done-confetti") as HTMLElement;
   const doneDetailEl = document.getElementById("bullet-done-detail") as HTMLElement;
@@ -249,10 +247,6 @@ export function renderBullet(
     if (reason === "finished") showDone(`Reached in ${seconds} s, ${moves} move${moves === 1 ? "" : "s"} played.`);
     else startBtn.focus({ preventScroll: true });
 
-    const item = document.createElement("li");
-    item.className = `practice-history__item practice-history__item--${reason === "finished" ? "correct" : "incorrect"}`;
-    item.textContent = message;
-    historyEl.prepend(item);
   }
 
   const game = new BulletGame(study, startNodeId, {
@@ -293,9 +287,13 @@ export function renderBullet(
   showCycle();
 
   // --- The Explorer data -------------------------------------------------
+  // Shown only when something is wrong: no replies, or positions without
+  // the Explorer's frequencies (then, with the button that fetches them).
+  const infoEl = document.getElementById("bullet-info") as HTMLElement;
   function showDataNote(): void {
     const total = game.opponentNodes.length;
     const known = total - game.missing.size;
+    infoEl.hidden = total > 0 && game.missing.size === 0;
     dataNoteEl.textContent = total === 0
       ? "The computer has no replies to choose from here."
       : game.missing.size === 0
@@ -319,6 +317,7 @@ export function renderBullet(
     });
   } else {
     dataNoteEl.textContent = "No Explorer settings: the computer picks uniformly among your study's replies.";
+    infoEl.hidden = false;
   }
 
   // --- Starting a run ------------------------------------------------------

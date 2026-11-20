@@ -4883,6 +4883,10 @@ details[open] > summary.tree-fold__head::before {
   font-size: 0.88rem;
 }
 
+.bullet-info[hidden] {
+  display: none;
+}
+
 .bullet-info p {
   margin: 0;
 }
@@ -4934,9 +4938,6 @@ details[open] > summary.tree-fold__head::before {
   display: none;
 }
 
-.bullet-side-col .practice-history:empty {
-  display: none;
-}
 
 .bullet-start kbd {
   margin-left: 6px;
