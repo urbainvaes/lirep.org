@@ -54,6 +54,28 @@ class PracticeAttemptTests(unittest.TestCase):
             },
         )
 
+    def test_queue_from_a_variation(self):
+        # 1.e4 e5 2.Nf3, and 1...c5 2.Nf3 (nodes 4, 5): White's moves are 1, 3 and 5.
+        tree = store._tree_from_moves(["e4", "e5", "Nf3"])
+        tree["nodes"][4] = {"id": 4, "san": "c5", "parentId": 1, "children": [5]}
+        tree["nodes"][5] = {"id": 5, "san": "Nf3", "parentId": 4, "children": []}
+        tree["nodes"][1]["children"].append(4)
+        tree["nextId"] = 6
+        request = Request({"type": "http", "session": {"username": "alice"}})
+
+        study = store.create_study("alice", "Variations", tree, {}, "white")
+        self.assertEqual(practice.practice_queue(study["id"], request)["items"], [1, 3, 5])
+        sicilian = practice.practice_queue(study["id"], request, from_node_id=4)
+        self.assertEqual((sicilian["items"], sicilian["nodeIds"]), ([5], [5]))
+        with self.assertRaises(practice.HTTPException):
+            practice.practice_queue(study["id"], request, from_node_id=999)
+
+        # Before the study's starting point: not part of what it practises.
+        started = store.create_study("alice", "From c5", tree, {}, "white", start_node_id=4)
+        with self.assertRaises(practice.HTTPException):
+            practice.practice_queue(started["id"], request, from_node_id=2)
+        self.assertEqual(practice.practice_queue(started["id"], request, from_node_id=4)["items"], [5])
+
     def test_concurrent_answers_grade_latest_committed_state(self):
         self.record()
         self.record()

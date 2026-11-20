@@ -10,7 +10,7 @@ import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { buildSteps, PRACTICE_ANIMATION_MS, type Step } from "./practiceSteps";
-import { lastMoveAt, positionAt, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
+import { lastMoveAt, lastMoveLabel, numberedLine, pathTo, positionAt, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
 
 interface Study {
   id: number;
@@ -69,8 +69,37 @@ interface Queue {
   optional: boolean;
 }
 
+/** ?from=NODE (the editor's "Practice from here"): only the variation after
+ * that move, which must be the study's starting point or a move after it.
+ * Set by init() once it's checked; null for the whole study. */
+let variationFrom: number | null = null;
+
+/** Where a session's End and Done lead: back to the editor after a
+ * variation, which is where it was started from. */
+function exitHref(studyId: number): string {
+  return variationFrom === null ? "/practice.html" : `/study.html?id=${studyId}`;
+}
+
+/** The node `?from=` names, if it's the study's starting point or a move
+ * after it; otherwise null, and the whole study is practised. */
+function resolveVariation(tree: StudyTree, start: number): number | null {
+  const raw = new URLSearchParams(window.location.search).get("from");
+  const from = raw === null ? NaN : Number(raw);
+  if (!Number.isInteger(from) || !(from in tree.nodes)) return null;
+  return pathTo(tree, from).some((node) => node.id === start) ? from : null;
+}
+
+/** The title's note for a variation: its moves, from the first. */
+function variationTagHtml(tree: StudyTree): string {
+  if (variationFrom === null) return "";
+  const sans = sanPathTo(tree, variationFrom);
+  if (sans.length === 0) return "";
+  return ` <span class="bullet-title-tag" title="Only the moves after ${escapeHtml(numberedLine(sans))}">After ${escapeHtml(lastMoveLabel(sans))}</span>`;
+}
+
 async function loadQueue(id: number): Promise<Queue> {
-  const res = await fetch(`/api/studies/${id}/practice/queue`, { credentials: "same-origin" });
+  const from = variationFrom === null ? "" : `?from=${variationFrom}`;
+  const res = await fetch(`/api/studies/${id}/practice/queue${from}`, { credentials: "same-origin" });
   if (!res.ok) throw new Error(`failed to load practice queue (${res.status})`);
   const data = await res.json();
   return { nodeIds: data.nodeIds as number[], optional: Boolean(data.optional) };
@@ -106,8 +135,12 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
   if (initialSteps.length === 0) {
     main.innerHTML = `
       <div class="empty-state">
-        <p>"${escapeHtml(study.name)}" has no moves of its own to practice yet.</p>
-        <a class="btn btn-primary" href="/practice.html">Back to Practice</a>
+        <p>${
+          variationFrom === null
+            ? `"${escapeHtml(study.name)}" has no moves of its own to practice yet.`
+            : "This variation has none of your moves to practice: pick an earlier move, or add some after this one."
+        }</p>
+        <a class="btn btn-primary" href="${exitHref(study.id)}">${variationFrom === null ? "Back to Practice" : "Back to the study"}</a>
       </div>
     `;
     return;
@@ -116,13 +149,13 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
   main.innerHTML = `
     <div class="practice-session">
       <div class="practice-session__header">
-        <h1 class="page-title">${escapeHtml(study.name)}</h1>
+        <h1 class="page-title">${escapeHtml(study.name)}${variationTagHtml(study.tree)}</h1>
         <div class="practice-session__header-right">
-          <span class="practice-knowledge-badge">
-            <span>Knowledge</span>
+          <span class="practice-knowledge-badge"${variationFrom === null ? "" : ' title="The whole study\'s: answers here count toward it"'}>
+            <span>${variationFrom === null ? "Knowledge" : "Study knowledge"}</span>
             <strong id="practice-knowledge">—</strong>
           </span>
-          <a class="btn btn-secondary" href="/practice.html">End session</a>
+          <a class="btn btn-secondary" href="${exitHref(study.id)}">End session</a>
         </div>
       </div>
       <div class="practice-session__tools">
@@ -328,7 +361,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
       <p>${correctCount} / ${quizzesDone} right first time this session.</p>
       <p>"${escapeHtml(study.name)}" knowledge is now ${pct}.${more ? " More practice is optional." : ""}</p>
       <div class="practice-celebration__actions">
-        <a class="btn ${more ? "btn-secondary" : "btn-primary"}" href="/practice.html">Done</a>
+        <a class="btn ${more ? "btn-secondary" : "btn-primary"}" href="${exitHref(study.id)}">Done</a>
         ${more ? '<button class="btn btn-primary" type="button" id="practice-more-btn">Practice more</button>' : ""}
       </div>
     `;
@@ -429,7 +462,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
       <p class="practice-celebration__title">100% known!</p>
       <p>Every position in "${escapeHtml(study.name)}" is fully fresh right now.</p>
       <div class="practice-celebration__actions">
-        <a class="btn btn-secondary" href="/practice.html">End session</a>
+        <a class="btn btn-secondary" href="${exitHref(study.id)}">End session</a>
         <button class="btn btn-primary" type="button" id="practice-continue-btn">Continue practicing</button>
       </div>
     `;
@@ -608,15 +641,23 @@ async function init(): Promise<void> {
       return;
     }
     const start = study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId;
+    variationFrom = resolveVariation(study.tree, start);
     document.title = `Bullet · ${study.name} · lirep.org`;
-    renderBullet(main, study, start, stats);
+    renderBullet(main, study, variationFrom ?? start, stats, variationFrom === null ? null : sanPathTo(study.tree, variationFrom));
     return;
   }
 
   let study: Study | null;
-  let queue: Queue;
+  let queue: Queue | null = null;
   try {
-    [study, , queue] = await Promise.all([loadStudy(studyId), applyBoardTheme(), loadQueue(studyId)]);
+    // With ?from=, the queue waits for the study, to check the variation.
+    const hasFrom = new URLSearchParams(window.location.search).has("from");
+    [study, , queue] = await Promise.all([loadStudy(studyId), applyBoardTheme(), hasFrom ? null : loadQueue(studyId)]);
+    if (study && hasFrom) {
+      const start = study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId;
+      variationFrom = resolveVariation(study.tree, start);
+      queue = await loadQueue(studyId);
+    }
   } catch {
     // Network error / backend not running — same fallback practice.ts uses,
     // rather than leaving an unhandled rejection and a permanently blank page.
@@ -628,8 +669,10 @@ async function init(): Promise<void> {
     return;
   }
 
+  if (!queue) return;
   const startNodeId =
-    study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId;
+    variationFrom ??
+    (study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId);
   const steps = buildSteps(study.tree, startNodeId, new Set(queue.nodeIds));
   renderSession(main, study, startNodeId, steps, queue.optional);
 }

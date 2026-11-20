@@ -5,7 +5,8 @@
 //   #/stats/ID    a study's saved stats
 //   #/practice    practice: what's due, study by study
 //   #/practice/ID a practice session on one study
-//   #/bullet/ID   Bullet on one study
+//                 (#/practice/ID/from/NODE: only the variation after NODE)
+//   #/bullet/ID   Bullet on one study (…/from/NODE likewise)
 //   #/community   the leaderboards (#/community/eval: by evaluation)
 //   #/profile     the account: the badges' look, signing out
 
@@ -44,13 +45,13 @@ async function route(): Promise<void> {
   leave?.();
   leave = null;
   const hash = location.hash || "#/";
-  const session = hash.match(/^#\/practice\/(\d+)$/);
-  const bullet = hash.match(/^#\/bullet\/(\d+)$/);
+  const session = hash.match(/^#\/practice\/(\d+)(?:\/from\/(\d+))?$/);
+  const bullet = hash.match(/^#\/bullet\/(\d+)(?:\/from\/(\d+))?$/);
   const stats = hash.match(/^#\/stats\/(\d+)$/);
   const view = hash.match(/^#\/study\/(\d+)$/);
   try {
-    if (session) leave = await renderSession(app, Number(session[1]));
-    else if (bullet) leave = await renderBullet(app, Number(bullet[1]));
+    if (session) leave = await renderSession(app, Number(session[1]), session[2] ? Number(session[2]) : null);
+    else if (bullet) leave = await renderBullet(app, Number(bullet[1]), bullet[2] ? Number(bullet[2]) : null);
     else if (view) leave = await renderStudyView(app, Number(view[1]));
     else if (stats) await renderStats(app, Number(stats[1]), () => location.hash === hash);
     else if (hash.startsWith("#/studies")) await renderStudies(app);

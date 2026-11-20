@@ -32,10 +32,10 @@ import { Engine, formatScore } from "@web/engine";
 import type { ExplorerData, ExplorerSettings } from "@web/explorer";
 import { cachedExplorerData, errorMessage, fetchExplorerData } from "@web/explorerClient";
 import { escapeHtml } from "@web/layout";
-import type { StudyTree } from "@web/tree";
+import { pathTo, type StudyTree } from "@web/tree";
 
 import { addToPrep, replacePrep } from "./api";
-import { FLIP_ICON } from "./icons";
+import { FLIP_ICON, PRACTICE_ICON } from "./icons";
 
 export interface AnalysisOptions {
   /** The moves from the initial position; the analysis opens after them,
@@ -55,6 +55,10 @@ export interface AnalysisOptions {
   prepNote?: string;
   /** Called once Replace prep or Add to prep has saved. */
   onPrepChanged?(): void;
+  /** Practice and Bullet from the position shown, when it's one of the
+   * study's moves from `start` (its starting point) on: the study screen's.
+   * Needs `tree`. */
+  fromHere?: { studyId: number; start: number };
   /** The bar's title (else "Analysis"). */
   title?: string;
   /** A screen of its own, in `root`, rather than a layer: the back arrow
@@ -97,6 +101,10 @@ export function openAnalysis(o: AnalysisOptions): () => void {
     </div>
     <div class="session__toolbar">
       <button class="icon-button" type="button" id="an-flip" aria-label="Flip the board">${FLIP_ICON}</button>
+      ${o.fromHere
+        ? `<a class="icon-button" id="an-practice-here" aria-label="Practice from here" title="Practice from here">${PRACTICE_ICON}</a>
+      <a class="icon-button" id="an-bullet-here" aria-label="Bullet from here" title="Bullet from here (not counted)"><span data-icon="&#xe032;" aria-hidden="true"></span></a>`
+        : ""}
       <button class="chip" type="button" id="an-tool-engine" aria-pressed="false">Stockfish</button>
       <button class="chip" type="button" id="an-tool-explorer" aria-pressed="false">Explorer</button>
       <button class="icon-button analysis__step" type="button" id="an-prev" aria-label="Previous move">‹</button>
@@ -297,10 +305,25 @@ export function openAnalysis(o: AnalysisOptions): () => void {
     }
   }
 
+  // Practice and Bullet from here: on the study's moves from its starting
+  // point on; elsewhere, shown but off.
+  function showFromHere(): void {
+    if (!o.fromHere || !o.tree) return;
+    const node = nodeAt();
+    const ok = node !== null && pathTo(o.tree, node).some((n) => n.id === o.fromHere!.start);
+    for (const [id, route] of [["an-practice-here", "practice"], ["an-bullet-here", "bullet"]] as const) {
+      const link = el(id) as HTMLAnchorElement;
+      if (ok) link.href = `#/${route}/${o.fromHere.studyId}/from/${node}`;
+      else link.removeAttribute("href");
+      link.setAttribute("aria-disabled", String(!ok));
+    }
+  }
+
   function show(): void {
     run += 1;
     const chess = position();
     showPrep(chess);
+    showFromHere();
     const lastMove = ply ? (() => {
       const before = position(ply - 1);
       const move = before.move(line[ply - 1]);

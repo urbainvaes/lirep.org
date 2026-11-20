@@ -10,7 +10,7 @@ individual decisions, not aggregating values.
 
 import math
 from datetime import UTC, datetime, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 
 import chess
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -176,8 +176,20 @@ def practice_activity(request: Request, tz_offset: int = Query(0, alias="tzOffse
     }
 
 
+def _is_at_or_after(tree: dict, node_id: int, ancestor_id: int) -> bool:
+    """Whether `node_id` is `ancestor_id` or one of the moves after it."""
+    node: dict | None = _get_node(tree, node_id)
+    current_id: int | None = node_id
+    while node is not None:
+        if current_id == ancestor_id:
+            return True
+        current_id = node["parentId"]
+        node = _get_node(tree, current_id) if current_id is not None else None
+    return False
+
+
 @router.get("/api/studies/{study_id}/practice/queue")
-def practice_queue(study_id: int, request: Request) -> dict:
+def practice_queue(study_id: int, request: Request, from_node_id: Annotated[int | None, Query(alias="from")] = None) -> dict:
     """Node ids to drill this session: due items first (staler retention
     first), then never-attempted items, capped at SESSION_SIZE. If neither
     exists, falls back to whatever isn't already at 100% knowledge yet (or,
@@ -189,13 +201,22 @@ def practice_queue(study_id: int, request: Request) -> dict:
     `optional` says the queue is that voluntary review: nothing is due or new.
     `items` (every drill item, in tree order) and `states` (theirs, by node
     id) let the mobile app build the next rounds itself while offline, the
-    same way (mobile/src/practiceQueue.ts)."""
+    same way (mobile/src/practiceQueue.ts).
+    `from` (a node id) practises only the variation after that move, which
+    must be the study's starting point or a move after it: its positions are
+    the study's own, so their answers count as usual."""
     owner = _require_owner(request)
     study = store.get_study(owner, study_id)
     if not study:
         raise HTTPException(status_code=404, detail="not found")
 
     start_node_id = _resolve_start_node_id(study)
+    if from_node_id is not None:
+        if str(from_node_id) not in study["tree"]["nodes"] or not _is_at_or_after(
+            study["tree"], from_node_id, start_node_id
+        ):
+            raise HTTPException(status_code=400, detail="not a move of the study after its starting point")
+        start_node_id = from_node_id
     items = _drill_item_nodes(study["tree"], start_node_id, study["side"])
     states = store.get_practice_states(owner, study_id)
 

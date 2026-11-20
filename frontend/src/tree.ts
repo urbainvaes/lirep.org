@@ -76,6 +76,17 @@ export function sanPathTo(tree: StudyTree, nodeId: number): string[] {
 }
 
 /** A chess.js position replayed from the tree's real root up to `nodeId`. */
+/** A line with its move numbers: "1.e4 c5 2.Nf3". */
+export function numberedLine(sans: string[]): string {
+  return sans.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}.${san}` : san)).join(" ");
+}
+
+/** A line's last move, numbered: "1...c5"; "" for none. */
+export function lastMoveLabel(sans: string[]): string {
+  const ply = sans.length;
+  return ply === 0 ? "" : `${Math.ceil(ply / 2)}.${ply % 2 === 1 ? "" : ".."}${sans[ply - 1]}`;
+}
+
 export function positionAt(tree: StudyTree, nodeId: number): Chess {
   const chess = new Chess();
   for (const san of sanPathTo(tree, nodeId)) chess.move(san);

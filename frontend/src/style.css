@@ -4031,7 +4031,8 @@ details[open] > summary.tree-fold__head::before {
   font-size: 1.1rem;
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn.is-disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }

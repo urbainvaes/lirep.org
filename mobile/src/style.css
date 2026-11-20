@@ -142,6 +142,19 @@ a {
   text-overflow: ellipsis;
 }
 
+/* A session's variation, in its title: "after 1...c5". */
+.bar__note {
+  color: var(--text-dim);
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
+/* The study screen's "from here" links, where they can't start. */
+.icon-button[aria-disabled="true"] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
 .bar__aside {
   flex: none;
   font-size: 0.9rem;

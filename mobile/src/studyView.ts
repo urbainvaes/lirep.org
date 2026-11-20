@@ -1,6 +1,7 @@
 // A study (#/study/ID, from the home screen): the analysis as a screen of
 // its own, from the study's starting point, along its prep. Its only edit:
 // a line out of prep can go into the study (Replace prep, Add to prep).
+// Practice and Bullet from the position shown start from there.
 
 import { sanPathTo } from "@web/tree";
 
@@ -18,6 +19,7 @@ export async function renderStudyView(app: HTMLElement, id: number): Promise<() 
     explorerSettings: study.explorerSettings,
     tree: study.tree,
     studyId: id,
+    fromHere: { studyId: id, start },
     title: study.name,
     screen: { root: app, back: "#/studies" },
     onClose: () => {},

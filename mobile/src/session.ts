@@ -17,6 +17,7 @@ import { lastMoveAt, positionAt, sanPathTo } from "@web/tree";
 import { openAnalysis } from "./analysis";
 import { ANALYSIS_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
 import { practiceKnowledge, practiceQueue, recordAttempt, study as loadStudy } from "./api";
+import { isAtOrAfter, studyStart, subtree, variationLabel } from "./variation";
 
 const CORRECT_PAUSE_MS = 700;
 const CELEBRATION_MS = 1800;
@@ -24,17 +25,24 @@ const ANSWER_PAUSE_MS = 1500;
 const ROUND_PAUSE_MS = 1500;
 const RESUME_MS = 300;
 
-/** Renders the session; returns what to undo on leaving it. */
-export async function renderSession(app: HTMLElement, id: number): Promise<() => void> {
-  const [study, firstQueue] = await Promise.all([loadStudy(id), practiceQueue(id)]);
+/** Renders the session (`from`: only the variation after that move, see
+ * variation.ts; its answers count as usual); returns what to undo on
+ * leaving it. */
+export async function renderSession(app: HTMLElement, id: number, from: number | null = null): Promise<() => void> {
+  const study = await loadStudy(id);
   const tree = study.tree;
-  const start = study.startNodeId !== null && study.startNodeId in tree.nodes ? study.startNodeId : tree.rootId;
+  const variation = from !== null && isAtOrAfter(tree, from, studyStart(study)) ? from : null;
+  const start = variation ?? studyStart(study);
+  const within = variation === null ? undefined : subtree(tree, variation);
+  const firstQueue = await practiceQueue(id, within);
+  const back = variation === null ? "#/" : `#/study/${id}`;
+  const label = variation === null ? "" : variationLabel(tree, variation);
 
   app.innerHTML = `
     <div class="session">
       <header class="bar">
-        <a class="bar__back" href="#/" aria-label="Back">‹</a>
-        <h1 class="bar__title">${escapeHtml(study.name)}</h1>
+        <a class="bar__back" href="${back}" aria-label="Back">‹</a>
+        <h1 class="bar__title">${escapeHtml(study.name)}${label ? ` <small class="bar__note">${escapeHtml(label)}</small>` : ""}</h1>
         <span class="bar__aside" id="knowledge" title="Known"></span>
       </header>
       <div class="session__above">
@@ -62,7 +70,7 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
         <div class="end__card" role="dialog" aria-modal="true" aria-labelledby="end-text">
           <p class="end__text" id="end-text"></p>
           <div class="end__actions">
-            <a class="button" href="#/" id="done">Done</a>
+            <a class="button" href="${back}" id="done">Done</a>
             <button class="button button--primary" type="button" id="more">Practise more</button>
           </div>
         </div>
@@ -226,7 +234,7 @@ export async function renderSession(app: HTMLElement, id: number): Promise<() =>
     progressEl.textContent = "";
     let queue: { nodeIds: number[]; optional: boolean };
     try {
-      queue = await practiceQueue(id);
+      queue = await practiceQueue(id, within);
     } catch {
       return prompt("Can't load the next round", "bad");
     }

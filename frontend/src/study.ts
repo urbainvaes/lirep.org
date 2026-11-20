@@ -245,6 +245,8 @@ function renderEditor(
                 <button id="comment-btn" class="btn btn-secondary study-icon-btn" type="button" aria-expanded="false" aria-controls="comment-editor" aria-label="Comment on this position" title="Comment on this position"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
                 <a id="open-lichess-analysis" class="btn btn-secondary study-icon-btn" data-icon="&#xe05f;" aria-label="Open position in Lichess analysis" title="Open position in Lichess analysis" href="https://lichess.org/analysis" target="_blank" rel="noopener noreferrer"></a>
                 <button id="start-point-btn" class="btn btn-secondary study-icon-btn study-start-btn" type="button" aria-label="Set as starting point" title="Set as starting point"><span aria-hidden="true">🏁</span><span class="study-start-btn__cross" aria-hidden="true">✕</span></button>
+                <a id="practice-from-here" class="btn btn-secondary study-icon-btn" aria-label="Practice from here" title="Practice from here: only the variation after this move"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></a>
+                <a id="bullet-from-here" class="btn btn-secondary study-icon-btn" data-icon="&#xe032;" aria-label="Bullet from here" title="Bullet from here: only the variation after this move (not counted in the Bullet score)"></a>
                 <button id="delete-btn" class="btn btn-secondary study-icon-btn" type="button" data-icon="&#xe04f;" aria-label="Delete this move" title="Delete this move and everything after it (Delete)"></button>
                 <span id="focus-save-status" class="focus-save-status" role="status" aria-live="polite"></span>
                 <button id="keyboard-help-btn" class="btn btn-secondary study-keyboard-help-btn" type="button" aria-label="Show keyboard shortcuts" aria-expanded="false" aria-controls="keyboard-help">?</button>
@@ -606,6 +608,7 @@ function renderEditor(
           sideLabelEl.hidden = false;
         }
         studyLinksEl.hidden = false;
+        updateFromHereLinks();
         titleEl.textContent = saved.name;
         if (document.activeElement !== nameInput) showTitle();
         (document.getElementById("study-stats-link") as HTMLAnchorElement).href = `/stat.html?id=${saved.id}`;
@@ -1281,6 +1284,32 @@ function renderEditor(
     btn.setAttribute("aria-label", label);
     btn.title = label;
     btn.disabled = currentId === tree.rootId && startNodeId === null;
+    updateFromHereLinks();
+  }
+
+  // "Practice from here" and "Bullet from here": the variation after the
+  // move you're on, once the study is saved and from its starting point on
+  // (what's before it isn't practised). Links, so that unsaved edits are
+  // saved before leaving (see the click handler below).
+  function updateFromHereLinks(): void {
+    const start = startNodeId !== null && startNodeId in tree.nodes ? startNodeId : tree.rootId;
+    const why =
+      studyId === null
+        ? "Save the study first"
+        : pathTo(tree, currentId).some((node) => node.id === start)
+          ? null
+          : "Before the starting point: go to the starting point or a move after it";
+    for (const [id, mode, label] of [
+      ["practice-from-here", "", "Practice from here: only the variation after this move"],
+      ["bullet-from-here", "&mode=bullet", "Bullet from here: only the variation after this move (not counted in the Bullet score)"],
+    ] as const) {
+      const link = document.getElementById(id) as HTMLAnchorElement;
+      if (why === null) link.href = `/practice-session.html?id=${studyId}${mode}&from=${currentId}`;
+      else link.removeAttribute("href");
+      link.classList.toggle("is-disabled", why !== null);
+      link.setAttribute("aria-disabled", String(why !== null));
+      link.title = why ?? label;
+    }
   }
 
   function goTo(nodeId: number): void {

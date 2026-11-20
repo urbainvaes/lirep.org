@@ -181,7 +181,10 @@ export class BulletGame {
     };
     visit(startNodeId);
 
-    this.cycleKey = `bullet-cycle-${study.id}`;
+    // A variation (the editor's "Bullet from here") keeps its own cycle, so
+    // as not to cut the whole study's down to its lines.
+    const studyStart = study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId;
+    this.cycleKey = `bullet-cycle-${study.id}${startNodeId === studyStart ? "" : `-${startNodeId}`}`;
     this.cycleDone = (() => {
       try {
         const saved = JSON.parse(readOption(this.cycleKey) ?? "[]");

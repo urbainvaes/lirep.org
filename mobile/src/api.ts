@@ -251,7 +251,17 @@ function currentStates(id: number): Record<string, PracticeState> {
  * when nothing is due or new, only review. The server's queue, unless
  * answers made here are missing from its copy (one kept offline): then
  * built here, the same way, with them. */
-export async function practiceQueue(id: number): Promise<{ nodeIds: number[]; optional: boolean }> {
+/** `within`: only these positions (a variation's, see variation.ts), the
+ * round built here from the study's, the same way. */
+export async function practiceQueue(id: number, within?: Set<number>): Promise<{ nodeIds: number[]; optional: boolean }> {
+  const whole = await studyQueue(id);
+  if (!within) return whole;
+  const items = readServed()[String(id)]?.items;
+  if (!items) return { nodeIds: whole.nodeIds.filter((nodeId) => within.has(nodeId)), optional: whole.optional };
+  return buildQueue(items.filter((nodeId) => within.has(nodeId)), currentStates(id), Date.now());
+}
+
+async function studyQueue(id: number): Promise<{ nodeIds: number[]; optional: boolean }> {
   const url = `/api/studies/${id}/practice/queue`;
   const queue = await get<{
     nodeIds: number[];

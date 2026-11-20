@@ -12,6 +12,7 @@ import { escapeHtml } from "@web/layout";
 import { openAnalysis } from "./analysis";
 import { ANALYSIS_ICON, FLIP_ICON } from "./icons";
 import { practiceSummary, recordRun, study as loadStudy } from "./api";
+import { isAtOrAfter, studyStart, variationLabel } from "./variation";
 
 const SELECTIONS: LineSelection[] = ["explorer", "uniform", "cycle"];
 const SELECTION_SHORT: Record<LineSelection, string> = { explorer: "Explorer", uniform: "Uniform", cycle: "Cycle" };
@@ -31,17 +32,21 @@ function evaluationText(info: EndInfo): string {
 }
 
 /** Renders the screen; returns what to undo on leaving it. */
-export async function renderBullet(app: HTMLElement, id: number): Promise<() => void> {
+/** `from`: only the variation after that move (see variation.ts), whose
+ * runs aren't sent: the Bullet score is the whole study's. */
+export async function renderBullet(app: HTMLElement, id: number, from: number | null = null): Promise<() => void> {
   const [study, summaries] = await Promise.all([loadStudy(id), practiceSummary().catch(() => null)]);
-  const start = study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId;
+  const variation = from !== null && isAtOrAfter(study.tree, from, studyStart(study)) ? from : null;
+  const start = variation ?? studyStart(study);
+  const label = variation === null ? "" : variationLabel(study.tree, variation);
   let stats = summaries?.[String(id)]?.bullet ?? null;
 
   app.innerHTML = `
     <div class="session bullet">
       <header class="bar">
-        <a class="bar__back" href="#/" aria-label="Back">‹</a>
-        <h1 class="bar__title">${escapeHtml(study.name)}</h1>
-        <span class="bar__aside" id="stats" title="Successes in the last month"></span>
+        <a class="bar__back" href="${variation === null ? "#/" : `#/study/${id}`}" aria-label="Back">‹</a>
+        <h1 class="bar__title">${escapeHtml(study.name)}${label ? ` <small class="bar__note">${escapeHtml(label)}</small>` : ""}</h1>
+        <span class="bar__aside" id="stats" title="${variation === null ? "Successes in the last month" : "A variation's runs don't count toward the Bullet score"}"></span>
       </header>
       <div class="session__above">
         <div class="session__status">
@@ -85,7 +90,7 @@ export async function renderBullet(app: HTMLElement, id: number): Promise<() => 
   let endRun = 0;
 
   const showStats = () => {
-    el("stats").textContent = stats ? `${stats.monthSuccesses}/${stats.monthRuns}` : "";
+    el("stats").textContent = variation !== null ? "Not counted" : stats ? `${stats.monthSuccesses}/${stats.monthRuns}` : "";
   };
 
   function onClock(ms: number, ticking: boolean): void {
@@ -128,7 +133,7 @@ export async function renderBullet(app: HTMLElement, id: number): Promise<() => 
       stats = updated;
       showStats();
     },
-    sendRun: recordRun,
+    sendRun: variation === null ? recordRun : async () => null,
   });
 
   function showOptions(): void {

@@ -21,6 +21,7 @@ import {
 } from "./bulletRun";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
 import { escapeHtml } from "./layout";
+import { lastMoveLabel, numberedLine } from "./tree";
 
 export type { BulletStudy } from "./bulletRun";
 
@@ -41,14 +42,31 @@ function clockHtml(ms: number, dimSep = false): string {
   return `${minutes}${sep}${String(seconds).padStart(2, "0")}${tail}`;
 }
 
-export function renderBullet(main: HTMLElement, study: BulletStudy, startNodeId: number, initialStats: BulletStats | null): void {
+/** `variation`: the moves up to where a run starts, when it's a variation
+ * (the editor's "Bullet from here"), whose runs don't count; else null. */
+export function renderBullet(
+  main: HTMLElement,
+  study: BulletStudy,
+  startNodeId: number,
+  initialStats: BulletStats | null,
+  variation: string[] | null = null,
+): void {
+  const fromParam = variation === null ? "" : `&amp;from=${startNodeId}`;
+  const variationTag =
+    variation === null || variation.length === 0
+      ? ""
+      : ` <span class="bullet-title-tag" title="Only the moves after ${escapeHtml(numberedLine(variation))}">After ${escapeHtml(lastMoveLabel(variation))}</span>`;
+  const statsHtml =
+    variation === null
+      ? `<span class="bullet-stats" title="Runs that reached the end of the preparation, out of all runs, in the last 30 days">Successes in the last month: <strong id="bullet-stats">—</strong></span>`
+      : `<span class="bullet-stats" title="The Bullet score is about the whole study">Runs from a variation don't count toward the Bullet score<strong id="bullet-stats" hidden></strong></span>`;
   main.innerHTML = `
     <div class="practice-session bullet">
       <div class="practice-session__header">
-        <h1 class="page-title">${escapeHtml(study.name)} <span class="bullet-title-tag">Bullet</span></h1>
+        <h1 class="page-title">${escapeHtml(study.name)} <span class="bullet-title-tag">Bullet</span>${variationTag}</h1>
         <div class="practice-session__header-right">
-          <a class="btn btn-secondary" href="/practice-session.html?id=${study.id}">Practice instead</a>
-          <a class="btn btn-secondary" href="/practice.html">Back to Practice</a>
+          <a class="btn btn-secondary" href="/practice-session.html?id=${study.id}${fromParam}">Practice instead</a>
+          ${variation === null ? `<a class="btn btn-secondary" href="/practice.html">Back to Practice</a>` : `<a class="btn btn-secondary" href="/study.html?id=${study.id}">Back to the study</a>`}
         </div>
       </div>
       <div class="practice-layout">
@@ -58,7 +76,7 @@ export function renderBullet(main: HTMLElement, study: BulletStudy, startNodeId:
             ${FOCUS_BUTTON_HTML}
             <button id="bullet-options-btn" class="bullet-options-btn" type="button" aria-expanded="false" aria-controls="bullet-options" title="Options" aria-label="Options"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
             <span id="bullet-cycle" class="bullet-cycle" hidden></span>
-            <span class="bullet-stats" title="Runs that reached the end of the preparation, out of all runs, in the last 30 days">Successes in the last month: <strong id="bullet-stats">—</strong></span>
+            ${statsHtml}
           </div>
           <div id="bullet-options" class="bullet-options" hidden>
             <button id="bullet-auto-restart" class="study-switch" type="button" role="switch" aria-checked="false"><span class="study-switch__track" aria-hidden="true"></span>Auto-restart after a success</button>
@@ -240,6 +258,8 @@ export function renderBullet(main: HTMLElement, study: BulletStudy, startNodeId:
       stats = updated;
       showStats();
     },
+    // A variation's runs aren't sent: the Bullet score is the whole study's.
+    ...(variation === null ? {} : { sendRun: async () => null }),
   });
 
   // --- Options ---------------------------------------------------------
