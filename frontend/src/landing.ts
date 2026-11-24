@@ -3,13 +3,18 @@
 
 // A screenshot in the visitor's theme: both versions are in the page, and
 // CSS shows the one matching <html data-theme>. Lazy, so the hidden one is
-// never downloaded. The images are at twice these sizes, for sharp
-// rendering and for the zoomed view (see bindZoom).
-function screenshot(name: string, alt: string, width: number, height: number): string {
+// never downloaded; `first`, the one shown is fetched at once, first (the
+// top of the page's: lazy, it would wait, behind a background picture). The
+// images are at twice these sizes, for sharp rendering and for the zoomed
+// view (see bindZoom).
+function screenshot(name: string, alt: string, width: number, height: number, first = false): string {
+  const shown = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   const images = ["light", "dark"]
     .map(
       (theme) =>
-        `<img class="landing__shot landing__shot--${theme}" src="/screenshots/${name}-${theme}.webp" alt="${alt}" width="${width}" height="${height}" loading="lazy" decoding="async" />`,
+        `<img class="landing__shot landing__shot--${theme}" src="/screenshots/${name}-${theme}.webp" alt="${alt}" width="${width}" height="${height}" ${
+          first && theme === shown ? 'fetchpriority="high"' : 'loading="lazy"'
+        } decoding="async" />`,
     )
     .join("");
   return `<button class="landing__zoom" type="button" aria-label="Enlarge: ${alt}" title="Click to enlarge">${images}</button>`;
@@ -51,7 +56,7 @@ export function renderLanding(signedIn: boolean): string {
         ${signedIn ? "" : `<p class="landing__note">Free and open source. No new account: you sign in with Lichess.</p>`}
       </div>
       <figure class="landing__hero-shot">
-        ${screenshot("editor", "The study editor: a move tree with variations beside the board, and Stockfish's suggested moves drawn as arrows coloured by quality.", 1272, 778)}
+        ${screenshot("editor", "The study editor: a move tree with variations beside the board, and Stockfish's suggested moves drawn as arrows coloured by quality.", 1272, 778, true)}
         <figcaption>Build your lines in the study editor, with Stockfish and the Lichess Opening Explorer beside the board.</figcaption>
       </figure>
       <div class="landing__features">

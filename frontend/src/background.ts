@@ -47,6 +47,10 @@ export const PICTURES: BackgroundPicture[] = [
 // Must match the inline script in every page's <head>, and the backend's
 // PreferencesIn: an address that can go into url("…") as is.
 const KEY = "lirep-background";
+// Without a choice in this browser (a visitor without an account, or before
+// /api/me answers): the Grand Teton, as a new account has (the backend's
+// NEW_ACCOUNT_PREFERENCES). "None" is kept as a choice of its own.
+const DEFAULT = "tetons";
 const URL_PATTERN = /^https:\/\/[^\s"'()\\<>]+$/;
 
 /** "none", a picture's value, or an https:// address. */
@@ -64,9 +68,9 @@ export function isOwnPicture(value: string): boolean {
 export function background(): string {
   try {
     const kept = localStorage.getItem(KEY);
-    return isBackground(kept) ? kept : "none";
+    return isBackground(kept) ? kept : DEFAULT;
   } catch {
-    return "none";
+    return DEFAULT;
   }
 }
 
@@ -90,8 +94,7 @@ function apply(value: string): void {
 // This browser's copy, applied.
 function keep(value: string): void {
   try {
-    if (value === "none") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, value);
+    localStorage.setItem(KEY, value);
   } catch {
     // Blocked storage: the choice lasts for this page.
   }
@@ -99,7 +102,7 @@ function keep(value: string): void {
 }
 
 /** The account's preference, from /api/me: it replaces this browser's copy.
- * An account without one has none. */
+ * An account without one (one from before the default) has none. */
 export function syncBackground(account: { background?: string } | undefined): void {
   if (!account) return;
   const wanted = isBackground(account.background) ? account.background : "none";

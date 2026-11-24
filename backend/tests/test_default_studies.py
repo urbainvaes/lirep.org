@@ -60,6 +60,13 @@ class DefaultStudiesTests(unittest.TestCase):
         store.register_user_limited("alice", 0)
         self.assertEqual(len(store.list_studies("alice")), 2)
 
+    def test_a_new_account_has_the_grand_teton_behind_its_pages(self):
+        store.register_user_limited("alice", 0)
+        self.assertEqual(store.user_preferences("alice"), {"background": "tetons"})
+        # An account from before, made without them, keeps none.
+        store.register_user("bob")
+        self.assertEqual(store.user_preferences("bob"), {})
+
     def test_not_for_an_account_refused(self):
         store.register_user_limited("alice", 1)
         self.assertIsNone(store.register_user_limited("bob", 1))

@@ -434,20 +434,30 @@ def register_user(username: str) -> int:
     return int(row["id"])
 
 
+# A new account's preferences (auth.py's PreferencesIn): the Grand Teton
+# behind the pages, as for visitors without an account (background.ts).
+# Accounts from before have none, and keep no picture.
+NEW_ACCOUNT_PREFERENCES = {"background": "tetons"}
+
+
 def register_user_limited(username: str, limit: int) -> int | None:
     """Like register_user, but a *new* user is refused (None) once `limit`
     users exist (0 = no limit). Users already registered always get their
     number back. The check and the insert share one write transaction, so two
     simultaneous first sign-ins cannot both take the last place. A new user
-    gets the default studies (DEFAULT_STUDIES) in it too: this is
-    where a sign-in creates an account."""
+    gets the default studies (DEFAULT_STUDIES) and preferences
+    (NEW_ACCOUNT_PREFERENCES) in it too: this is where a sign-in creates an
+    account."""
     with _connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
         if row is None:
             if limit and conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"] >= limit:
                 return None
-            conn.execute("INSERT INTO users (username) VALUES (?)", (username,))
+            conn.execute(
+                "INSERT INTO users (username, preferences) VALUES (?, ?)",
+                (username, json.dumps(NEW_ACCOUNT_PREFERENCES)),
+            )
             row = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
             _add_default_studies(conn, username)
     assert row is not None
