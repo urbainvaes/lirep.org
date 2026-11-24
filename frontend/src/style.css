@@ -457,6 +457,30 @@ body {
   border-radius: 4px;
 }
 
+/* On the pages whose content is cards side by side (a study's stats, the
+   About page, the profile), the cards let the picture show through a
+   little, blurred. */
+:root[data-background] .stat-page,
+:root[data-background] .site-main--cards .doc-section,
+:root[data-background] #profile-main .profile-section,
+:root[data-background] #profile-main .rating-card {
+  background: color-mix(in srgb, var(--panel-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+:root[data-background] #profile-main .profile-section.profile-delete {
+  background: color-mix(in srgb, color-mix(in srgb, var(--bad) 8%, var(--panel-bg)) 82%, transparent);
+}
+
+/* The stats page's inner sections: solid, in the usual cards' colour,
+   standing out on its frosted card. */
+:root[data-background] .stat-page .calc-settings,
+:root[data-background] .stat-page .stat-result,
+:root[data-background] .stat-page .stat-knowledge {
+  background: var(--panel-bg);
+}
+
 :root[data-background] .site-header {
   background: color-mix(in srgb, var(--header-bg) 78%, transparent);
   -webkit-backdrop-filter: blur(10px);
