@@ -44,6 +44,27 @@ export const PICTURES: BackgroundPicture[] = [
 ];
 
 
+/** "Day and night": Delicate Arch, a photo for each time of the day, by
+ * the local hour (dawn from 5, day from 8, dusk from 17, night from 21).
+ * Each page picks its photo as it opens (its <head> script too), and
+ * changes it when the hour moves to the next one. */
+export const DAY_AND_NIGHT = "daytime";
+
+export type DayPhase = "dawn" | "day" | "dusk" | "night";
+
+export const DAY_PHASES: { phase: DayPhase; label: string; credit: string; source: string }[] = [
+  { phase: "dawn", label: "Dawn", credit: "Arches National Park", source: "https://commons.wikimedia.org/wiki/File:Cloudy_Sunset_at_Delicate_Arch_(8520706358).jpg" },
+  { phase: "day", label: "Day", credit: "Arches National Park", source: "https://commons.wikimedia.org/wiki/File:Delicate_Arch_(8206294616).jpg" },
+  { phase: "dusk", label: "Dusk", credit: "Arches National Park", source: "https://commons.wikimedia.org/wiki/File:Delicate_Arch_Sunset_(8406472644).jpg" },
+  { phase: "night", label: "Night", credit: "National Park Service", source: "https://commons.wikimedia.org/wiki/File:Arches_National_Park_Delicate_Arch_at_night.jpg" },
+];
+
+/** The time of the day at this hour (0–23), as the <head> script reckons
+ * it too. */
+export function dayPhase(hour = new Date().getHours()): DayPhase {
+  return hour >= 21 || hour < 5 ? "night" : hour < 8 ? "dawn" : hour < 17 ? "day" : "dusk";
+}
+
 // Must match the inline script in every page's <head>, and the backend's
 // PreferencesIn: an address that can go into url("…") as is.
 const KEY = "lirep-background";
@@ -57,7 +78,10 @@ const URL_PATTERN = /^https:\/\/[^\s"'()\\<>]+$/;
 export function isBackground(value: unknown): value is string {
   return (
     typeof value === "string" &&
-    (value === "none" || PICTURES.some((p) => p.value === value) || (value.length <= 500 && URL_PATTERN.test(value)))
+    (value === "none" ||
+      value === DAY_AND_NIGHT ||
+      PICTURES.some((p) => p.value === value) ||
+      (value.length <= 500 && URL_PATTERN.test(value)))
   );
 }
 
@@ -76,6 +100,7 @@ export function background(): string {
 
 function imageUrl(value: string): string | null {
   if (value === "none") return null;
+  if (value === DAY_AND_NIGHT) return `/backgrounds/arch-${dayPhase()}.webp`;
   return isOwnPicture(value) ? value : `/backgrounds/${value}.webp`;
 }
 
@@ -123,3 +148,12 @@ export function setBackground(value: string): Promise<boolean> {
 }
 
 apply(background());
+
+// Day and night: the next time of the day's photo, when it comes (checked
+// every few minutes, so a page left open follows the day).
+let shownPhase = dayPhase();
+window.setInterval(() => {
+  if (background() !== DAY_AND_NIGHT || dayPhase() === shownPhase) return;
+  shownPhase = dayPhase();
+  apply(DAY_AND_NIGHT);
+}, 5 * 60 * 1000);

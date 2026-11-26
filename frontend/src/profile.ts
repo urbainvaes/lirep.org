@@ -1,5 +1,5 @@
 import { badgeIcons, badgeShine, ICONS, setBadgePrefs, SHINES, type BadgeIcons, type BadgeShine } from "./badgePrefs";
-import { background, isOwnPicture, PICTURES, setBackground, THEMES } from "./background";
+import { background, DAY_AND_NIGHT, DAY_PHASES, dayPhase, isOwnPicture, PICTURES, setBackground, THEMES } from "./background";
 import { palette, PALETTES, setPalette, type Palette } from "./palette";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { ratingGridHtml, type Ratings } from "./ratings";
@@ -263,6 +263,11 @@ function bindBadgePrefs(): void {
 
 // The chosen picture's author and source (all are free of rights).
 function backgroundCreditHtml(value: string): string {
+  if (value === DAY_AND_NIGHT) {
+    return `Delicate Arch, Arches National Park: by the National Park Service, free of rights — ${DAY_PHASES.map(
+      (p) => `<a href="${p.source}" target="_blank" rel="noopener noreferrer">${p.label.toLowerCase()}</a>`,
+    ).join(", ")}`;
+  }
   const picture = PICTURES.find((p) => p.value === value);
   if (!picture) return "";
   return `${escapeHtml(picture.label)}: ${escapeHtml(picture.credit)}, free of rights —
@@ -282,6 +287,7 @@ function backgroundChoicesHtml(): string {
     <fieldset class="background-choices" id="background-choices" aria-label="Background">
       <div class="background-choices__row">
         ${card("none", "None", null)}
+        ${card(DAY_AND_NIGHT, "Day and night", `/backgrounds/arch-${dayPhase()}-thumb.webp`)}
         ${isOwnPicture(current) ? card(current, "Your own", current) : ""}
       </div>
       ${THEMES.map((theme) => {
