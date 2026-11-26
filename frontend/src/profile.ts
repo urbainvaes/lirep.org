@@ -1,4 +1,5 @@
 import { badgeIcons, badgeShine, ICONS, setBadgePrefs, SHINES, type BadgeIcons, type BadgeShine } from "./badgePrefs";
+import { birdSoundsOn, setBirdSounds } from "./birds";
 import { background, DAY_AND_NIGHT, DAY_PHASES, dayPhase, isOwnPicture, PICTURES, setBackground, THEMES } from "./background";
 import { palette, PALETTES, setPalette, type Palette } from "./palette";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
@@ -70,6 +71,11 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
         <button class="btn btn-secondary" type="submit">Use it</button>
       </form>
       <p class="profile-subtitle background-credits" id="background-credit">${backgroundCreditHtml(background())}</p>
+      <div class="background-birds">
+        <button id="bird-sounds-switch" class="study-switch" type="button" role="switch" aria-checked="${birdSoundsOn()}"
+          title="A quiet loop of birdsong in a forest, from the page's first click"><span class="study-switch__track" aria-hidden="true"></span>Bird sounds</button>
+        <span class="profile-subtitle">In this browser.</span>
+      </div>
       <span id="profile-background-status" class="profile-subtitle" role="status"></span>
     </section>
 
@@ -303,6 +309,14 @@ function backgroundChoicesHtml(): string {
 // The background: applied at once, to this page too.
 function bindBackground(): void {
   const status = document.getElementById("profile-background-status");
+  for (const [id, set] of [["bird-sounds-switch", setBirdSounds]] as const) {
+    const button = document.getElementById(id);
+    button?.addEventListener("click", () => {
+      const on = button.getAttribute("aria-checked") !== "true";
+      button.setAttribute("aria-checked", String(on));
+      set(on);
+    });
+  }
   const report = (saved: boolean) => {
     if (status) status.textContent = saved ? "" : "Shown in this browser, but not saved with your account. Please try again.";
   };

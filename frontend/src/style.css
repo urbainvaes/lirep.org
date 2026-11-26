@@ -945,6 +945,19 @@ body {
   border-color: var(--primary);
 }
 
+/* The birds' switches, under the pictures. */
+.background-birds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 14px;
+}
+
+.background-birds .study-switch {
+  font-size: 0.9rem;
+}
+
 .background-credits {
   margin-top: 10px;
 }
