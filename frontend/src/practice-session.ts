@@ -6,6 +6,7 @@ import { applyBoardTheme, computeDests, createBoard, playMoveSound, toColor } fr
 import { Engine, formatScore, RANK_BRUSHES, uciMoveToKeys, type EngineAnalysis } from "./engine";
 import { renderBullet } from "./bullet";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
+import { NATURE_SOUNDS_BUTTON_HTML, startNatureSounds } from "./natureSounds";
 import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
@@ -162,6 +163,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
       <div class="practice-session__tools">
         <button id="flip-board-btn" class="board-flip-btn" type="button" data-icon="" title="Flip board (f)" aria-label="Flip board"></button>
         ${FOCUS_BUTTON_HTML}
+        ${NATURE_SOUNDS_BUTTON_HTML}
         <a id="open-lichess-analysis" class="btn btn-secondary" href="https://lichess.org/analysis" target="_blank" rel="noopener noreferrer">Open position in Lichess analysis</a>
       </div>
       <div class="practice-layout">
@@ -645,6 +647,8 @@ async function init(): Promise<void> {
     variationFrom = resolveVariation(study.tree, start);
     document.title = `Bullet · ${study.name} · lirep.org`;
     renderBullet(main, study, variationFrom ?? start, stats, variationFrom === null ? null : sanPathTo(study.tree, variationFrom));
+
+    startNatureSounds();
     return;
   }
 
@@ -676,6 +680,8 @@ async function init(): Promise<void> {
     (study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId);
   const steps = buildSteps(study.tree, startNodeId, new Set(queue.nodeIds));
   renderSession(main, study, startNodeId, steps, queue.optional);
+
+  startNatureSounds();
 }
 
 init();

@@ -21,6 +21,7 @@ import {
 } from "./bulletRun";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
 import { escapeHtml } from "./layout";
+import { NATURE_SOUNDS_BUTTON_HTML } from "./natureSounds";
 import { bindTip, tipFooterHtml } from "./tips";
 import { lastMoveLabel, numberedLine } from "./tree";
 
@@ -82,6 +83,7 @@ export function renderBullet(
           <div class="practice-session__tools">
             <button id="flip-board-btn" class="board-flip-btn" type="button" data-icon="&#xe07b;" title="Flip board (f)" aria-label="Flip board"></button>
             ${FOCUS_BUTTON_HTML}
+            ${NATURE_SOUNDS_BUTTON_HTML}
             <button id="bullet-options-btn" class="bullet-options-btn" type="button" aria-expanded="false" aria-controls="bullet-options" title="Options" aria-label="Options"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
             <span id="bullet-cycle" class="bullet-cycle" hidden></span>
           </div>

@@ -945,19 +945,6 @@ body {
   border-color: var(--primary);
 }
 
-/* The birds' switches, under the pictures. */
-.background-birds {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  margin-top: 14px;
-}
-
-.background-birds .study-switch {
-  font-size: 0.9rem;
-}
-
 .background-credits {
   margin-top: 10px;
 }
@@ -5502,6 +5489,24 @@ details[open] > summary.tree-fold__head::before {
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
+}
+
+/* Nature sounds' button (natureSounds.ts): a leaf with the sound's waves
+   when on, in the accent; crossed out when off. */
+.nature-sounds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nature-sounds-btn[aria-pressed="true"] {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.nature-sounds-btn[aria-pressed="true"] .nature-sounds-btn__off,
+.nature-sounds-btn[aria-pressed="false"] .nature-sounds-btn__on {
+  display: none;
 }
 
 .practice-session__tools .board-focus-btn {
