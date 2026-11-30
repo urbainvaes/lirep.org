@@ -3480,9 +3480,11 @@ button.study-head__link:disabled:hover {
   --material-gap: 4px;
 }
 
-/* The editor is a work surface: less space above it than on other pages. */
+/* The editor is a work surface: less space above it than on other pages.
+   Its title pill halfway between the site's header and the cards (12px
+   each side). */
 .site-main--board {
-  --main-pad-top: 8px;
+  --main-pad-top: 12px;
   padding-top: var(--main-pad-top);
 }
 
@@ -3492,7 +3494,7 @@ button.study-head__link:disabled:hover {
   justify-content: center;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto 10px;
+  margin: 0 auto 12px;
   padding: 3px 6px 3px 14px;
   gap: 4px 16px;
   background: var(--panel-bg);
@@ -5680,7 +5682,7 @@ details[open] > summary.tree-fold__head::before {
    the study editor's: its name, then the badge and the buttons. */
 @media (min-width: 1001px) {
   .site-main:has(> .practice-session) {
-    --main-pad-top: 8px;
+    --main-pad-top: 12px;
     padding-top: var(--main-pad-top);
   }
 
