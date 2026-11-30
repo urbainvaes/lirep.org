@@ -2,7 +2,7 @@ import type { Api } from "@lichess-org/chessground/api";
 import type { Color, Key } from "@lichess-org/chessground/types";
 import { Chess } from "chess.js";
 
-import { applyBoardTheme, computeDests, createBoard, playMoveSound, toColor } from "./board";
+import { applyBoardTheme, computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor } from "./board";
 import { Engine, formatScore, RANK_BRUSHES, uciMoveToKeys, type EngineAnalysis } from "./engine";
 import { renderBullet } from "./bullet";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
@@ -543,6 +543,8 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
   function showPrompt(nodeId: number): void {
     const parentId = tree.nodes[nodeId].parentId as number;
     setBoardPosition(parentId, true);
+    // The opponent's move, heard as it's played, as in Lichess's puzzles.
+    playTreeMoveSound(tree, parentId);
     awaitingNodeId = nodeId;
     firstAttemptGraded = false;
     showAnswerBtn.hidden = false;
@@ -649,6 +651,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
     } else if (playedSan === null) {
       void refreshKnowledge();
       completeItem(nodeId, "", `The move was ${expectedSan}`, INCORRECT_PAUSE_MS);
+      playTreeMoveSound(tree, nodeId);
     } else {
       void refreshKnowledge();
       // Allow another try instead of moving straight on — a single slip
@@ -723,6 +726,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
       return;
     }
     completeItem(nodeId, "", `The move was ${expectedSan}`, INCORRECT_PAUSE_MS);
+    playTreeMoveSound(tree, nodeId);
   });
 
   engineEnabledEl.addEventListener("change", () => {

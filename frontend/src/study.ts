@@ -2,7 +2,7 @@ import type { Api } from "@lichess-org/chessground/api";
 import type { Key } from "@lichess-org/chessground/types";
 import { Chess, type Move } from "chess.js";
 
-import { applyLichessBoardTheme, computeDests, createBoard, formatMoves, playMoveSound, toColor } from "./board";
+import { applyLichessBoardTheme, computeDests, createBoard, formatMoves, playMoveSound, playTreeMoveSound, toColor } from "./board";
 import {
   boardColumnHtml,
   describeStartPoint,
@@ -1160,7 +1160,7 @@ function renderEditor(
       el.addEventListener("click", (event) => {
         // A move in a fold's head goes to the move rather than toggling the fold.
         if (el.closest("summary")) event.preventDefault();
-        goTo(Number(el.dataset.nodeId));
+        goToClicked(Number(el.dataset.nodeId));
       });
     });
     treeViewEl.querySelectorAll<HTMLDetailsElement>("details[data-fold-id]").forEach((fold) => {
@@ -1198,12 +1198,15 @@ function renderEditor(
     );
     treeViewEl.innerHTML = `<p class="off-prep-line">${[...prepHtml, ...lineHtml].join(" ")}</p>`;
     treeViewEl.querySelectorAll<HTMLElement>("[data-node-id]").forEach((el) => {
-      el.addEventListener("click", () => goTo(Number(el.dataset.nodeId)));
+      el.addEventListener("click", () => goToClicked(Number(el.dataset.nodeId)));
     });
     treeViewEl.querySelectorAll<HTMLElement>("[data-off-ply]").forEach((el) => {
       el.addEventListener("click", () => {
-        offPrep!.ply = Number(el.dataset.offPly);
+        const ply = Number(el.dataset.offPly);
+        const forward = ply === offPrep!.ply + 1;
+        offPrep!.ply = ply;
         showOffPrep();
+        if (forward) offPrepMoveSound();
       });
     });
     treeViewEl.querySelector(".tree-move--current")?.scrollIntoView({ block: "nearest" });
@@ -1370,17 +1373,38 @@ function renderEditor(
     if (parentId !== null) goTo(parentId);
   }
 
+  // Sounds as on Lichess's study and analysis boards: a move played, and a
+  // step one move on (→, the button, or the next move clicked) are heard;
+  // going back or jumping further is silent.
   function stepForward(): void {
     if (offPrep) {
       if (offPrep.ply < offPrep.line.length) {
         offPrep.ply += 1;
         showOffPrep();
+        offPrepMoveSound();
       }
       return;
     }
     const node = tree.nodes[currentId];
     const next = lastChild[currentId] ?? node.children[0];
-    if (next !== undefined) goTo(next);
+    if (next !== undefined) {
+      goTo(next);
+      playTreeMoveSound(tree, next);
+    }
+  }
+
+  /** A move clicked in the list: heard if it's the next one (stepForward). */
+  function goToClicked(nodeId: number): void {
+    const forward = !offPrep && tree.nodes[nodeId]?.parentId === currentId;
+    goTo(nodeId);
+    if (forward) playTreeMoveSound(tree, nodeId);
+  }
+
+  /** The sound of the move out of prep that leads to the position shown. */
+  function offPrepMoveSound(): void {
+    if (!offPrep || offPrep.ply === 0) return;
+    const move = offPrepPosition(offPrep.ply - 1).move(offPrep.line[offPrep.ply - 1]);
+    if (move) playMoveSound(move);
   }
 
   function goToLineEnd(): void {

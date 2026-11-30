@@ -439,7 +439,13 @@ export function openAnalysis(o: AnalysisOptions): () => void {
   movesEl.addEventListener("click", (e) => {
     const move = (e.target as Element).closest<HTMLElement>("[data-ply]");
     if (!move) return;
-    ply = Number(move.dataset.ply);
+    // The next move clicked is heard, as a step on (an-next) is.
+    const to = Number(move.dataset.ply);
+    if (to === ply + 1 && line[ply]) {
+      const played = position().move(line[ply]);
+      if (played) playMoveSound(played);
+    }
+    ply = to;
     show();
   });
   explorerEl.addEventListener("click", (e) => {

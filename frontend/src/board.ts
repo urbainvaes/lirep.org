@@ -3,6 +3,8 @@ import type { Api } from "@lichess-org/chessground/api";
 import type { Color, Dests, Key } from "@lichess-org/chessground/types";
 import { Chess } from "chess.js";
 
+import { positionAt, type StudyTree } from "./tree";
+
 import "@lichess-org/chessground/assets/chessground.base.css";
 import "@lichess-org/chessground/assets/chessground.brown.css";
 import "@lichess-org/chessground/assets/chessground.cburnett.css";
@@ -135,6 +137,19 @@ export function playMoveSound(move: ReturnType<Chess["move"]>): void {
   // played then would come late.
   if (audioContext.state !== "running") void audioContext.resume().catch(() => {});
   playFallbackSound(kind);
+}
+
+/** The sound of the move leading to `nodeId` (none at the root): for a move
+ * the board shows by itself, as Lichess's puzzles do for the opponent's
+ * reply, rather than one played on it. */
+export function playTreeMoveSound(tree: StudyTree, nodeId: number): void {
+  const node = tree.nodes[nodeId];
+  if (!node || node.parentId === null || !node.san) return;
+  try {
+    playMoveSound(positionAt(tree, node.parentId).move(node.san));
+  } catch {
+    // Not a legal move there: no sound.
+  }
 }
 
 /** A bare chessground board. Position/turn/dests are pushed in via api.set() by the caller. */

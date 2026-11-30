@@ -9,7 +9,7 @@
 import type { Api } from "@lichess-org/chessground/api";
 import type { Key } from "@lichess-org/chessground/types";
 
-import { computeDests, createBoard, playMoveSound, toColor } from "@web/board";
+import { computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor } from "@web/board";
 import { escapeHtml } from "@web/layout";
 import { buildSteps, PRACTICE_ANIMATION_MS, type Step } from "@web/practiceSteps";
 import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, positionAt, sanPathTo } from "@web/tree";
@@ -262,6 +262,8 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     graded = false;
     answerBtn.hidden = false;
     setPosition(tree.nodes[nodeId].parentId as number, true);
+    // The opponent's move, heard as it's played, as in Lichess's puzzles.
+    playTreeMoveSound(tree, tree.nodes[nodeId].parentId as number);
     progressEl.textContent = `${optional ? "review " : ""}${asked + 1} / ${total}`;
     prompt("Your move");
   }
@@ -446,6 +448,7 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     if (!graded) await record(nodeId, false);
     if (left || awaiting !== nodeId) return;
     finish(nodeId, tree.nodes[nodeId].san as string, "bad", ANSWER_PAUSE_MS);
+    playTreeMoveSound(tree, nodeId);
   });
   el("more").addEventListener("click", () => {
     el("end").hidden = true;
