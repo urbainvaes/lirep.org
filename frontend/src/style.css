@@ -5548,7 +5548,7 @@ details[open] > summary.tree-fold__head::before {
   display: grid;
   grid-column: 1 / 4;
   grid-template-columns: subgrid;
-  align-items: baseline;
+  align-items: center;
   padding: 6px 10px 6px 28px;
   border-radius: 5px;
   color: var(--text);
@@ -5605,21 +5605,28 @@ details[open] > summary.tree-fold__head::before {
   color: var(--text-strong);
 }
 
-/* The figures' colours (lineShares.ts's levels): popular or well known in
-   green, middling in amber, rare or weak in red. */
-.line-filter__share[data-level="good"],
-.line-filter__known[data-level="good"] {
-  color: var(--good);
+/* A figure (lineShares.ts's setFigure): its icon, then the percentage, in
+   a tone from red (0) to green (1) through amber, on a continuum. */
+.line-figure {
+  --tone-l: 62%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 4.2em;
 }
 
-.line-filter__share[data-level="fair"],
-.line-filter__known[data-level="fair"] {
-  color: var(--warn);
+:root[data-theme="light"] .line-figure {
+  --tone-l: 36%;
 }
 
-.line-filter__share[data-level="poor"],
-.line-filter__known[data-level="poor"] {
-  color: var(--bad-soft);
+.line-figure svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.line-figure--toned {
+  color: hsl(calc(var(--tone) * 120) 70% var(--tone-l));
 }
 
 .line-filter__item--current {

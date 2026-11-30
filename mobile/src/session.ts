@@ -16,7 +16,7 @@ import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, positionAt, sanPathTo
 
 import { openAnalysis } from "./analysis";
 import { ANALYSIS_ICON, FILTER_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
-import { byShare, formatShare, knownLevel, lineShares, shareLevel, type Level } from "@web/lineShares";
+import { byShare, figureHtml, lineShares, setFigure } from "@web/lineShares";
 import { practiceKnowledge, practiceQueue, recordAttempt, study as loadStudy } from "./api";
 import { isAtOrAfter, studyStart, subtree, variationLabel } from "./variation";
 
@@ -50,9 +50,9 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     `<div class="lines__row" data-line="${line}">
       <a class="lines__item${current ? " lines__item--current" : ""}" href="${href}" aria-current="${current}">
         <span class="lines__name">${escapeHtml(text)}</span>
-        <span class="lines__figures"><span class="lines__share"></span><span class="lines__known">…</span></span>
+        <span class="lines__figures"><span class="line-figure lines__share" aria-label="How often it's played">${line === "all" || line === levels[levels.length - 1] ? "" : figureHtml("share")}</span><span class="line-figure lines__known" aria-label="How well you know it">${figureHtml("known")}</span></span>
       </a>
-      ${deeper ? `<button class="lines__deeper" type="button" data-deeper="${line}" aria-label="Filter further, within ${escapeHtml(text)}">›</button>` : ""}
+      ${deeper ? `<button class="lines__deeper" type="button" data-deeper="${line}" aria-label="Filter further, within ${escapeHtml(text)}">›</button>` : `<span class="lines__deeper lines__deeper--none" aria-hidden="true"></span>`}
     </div>`;
   const linesHtml = () => {
     const at = levels[levels.length - 1];
@@ -360,7 +360,7 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   // (its position, the answer one step on): the session pauses meanwhile.
   el("analysis").addEventListener("click", () => analyse(sanPathTo(tree, shownNode)));
   // The card's level: its rows, then their figures, each in its level's
-  // colour (data-level: good, fair, poor), the most played first.
+  // tone (setFigure), the most played first.
   let shownLevel = "";
   const fillLines = () => {
     const key = levels.join(",");
@@ -370,15 +370,13 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     list.innerHTML = linesHtml();
     const at = levels[levels.length - 1];
     const sub = mainLines(tree, at);
-    const set = (line: number | "all", part: string, text: string, level: Level | null) => {
+    const set = (line: number | "all", part: "share" | "known", value: number | null) => {
       const c = list.querySelector<HTMLElement>(`[data-line="${line}"] .lines__${part}`);
-      if (!c) return;
-      c.textContent = text;
-      if (level) c.dataset.level = level;
+      if (c) setFigure(c, part, value);
     };
     void lineShares(tree, sub, study.explorerSettings, study.side).then((shares) => {
       if (shownLevel !== key) return;
-      for (const [n, share] of shares) set(n, "share", share === null ? "" : `${formatShare(share)} of games`, shareLevel(share));
+      for (const [n, share] of shares) set(n, "share", share);
       for (const n of byShare(sub, shares)) {
         const row = list.querySelector(`[data-line="${n}"]`);
         if (row) list.append(row);
@@ -388,7 +386,7 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     for (const n of [head, ...sub]) {
       void practiceKnowledge(id, n === null ? undefined : subtree(tree, n)).then(
         (k) => {
-          if (shownLevel === key) set(n === null ? "all" : n, "known", k == null ? "" : `known ${Math.round(k * 100)}%`, knownLevel(k));
+          if (shownLevel === key) set(n === null ? "all" : n, "known", k ?? null);
         },
         () => {},
       );

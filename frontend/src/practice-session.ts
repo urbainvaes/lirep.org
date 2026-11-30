@@ -6,7 +6,7 @@ import { applyBoardTheme, computeDests, createBoard, playMoveSound, toColor } fr
 import { Engine, formatScore, RANK_BRUSHES, uciMoveToKeys, type EngineAnalysis } from "./engine";
 import { renderBullet } from "./bullet";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
-import { byShare, formatShare, knownLevel, lineShares, shareLevel, type Level } from "./lineShares";
+import { byShare, figureHtml, lineShares, setFigure } from "./lineShares";
 import { NATURE_SOUNDS_BUTTON_HTML, startNatureSounds } from "./natureSounds";
 import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
@@ -123,8 +123,8 @@ function lineMenuHtml(study: Study, levels: number[]): string {
     `<div class="line-filter__row" data-line="${line}">
       <a class="line-filter__item${current ? " line-filter__item--current" : ""}" role="menuitemradio" aria-checked="${current}" href="${href}">
         <span class="line-filter__name">${escapeHtml(name)}</span>
-        <span class="line-filter__share" title="How often it's played, in the Opening Explorer">${line === "all" || line === at ? "" : "…"}</span>
-        <span class="line-filter__known" title="Its knowledge">…</span>
+        <span class="line-figure line-filter__share" title="How often it's played, in the Opening Explorer">${line === "all" || line === at ? "" : figureHtml("share")}</span>
+        <span class="line-figure line-filter__known" title="How well you know it">${figureHtml("known")}</span>
       </a>
       ${deeper ? `<button class="line-filter__deeper" type="button" data-deeper="${line}" title="Filter further: its own lines" aria-label="Filter further, within ${escapeHtml(name)}">›</button>` : ""}
     </div>`;
@@ -149,15 +149,13 @@ async function fillLineStats(menu: HTMLElement, study: Study, levels: number[]):
     const k = res?.ok ? (await res.json()).knowledge : null;
     return typeof k === "number" ? k : null;
   };
-  // Each figure in its level's colour (data-level: good, fair, poor).
-  const set = (line: number | "all", part: string, text: string, level: Level | null) => {
+  // Each figure with its icon, in its tone (setFigure).
+  const set = (line: number | "all", part: "share" | "known", value: number | null) => {
     const el = menu.querySelector<HTMLElement>(`[data-line="${line}"] .line-filter__${part}`);
-    if (!el) return;
-    el.textContent = text;
-    if (level) el.dataset.level = level;
+    if (el) setFigure(el, part, value);
   };
   void lineShares(study.tree, lines, study.explorerSettings, study.side).then((shares) => {
-    for (const [id, share] of shares) set(id, "share", share === null ? "—" : `${formatShare(share)} of games`, shareLevel(share));
+    for (const [id, share] of shares) set(id, "share", share);
     // The most played first, under the whole.
     for (const id of byShare(lines, shares)) {
       const row = menu.querySelector(`[data-line="${id}"]`);
@@ -167,7 +165,7 @@ async function fillLineStats(menu: HTMLElement, study: Study, levels: number[]):
   await Promise.all(
     [head, ...lines].map(async (from) => {
       const k = await known(from);
-      set(from === null ? "all" : from, "known", k === null ? "—" : `known ${Math.round(k * 100)}%`, knownLevel(k));
+      set(from === null ? "all" : from, "known", k);
     }),
   );
 }
