@@ -53,7 +53,7 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     `<div class="lines__row" data-line="${line}">
       <a class="lines__item${current ? " lines__item--current" : ""}" href="${href}" aria-current="${current}">
         <span class="lines__name">${escapeHtml(text)}</span>
-        <span class="lines__figures"><span class="line-figure lines__share" aria-label="How often it's played">${line === "all" || line === levels[levels.length - 1] ? "" : figureHtml("share")}</span><span class="line-figure lines__known" aria-label="How well you know it">${figureHtml("known")}</span></span>
+        <span class="lines__figures">${line === "all" || line === levels[levels.length - 1] ? "" : `<span class="line-figure lines__share" aria-label="How often it's played">${figureHtml("share")}</span>`}<span class="line-figure lines__known" aria-label="How well you know it">${figureHtml("known")}</span></span>
       </a>
       ${deeper ? `<button class="lines__deeper" type="button" data-deeper="${line}" aria-label="Filter further, within ${escapeHtml(text)}">›</button>` : `<span class="lines__deeper lines__deeper--none" aria-hidden="true"></span>`}
     </div>`;

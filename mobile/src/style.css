@@ -887,7 +887,7 @@ a {
 }
 
 .lines__item {
-  padding: 12px 14px;
+  padding: 12px;
   border-radius: 10px;
   background: var(--raised);
   color: var(--text-strong);
@@ -898,15 +898,32 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
-/* The name takes what's left, on two lines if need be ("All after" over
-   a late move), so the figures keep their column. */
+/* The name on one line, a little smaller, taking what's left so the
+   figures keep their column (cut short with "…" only on the narrowest
+   screens). */
 .lines__name {
   flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The lines' card: wider than the end's, and held high rather than
+   centred, so its top stays put going into a line's own lines. */
+#lines {
+  align-items: flex-start;
+  padding-top: max(10vh, calc(env(safe-area-inset-top, 0px) + 24px));
+  overflow-y: auto;
+}
+
+.end__card.lines {
+  max-width: 380px;
+  padding: 18px 14px;
 }
 
 .lines__figures {
@@ -916,7 +933,7 @@ a {
 
 .lines__figures {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   color: var(--text-dim);
   font-size: 0.8rem;
   font-weight: 400;
