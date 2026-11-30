@@ -16,6 +16,7 @@ import { lastMoveAt, lastMoveLabel, mainLines, positionAt, sanPathTo } from "@we
 
 import { openAnalysis } from "./analysis";
 import { ANALYSIS_ICON, FILTER_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
+import { formatShare, lineShares } from "@web/lineShares";
 import { practiceKnowledge, practiceQueue, recordAttempt, study as loadStudy } from "./api";
 import { isAtOrAfter, studyStart, subtree, variationLabel } from "./variation";
 
@@ -39,8 +40,13 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   const label = variation === null ? "" : variationLabel(tree, variation);
   // The filter: the study's main lines, each practised alone, and the whole.
   const lines = mainLines(tree, studyStart(study));
-  const lineLink = (href: string, text: string, current: boolean) =>
-    `<a class="lines__item${current ? " lines__item--current" : ""}" href="${href}" aria-current="${current}">${escapeHtml(text)}</a>`;
+  // Each with how often it's played and how well it's known (filled in as
+  // the card opens).
+  const lineLink = (href: string, text: string, current: boolean, line: number | "all") =>
+    `<a class="lines__item${current ? " lines__item--current" : ""}" href="${href}" aria-current="${current}" data-line="${line}">
+      <span class="lines__name">${escapeHtml(text)}</span>
+      <span class="lines__figures"><span class="lines__share">${line === "all" ? "" : "…"}</span><span class="lines__known">…</span></span>
+    </a>`;
 
   app.innerHTML = `
     <div class="session">
@@ -76,8 +82,8 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
       <div class="end" id="lines" hidden>
         <div class="end__card lines" role="dialog" aria-modal="true" aria-labelledby="lines-title">
           <p class="end__text" id="lines-title">Practise</p>
-          ${lineLink(`#/practice/${id}`, "Whole study", variation === null)}
-          ${lines.map((n) => lineLink(`#/practice/${id}/from/${n}`, lastMoveLabel(sanPathTo(tree, n)), n === variation)).join("")}
+          ${lineLink(`#/practice/${id}`, "Whole study", variation === null, "all")}
+          ${lines.map((n) => lineLink(`#/practice/${id}/from/${n}`, lastMoveLabel(sanPathTo(tree, n)), n === variation, n)).join("")}
           <div class="end__actions"><button class="button" type="button" id="lines-close">Cancel</button></div>
         </div>
       </div>
@@ -336,7 +342,28 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   // The analysis, on the board's position, or on the previous question
   // (its position, the answer one step on): the session pauses meanwhile.
   el("analysis").addEventListener("click", () => analyse(sanPathTo(tree, shownNode)));
-  el("lines-btn").addEventListener("click", () => (el("lines").hidden = false));
+  let linesFilled = false;
+  el("lines-btn").addEventListener("click", () => {
+    el("lines").hidden = false;
+    if (linesFilled) return;
+    linesFilled = true;
+    const cell = (line: number | "all", part: string) => el("lines").querySelector<HTMLElement>(`[data-line="${line}"] .lines__${part}`);
+    void lineShares(tree, lines, study.explorerSettings, study.side).then((shares) => {
+      for (const [n, share] of shares) {
+        const c = cell(n, "share");
+        if (c) c.textContent = share === null ? "" : `${formatShare(share)} of games`;
+      }
+    });
+    for (const n of [null, ...lines]) {
+      void practiceKnowledge(id, n === null ? undefined : subtree(tree, n)).then(
+        (k) => {
+          const c = cell(n === null ? "all" : n, "known");
+          if (c) c.textContent = k == null ? "" : `known ${Math.round(k * 100)}%`;
+        },
+        () => {},
+      );
+    }
+  });
   el("lines-close").addEventListener("click", () => (el("lines").hidden = true));
   el("lines").addEventListener("click", (e) => {
     if (e.target === el("lines")) el("lines").hidden = true;

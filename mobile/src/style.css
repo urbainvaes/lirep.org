@@ -856,12 +856,27 @@ a {
   font-weight: 600;
 }
 
+.lines__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lines__figures {
+  display: flex;
+  gap: 10px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
 .lines__item--current {
   color: var(--primary);
   box-shadow: inset 0 0 0 1px var(--primary);
 }
 
-.lines__item--current::after {
+.lines__item--current .lines__name::after {
   content: " ✓";
 }
 

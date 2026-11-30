@@ -6,6 +6,7 @@ import { applyBoardTheme, computeDests, createBoard, playMoveSound, toColor } fr
 import { Engine, formatScore, RANK_BRUSHES, uciMoveToKeys, type EngineAnalysis } from "./engine";
 import { renderBullet } from "./bullet";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
+import { formatShare, lineShares } from "./lineShares";
 import { NATURE_SOUNDS_BUTTON_HTML, startNatureSounds } from "./natureSounds";
 import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
@@ -99,27 +100,62 @@ const FILTER_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"
  * branches; on (in the accent) while practising a line. */
 function lineFilterHtml(study: Study, start: number): string {
   const lines = mainLines(study.tree, start);
-  const item = (href: string, label: string, current: boolean) =>
-    `<a class="line-filter__item${current ? " line-filter__item--current" : ""}" role="menuitemradio" aria-checked="${current}" href="${href}">${escapeHtml(label)}</a>`;
+  // Each with how often it's played and how well it's known, filled in as
+  // the menu first opens (fillLineStats).
+  const item = (href: string, label: string, current: boolean, line: number | "all") =>
+    `<a class="line-filter__item${current ? " line-filter__item--current" : ""}" role="menuitemradio" aria-checked="${current}" href="${href}" data-line="${line}">
+      <span class="line-filter__name">${escapeHtml(label)}</span>
+      <span class="line-filter__share" title="How often it's played, in the Opening Explorer">${line === "all" ? "" : "…"}</span>
+      <span class="line-filter__known" title="Its knowledge">…</span>
+    </a>`;
   const base = `/practice-session.html?id=${study.id}`;
   return `<div class="line-filter">
     <button id="line-filter-btn" class="board-flip-btn line-filter__btn" type="button" aria-haspopup="menu" aria-expanded="false"
       aria-pressed="${variationFrom !== null}" ${lines.length ? "" : "disabled"}
       title="${lines.length ? "Practise one line only" : "The study has a single line"}" aria-label="Practise one line only">${FILTER_ICON}</button>
     <div id="line-filter-menu" class="line-filter__menu" role="menu" hidden>
-      ${item(base, "Whole study", variationFrom === null)}
-      ${lines.map((id) => item(`${base}&from=${id}`, lastMoveLabel(sanPathTo(study.tree, id)), id === variationFrom)).join("")}
+      ${item(base, "Whole study", variationFrom === null, "all")}
+      ${lines.map((id) => item(`${base}&from=${id}`, lastMoveLabel(sanPathTo(study.tree, id)), id === variationFrom, id)).join("")}
     </div>
   </div>`;
 }
 
-function bindLineFilter(): void {
+/** The menu's figures: each line's share of the games (lineShares) and
+ * its knowledge, and the whole study's knowledge. */
+async function fillLineStats(menu: HTMLElement, study: Study, lines: number[]): Promise<void> {
+  const known = async (from: number | null) => {
+    const res = await fetch(`/api/studies/${study.id}/practice/knowledge${from === null ? "" : `?from=${from}`}`, { credentials: "same-origin" }).catch(() => null);
+    const k = res?.ok ? (await res.json()).knowledge : null;
+    return typeof k === "number" ? `known ${Math.round(k * 100)}%` : "—";
+  };
+  const cell = (line: number | "all", part: string) =>
+    menu.querySelector<HTMLElement>(`[data-line="${line}"] .line-filter__${part}`);
+  void lineShares(study.tree, lines, study.explorerSettings, study.side).then((shares) => {
+    for (const [id, share] of shares) {
+      const el = cell(id, "share");
+      if (el) el.textContent = share === null ? "—" : `${formatShare(share)} of games`;
+    }
+  });
+  await Promise.all(
+    [null, ...lines].map(async (from) => {
+      const el = cell(from === null ? "all" : from, "known");
+      if (el) el.textContent = await known(from);
+    }),
+  );
+}
+
+function bindLineFilter(study: Study, start: number): void {
   const button = document.getElementById("line-filter-btn");
   const menu = document.getElementById("line-filter-menu");
   if (!button || !menu) return;
+  let filled = false;
   const open = (on: boolean) => {
     menu.hidden = !on;
     button.setAttribute("aria-expanded", String(on));
+    if (on && !filled) {
+      filled = true;
+      void fillLineStats(menu, study, mainLines(study.tree, start));
+    }
   };
   button.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -246,7 +282,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
     </div>
   `;
 
-  bindLineFilter();
+  bindLineFilter(study, studyStart);
   const boardEl = document.getElementById("board") as HTMLElement;
   const flipBoardBtn = document.getElementById("flip-board-btn") as HTMLButtonElement;
   const lichessAnalysisLink = document.getElementById("open-lichess-analysis") as HTMLAnchorElement;

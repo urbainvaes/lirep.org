@@ -5534,6 +5534,10 @@ details[open] > summary.tree-fold__head::before {
 }
 
 .line-filter__item {
+  display: grid;
+  grid-template-columns: minmax(4.5em, auto) auto auto;
+  align-items: baseline;
+  gap: 14px;
   padding: 6px 10px 6px 28px;
   border-radius: 5px;
   color: var(--text);
@@ -5547,6 +5551,18 @@ details[open] > summary.tree-fold__head::before {
   color: var(--text-strong);
 }
 
+.line-filter__share,
+.line-filter__known {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-align: right;
+}
+
+.line-filter__menu {
+  min-width: 260px;
+}
+
 .line-filter__item--current {
   position: relative;
   color: var(--primary);
@@ -5556,7 +5572,9 @@ details[open] > summary.tree-fold__head::before {
 .line-filter__item--current::before {
   content: "✓";
   position: absolute;
+  top: 50%;
   left: 10px;
+  transform: translateY(-50%);
 }
 
 /* A line's knowledge: the funnel before it, in the accent. */
