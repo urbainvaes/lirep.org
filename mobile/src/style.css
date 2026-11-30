@@ -848,6 +848,44 @@ a {
   gap: 4px;
 }
 
+.lines__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* A row: the line, and its button to filter further among its own lines. */
+.lines__row {
+  display: flex;
+  gap: 4px;
+}
+
+.lines__row .lines__item {
+  flex: 1;
+  min-width: 0;
+}
+
+.lines__deeper,
+.lines__back {
+  border: 0;
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--text-dim);
+  font: inherit;
+}
+
+.lines__deeper {
+  flex: none;
+  width: 44px;
+  font-size: 1.3rem;
+}
+
+.lines__back {
+  padding: 10px 14px;
+  background: none;
+  text-align: left;
+}
+
 .lines__item {
   padding: 12px 14px;
   border-radius: 10px;
@@ -861,6 +899,11 @@ a {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+}
+
+.lines__name,
+.lines__figures {
+  white-space: nowrap;
 }
 
 .lines__figures {

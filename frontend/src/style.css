@@ -5519,8 +5519,12 @@ details[open] > summary.tree-fold__head::before {
   top: calc(100% + 6px);
   left: 0;
   z-index: 30;
-  display: flex;
-  flex-direction: column;
+  /* Rows on one grid (subgrid), the columns lining up: name, share,
+     knowledge, and the button to filter further. */
+  display: grid;
+  grid-template-columns: minmax(4.5em, auto) auto auto 28px;
+  column-gap: 14px;
+  row-gap: 2px;
   min-width: 150px;
   padding: 6px;
   background: var(--panel-bg);
@@ -5533,11 +5537,18 @@ details[open] > summary.tree-fold__head::before {
   display: none;
 }
 
+.line-filter__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
 .line-filter__item {
   display: grid;
-  grid-template-columns: minmax(4.5em, auto) auto auto;
+  grid-column: 1 / 4;
+  grid-template-columns: subgrid;
   align-items: baseline;
-  gap: 14px;
   padding: 6px 10px 6px 28px;
   border-radius: 5px;
   color: var(--text);
@@ -5561,6 +5572,37 @@ details[open] > summary.tree-fold__head::before {
 
 .line-filter__menu {
   min-width: 260px;
+}
+
+/* Filter further: a line's own lines, in the same menu; and back up. */
+.line-filter__deeper,
+.line-filter__back {
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.line-filter__deeper {
+  grid-column: 4;
+  align-self: stretch;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.line-filter__back {
+  grid-column: 1 / -1;
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.line-filter__deeper:hover,
+.line-filter__back:hover {
+  background: var(--card-nested-bg);
+  color: var(--text-strong);
 }
 
 /* The figures' colours (lineShares.ts's levels): popular or well known in

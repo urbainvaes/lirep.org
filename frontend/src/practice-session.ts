@@ -12,7 +12,7 @@ import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { buildSteps, PRACTICE_ANIMATION_MS, type Step } from "./practiceSteps";
-import { lastMoveAt, lastMoveLabel, mainLines, numberedLine, pathTo, positionAt, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
+import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, numberedLine, pathTo, positionAt, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
 
 interface Study {
   id: number;
@@ -97,32 +97,53 @@ const FILTER_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"
 
 /** The filter: a button opening the study's main lines (mainLines), each
  * practised alone (?from=), and the whole study. Off when it never
- * branches; on (in the accent) while practising a line. */
+ * branches; on (in the accent) while practising a line. The menu's
+ * contents: lineMenuHtml, one level at a time. */
 function lineFilterHtml(study: Study, start: number): string {
   const lines = mainLines(study.tree, start);
-  // Each with how often it's played and how well it's known, filled in as
-  // the menu first opens (fillLineStats).
-  const item = (href: string, label: string, current: boolean, line: number | "all") =>
-    `<a class="line-filter__item${current ? " line-filter__item--current" : ""}" role="menuitemradio" aria-checked="${current}" href="${href}" data-line="${line}">
-      <span class="line-filter__name">${escapeHtml(label)}</span>
-      <span class="line-filter__share" title="How often it's played, in the Opening Explorer">${line === "all" ? "" : "…"}</span>
-      <span class="line-filter__known" title="Its knowledge">…</span>
-    </a>`;
-  const base = `/practice-session.html?id=${study.id}`;
   return `<div class="line-filter">
     <button id="line-filter-btn" class="board-flip-btn line-filter__btn" type="button" aria-haspopup="menu" aria-expanded="false"
       aria-pressed="${variationFrom !== null}" ${lines.length ? "" : "disabled"}
       title="${lines.length ? "Practise one line only" : "The study has a single line"}" aria-label="Practise one line only">${FILTER_ICON}</button>
-    <div id="line-filter-menu" class="line-filter__menu" role="menu" hidden>
-      ${item(base, "Whole study", variationFrom === null, "all")}
-      ${lines.map((id) => item(`${base}&from=${id}`, lastMoveLabel(sanPathTo(study.tree, id)), id === variationFrom, id)).join("")}
-    </div>
+    <div id="line-filter-menu" class="line-filter__menu" role="menu" hidden></div>
   </div>`;
 }
 
-/** The menu's figures: each line's share of the games (lineShares) and
- * its knowledge, and the whole study's knowledge. */
-async function fillLineStats(menu: HTMLElement, study: Study, lines: number[]): Promise<void> {
+/** One level of the menu (lineLevels): the last level's main lines, each
+ * with a button to filter further among its own lines if it has some.
+ * Above them, the whole study at the top level; deeper, a way back up and
+ * all of the line filtered. Each with how often it's played and how well
+ * it's known, filled in after (fillLineStats). */
+function lineMenuHtml(study: Study, levels: number[]): string {
+  const tree = study.tree;
+  const at = levels[levels.length - 1];
+  const base = `/practice-session.html?id=${study.id}`;
+  const label = (id: number) => lastMoveLabel(sanPathTo(tree, id));
+  const item = (href: string, name: string, current: boolean, line: number | "all", deeper: boolean) =>
+    `<div class="line-filter__row" data-line="${line}">
+      <a class="line-filter__item${current ? " line-filter__item--current" : ""}" role="menuitemradio" aria-checked="${current}" href="${href}">
+        <span class="line-filter__name">${escapeHtml(name)}</span>
+        <span class="line-filter__share" title="How often it's played, in the Opening Explorer">${line === "all" || line === at ? "" : "…"}</span>
+        <span class="line-filter__known" title="Its knowledge">…</span>
+      </a>
+      ${deeper ? `<button class="line-filter__deeper" type="button" data-deeper="${line}" title="Filter further: its own lines" aria-label="Filter further, within ${escapeHtml(name)}">›</button>` : ""}
+    </div>`;
+  const top = levels.length === 1;
+  const up = top ? "" : levels.length === 2 ? "All lines" : `After ${label(levels[levels.length - 2])}`;
+  return `${top ? "" : `<button class="line-filter__back" type="button" data-back>‹ ${escapeHtml(up)}</button>`}
+    ${top ? item(base, "Whole study", variationFrom === null, "all", false) : item(`${base}&from=${at}`, `All after ${label(at)}`, variationFrom === at, at, false)}
+    ${mainLines(tree, at)
+      .map((id) => item(`${base}&from=${id}`, label(id), id === variationFrom, id, mainLines(tree, id).length > 0))
+      .join("")}`;
+}
+
+/** The menu's figures, at the level shown: each line's share of the games
+ * (lineShares) and its knowledge, and the knowledge of the whole (the
+ * study, or the line filtered); then the most played first. */
+async function fillLineStats(menu: HTMLElement, study: Study, levels: number[]): Promise<void> {
+  const at = levels[levels.length - 1];
+  const lines = mainLines(study.tree, at);
+  const head = levels.length === 1 ? null : at;
   const known = async (from: number | null): Promise<number | null> => {
     const res = await fetch(`/api/studies/${study.id}/practice/knowledge${from === null ? "" : `?from=${from}`}`, { credentials: "same-origin" }).catch(() => null);
     const k = res?.ok ? (await res.json()).knowledge : null;
@@ -137,14 +158,14 @@ async function fillLineStats(menu: HTMLElement, study: Study, lines: number[]): 
   };
   void lineShares(study.tree, lines, study.explorerSettings, study.side).then((shares) => {
     for (const [id, share] of shares) set(id, "share", share === null ? "—" : `${formatShare(share)} of games`, shareLevel(share));
-    // The most played first, under the whole study.
+    // The most played first, under the whole.
     for (const id of byShare(lines, shares)) {
-      const item = menu.querySelector(`[data-line="${id}"]`);
-      if (item) menu.append(item);
+      const row = menu.querySelector(`[data-line="${id}"]`);
+      if (row) menu.append(row);
     }
   });
   await Promise.all(
-    [null, ...lines].map(async (from) => {
+    [head, ...lines].map(async (from) => {
       const k = await known(from);
       set(from === null ? "all" : from, "known", k === null ? "—" : `known ${Math.round(k * 100)}%`, knownLevel(k));
     }),
@@ -155,18 +176,34 @@ function bindLineFilter(study: Study, start: number): void {
   const button = document.getElementById("line-filter-btn");
   const menu = document.getElementById("line-filter-menu");
   if (!button || !menu) return;
-  let filled = false;
+  // Opening on the level of the line being practised.
+  const levels = lineLevels(study.tree, start, variationFrom);
+  let shown = "";
+  const show = () => {
+    const key = levels.join(",");
+    if (key === shown) return;
+    shown = key;
+    menu.innerHTML = lineMenuHtml(study, levels);
+    void fillLineStats(menu, study, levels);
+  };
   const open = (on: boolean) => {
     menu.hidden = !on;
     button.setAttribute("aria-expanded", String(on));
-    if (on && !filled) {
-      filled = true;
-      void fillLineStats(menu, study, mainLines(study.tree, start));
-    }
+    if (on) show();
   };
   button.addEventListener("click", (e) => {
     e.stopPropagation();
     open(menu.hidden);
+  });
+  // Further in, or back up: the menu stays open on the new level.
+  menu.addEventListener("click", (e) => {
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-deeper], [data-back]");
+    if (!target) return;
+    e.stopPropagation();
+    if (target.dataset.deeper) levels.push(Number(target.dataset.deeper));
+    else if (levels.length > 1) levels.pop();
+    show();
+    menu.querySelector<HTMLElement>("a, button")?.focus();
   });
   document.addEventListener("click", (e) => {
     if (!menu.hidden && !menu.contains(e.target as Node)) open(false);

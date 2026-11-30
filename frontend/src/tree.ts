@@ -75,7 +75,6 @@ export function sanPathTo(tree: StudyTree, nodeId: number): string[] {
     .filter((san): san is string => san !== null);
 }
 
-/** A chess.js position replayed from the tree's real root up to `nodeId`. */
 /** The study's main lines, for practising one alone: from `start`, along
  * its only moves, the moves at the first position with more than one, in
  * the tree's order; none if it never branches. */
@@ -84,6 +83,23 @@ export function mainLines(tree: StudyTree, start: number): number[] {
   while (tree.nodes[id]?.children.length === 1) id = tree.nodes[id].children[0];
   const children = tree.nodes[id]?.children ?? [];
   return children.length > 1 ? [...children] : [];
+}
+
+/** The practice filter's levels down to `target`: `start`, then each
+ * main line (mainLines) on the way to it, the menu showing the last one's
+ * lines (or the last one itself, as "all of it"). Just `start` without a
+ * target, or one off the main lines. */
+export function lineLevels(tree: StudyTree, start: number, target: number | null): number[] {
+  const levels = [start];
+  if (target === null) return levels;
+  const above = new Set(pathTo(tree, target).map((node) => node.id));
+  for (;;) {
+    const lines = mainLines(tree, levels[levels.length - 1]);
+    if (lines.includes(target)) return levels;
+    const next = lines.find((id) => above.has(id));
+    if (next === undefined) return levels;
+    levels.push(next);
+  }
 }
 
 /** A line with its move numbers: "1.e4 c5 2.Nf3". */
@@ -97,6 +113,7 @@ export function lastMoveLabel(sans: string[]): string {
   return ply === 0 ? "" : `${Math.ceil(ply / 2)}.${ply % 2 === 1 ? "" : ".."}${sans[ply - 1]}`;
 }
 
+/** A chess.js position replayed from the tree's real root up to `nodeId`. */
 export function positionAt(tree: StudyTree, nodeId: number): Chess {
   const chess = new Chess();
   for (const san of sanPathTo(tree, nodeId)) chess.move(san);

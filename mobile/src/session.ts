@@ -12,7 +12,7 @@ import type { Key } from "@lichess-org/chessground/types";
 import { computeDests, createBoard, playMoveSound, toColor } from "@web/board";
 import { escapeHtml } from "@web/layout";
 import { buildSteps, PRACTICE_ANIMATION_MS, type Step } from "@web/practiceSteps";
-import { lastMoveAt, lastMoveLabel, mainLines, positionAt, sanPathTo } from "@web/tree";
+import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, positionAt, sanPathTo } from "@web/tree";
 
 import { openAnalysis } from "./analysis";
 import { ANALYSIS_ICON, FILTER_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
@@ -40,13 +40,31 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   const label = variation === null ? "" : variationLabel(tree, variation);
   // The filter: the study's main lines, each practised alone, and the whole.
   const lines = mainLines(tree, studyStart(study));
-  // Each with how often it's played and how well it's known (filled in as
-  // the card opens).
-  const lineLink = (href: string, text: string, current: boolean, line: number | "all") =>
-    `<a class="lines__item${current ? " lines__item--current" : ""}" href="${href}" aria-current="${current}" data-line="${line}">
-      <span class="lines__name">${escapeHtml(text)}</span>
-      <span class="lines__figures"><span class="lines__share">${line === "all" ? "" : "…"}</span><span class="lines__known">…</span></span>
-    </a>`;
+  // The card shows one level at a time (lineLevels): the last level's
+  // lines, each with a button to filter further among its own lines if it
+  // has some; above them the whole study, or, deeper, a way back up and all
+  // of the line filtered. Each with how often it's played and how well it's
+  // known, filled in after (fillLines).
+  const levels = lineLevels(tree, studyStart(study), variation);
+  const lineLink = (href: string, text: string, current: boolean, line: number | "all", deeper: boolean) =>
+    `<div class="lines__row" data-line="${line}">
+      <a class="lines__item${current ? " lines__item--current" : ""}" href="${href}" aria-current="${current}">
+        <span class="lines__name">${escapeHtml(text)}</span>
+        <span class="lines__figures"><span class="lines__share"></span><span class="lines__known">…</span></span>
+      </a>
+      ${deeper ? `<button class="lines__deeper" type="button" data-deeper="${line}" aria-label="Filter further, within ${escapeHtml(text)}">›</button>` : ""}
+    </div>`;
+  const linesHtml = () => {
+    const at = levels[levels.length - 1];
+    const label = (n: number) => lastMoveLabel(sanPathTo(tree, n));
+    const top = levels.length === 1;
+    const up = levels.length === 2 ? "All lines" : top ? "" : `After ${label(levels[levels.length - 2])}`;
+    return `${top ? "" : `<button class="lines__back" type="button" data-back>‹ ${escapeHtml(up)}</button>`}
+      ${top ? lineLink(`#/practice/${id}`, "Whole study", variation === null, "all", false) : lineLink(`#/practice/${id}/from/${at}`, `All after ${label(at)}`, variation === at, at, false)}
+      ${mainLines(tree, at)
+        .map((n) => lineLink(`#/practice/${id}/from/${n}`, label(n), n === variation, n, mainLines(tree, n).length > 0))
+        .join("")}`;
+  };
 
   app.innerHTML = `
     <div class="session">
@@ -82,8 +100,7 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
       <div class="end" id="lines" hidden>
         <div class="end__card lines" role="dialog" aria-modal="true" aria-labelledby="lines-title">
           <p class="end__text" id="lines-title">Practise</p>
-          ${lineLink(`#/practice/${id}`, "Whole study", variation === null, "all")}
-          ${lines.map((n) => lineLink(`#/practice/${id}/from/${n}`, lastMoveLabel(sanPathTo(tree, n)), n === variation, n)).join("")}
+          <div class="lines__list" id="lines-list"></div>
           <div class="end__actions"><button class="button" type="button" id="lines-close">Cancel</button></div>
         </div>
       </div>
@@ -342,33 +359,52 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   // The analysis, on the board's position, or on the previous question
   // (its position, the answer one step on): the session pauses meanwhile.
   el("analysis").addEventListener("click", () => analyse(sanPathTo(tree, shownNode)));
-  let linesFilled = false;
-  el("lines-btn").addEventListener("click", () => {
-    el("lines").hidden = false;
-    if (linesFilled) return;
-    linesFilled = true;
-    // Each figure in its level's colour (data-level: good, fair, poor).
+  // The card's level: its rows, then their figures, each in its level's
+  // colour (data-level: good, fair, poor), the most played first.
+  let shownLevel = "";
+  const fillLines = () => {
+    const key = levels.join(",");
+    if (key === shownLevel) return;
+    shownLevel = key;
+    const list = el("lines-list");
+    list.innerHTML = linesHtml();
+    const at = levels[levels.length - 1];
+    const sub = mainLines(tree, at);
     const set = (line: number | "all", part: string, text: string, level: Level | null) => {
-      const c = el("lines").querySelector<HTMLElement>(`[data-line="${line}"] .lines__${part}`);
+      const c = list.querySelector<HTMLElement>(`[data-line="${line}"] .lines__${part}`);
       if (!c) return;
       c.textContent = text;
       if (level) c.dataset.level = level;
     };
-    void lineShares(tree, lines, study.explorerSettings, study.side).then((shares) => {
+    void lineShares(tree, sub, study.explorerSettings, study.side).then((shares) => {
+      if (shownLevel !== key) return;
       for (const [n, share] of shares) set(n, "share", share === null ? "" : `${formatShare(share)} of games`, shareLevel(share));
-      // The most played first, under the whole study (before Cancel).
-      const actions = el("lines").querySelector(".end__actions");
-      for (const n of byShare(lines, shares)) {
-        const item = el("lines").querySelector(`[data-line="${n}"]`);
-        if (item && actions) actions.before(item);
+      for (const n of byShare(sub, shares)) {
+        const row = list.querySelector(`[data-line="${n}"]`);
+        if (row) list.append(row);
       }
     });
-    for (const n of [null, ...lines]) {
+    const head = levels.length === 1 ? null : at;
+    for (const n of [head, ...sub]) {
       void practiceKnowledge(id, n === null ? undefined : subtree(tree, n)).then(
-        (k) => set(n === null ? "all" : n, "known", k == null ? "" : `known ${Math.round(k * 100)}%`, knownLevel(k)),
+        (k) => {
+          if (shownLevel === key) set(n === null ? "all" : n, "known", k == null ? "" : `known ${Math.round(k * 100)}%`, knownLevel(k));
+        },
         () => {},
       );
     }
+  };
+  el("lines-btn").addEventListener("click", () => {
+    el("lines").hidden = false;
+    fillLines();
+  });
+  // Further in, or back up: the card stays open on the new level.
+  el("lines-list").addEventListener("click", (e) => {
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-deeper], [data-back]");
+    if (!target) return;
+    if (target.dataset.deeper) levels.push(Number(target.dataset.deeper));
+    else if (levels.length > 1) levels.pop();
+    fillLines();
   });
   el("lines-close").addEventListener("click", () => (el("lines").hidden = true));
   el("lines").addEventListener("click", (e) => {
