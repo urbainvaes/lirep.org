@@ -6,7 +6,7 @@ import { applyBoardTheme, computeDests, createBoard, playMoveSound, toColor } fr
 import { Engine, formatScore, RANK_BRUSHES, uciMoveToKeys, type EngineAnalysis } from "./engine";
 import { renderBullet } from "./bullet";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
-import { formatShare, knownLevel, lineShares, shareLevel, type Level } from "./lineShares";
+import { byShare, formatShare, knownLevel, lineShares, shareLevel, type Level } from "./lineShares";
 import { NATURE_SOUNDS_BUTTON_HTML, startNatureSounds } from "./natureSounds";
 import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
@@ -137,6 +137,11 @@ async function fillLineStats(menu: HTMLElement, study: Study, lines: number[]): 
   };
   void lineShares(study.tree, lines, study.explorerSettings, study.side).then((shares) => {
     for (const [id, share] of shares) set(id, "share", share === null ? "—" : `${formatShare(share)} of games`, shareLevel(share));
+    // The most played first, under the whole study.
+    for (const id of byShare(lines, shares)) {
+      const item = menu.querySelector(`[data-line="${id}"]`);
+      if (item) menu.append(item);
+    }
   });
   await Promise.all(
     [null, ...lines].map(async (from) => {

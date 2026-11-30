@@ -16,7 +16,7 @@ import { lastMoveAt, lastMoveLabel, mainLines, positionAt, sanPathTo } from "@we
 
 import { openAnalysis } from "./analysis";
 import { ANALYSIS_ICON, FILTER_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
-import { formatShare, knownLevel, lineShares, shareLevel, type Level } from "@web/lineShares";
+import { byShare, formatShare, knownLevel, lineShares, shareLevel, type Level } from "@web/lineShares";
 import { practiceKnowledge, practiceQueue, recordAttempt, study as loadStudy } from "./api";
 import { isAtOrAfter, studyStart, subtree, variationLabel } from "./variation";
 
@@ -356,6 +356,12 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     };
     void lineShares(tree, lines, study.explorerSettings, study.side).then((shares) => {
       for (const [n, share] of shares) set(n, "share", share === null ? "" : `${formatShare(share)} of games`, shareLevel(share));
+      // The most played first, under the whole study (before Cancel).
+      const actions = el("lines").querySelector(".end__actions");
+      for (const n of byShare(lines, shares)) {
+        const item = el("lines").querySelector(`[data-line="${n}"]`);
+        if (item && actions) actions.before(item);
+      }
     });
     for (const n of [null, ...lines]) {
       void practiceKnowledge(id, n === null ? undefined : subtree(tree, n)).then(

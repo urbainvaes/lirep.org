@@ -50,3 +50,11 @@ export function knownLevel(known: number | null | undefined): Level | null {
   if (known == null) return null;
   return known >= 0.7 ? "good" : known >= 0.4 ? "fair" : "poor";
 }
+
+/** The lines from the most played to the least, for the filter's menu
+ * only (the study's own order stays as it is); those without a figure
+ * last, in the study's order. */
+export function byShare(lines: number[], shares: Map<number, number | null>): number[] {
+  const share = (id: number) => shares.get(id) ?? -1;
+  return [...lines].sort((a, b) => share(b) - share(a));
+}
