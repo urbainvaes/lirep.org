@@ -4,7 +4,7 @@ import threading
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -53,6 +53,20 @@ class PracticeAttemptTests(unittest.TestCase):
                 "states": {"1": {"streak": 1, "tauDays": 1.0, "lastSeenAt": self.at}},
             },
         )
+
+    def test_optional_review_puts_the_soonest_due_first(self):
+        # 1.e4 e5 2.Nf3: White's moves 1 and 3, both practised, neither due.
+        study = store.create_study("alice", "Review", store._tree_from_moves(["e4", "e5", "Nf3"]), {}, "white")
+        now = datetime.now(UTC)
+        # 1: seen 3 days ago, stable (32 days): due in about 4 days.
+        # 3: seen 1 day ago, less stable (8 days): due in about 18 hours.
+        for node_id, days_ago, tau in ((1, 3, 32.0), (3, 1, 8.0)):
+            at = (now - timedelta(days=days_ago)).isoformat()
+            store.record_practice_attempt("alice", study["id"], node_id, True, at, lambda prev, correct, tau=tau: (2, tau))
+        request = Request({"type": "http", "session": {"username": "alice"}})
+        queue = practice.practice_queue(study["id"], request)
+        self.assertTrue(queue["optional"])
+        self.assertEqual(queue["nodeIds"], [3, 1])
 
     def test_queue_from_a_variation(self):
         # 1.e4 e5 2.Nf3, and 1...c5 2.Nf3 (nodes 4, 5): White's moves are 1, 3 and 5.

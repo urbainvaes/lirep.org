@@ -52,9 +52,22 @@ test("with nothing due or new, optional review of what isn't at 100%", () => {
     3: { streak: 2, tauDays: 2, lastSeenAt: iso(now - 5000) },
   };
   const queue = buildQueue([1, 2, 3], states, now);
-  assert.deepEqual([...queue.nodeIds], [3, 2]);
+  // The soonest due first: 2 (stability 1 day) before 3 (2 days).
+  assert.deepEqual([...queue.nodeIds], [2, 3]);
   assert.equal(queue.optional, true);
   assert.deepEqual([...buildQueue([1], states, now).nodeIds], [1]);
+});
+
+test("optional review: the soonest due first, not the last seen longest ago", () => {
+  const { buildQueue } = rules();
+  const now = 100 * DAY;
+  const states = {
+    // Seen 3 days ago, stable (32 days): due in about 4 days.
+    1: { streak: 2, tauDays: 32, lastSeenAt: iso(now - 3 * DAY) },
+    // Seen 1 day ago, less stable (8 days): due in about 18 hours.
+    2: { streak: 2, tauDays: 8, lastSeenAt: iso(now - 1 * DAY) },
+  };
+  assert.deepEqual([...buildQueue([1, 2], states, now).nodeIds], [2, 1]);
 });
 
 function api() {

@@ -195,7 +195,10 @@ streak from a branch that, structurally, doesn't exist anymore.
    rather than an empty session — practice is opt-in on demand, not
    something the schedule should be able to lock you out of just because
    it's satisfied for now. That fallback pool is **every item that isn't
-   already at a full, rounded 100% knowledge**, oldest `lastSeenAt` first;
+   already at a full, rounded 100% knowledge**, soonest due first (due at
+   `lastSeenAt + τ·ln(1/retention_floor)`, about a fifth of its stability
+   after it was last answered — not oldest `lastSeenAt` first, which may be
+   far from due);
    only if literally everything is at 100% does it fall back further, to
    all of them (there's nothing left to prioritize at that point — see the
    session view's 100% celebration in §6). Excluding maxed-out items here

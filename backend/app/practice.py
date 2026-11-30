@@ -87,6 +87,13 @@ def knowledge(state: dict | None) -> float | None:
     return (state["streak"] / 3) * _retention(state["tau_days"], state["last_seen_at"])
 
 
+def _due_at(state: dict) -> datetime:
+    """When a practised position becomes due: its retention falls to the
+    floor tau·ln(1/RETENTION_FLOOR) days after it was last seen (about a
+    fifth of its stability)."""
+    return datetime.fromisoformat(state["last_seen_at"]) + timedelta(days=state["tau_days"] * math.log(1 / RETENTION_FLOOR))
+
+
 def is_due(state: dict | None) -> bool:
     """New (never-attempted) positions are their own queue category — see
     build_queue — not "due", so this is False for them."""
@@ -270,7 +277,10 @@ def practice_queue(study_id: int, request: Request, from_node_id: Annotated[int 
         # to prioritize, so offer the whole thing anyway (this is exactly
         # the case the practice-session UI's 100% celebration covers).
         pool = not_full if not_full else items
-        queue = sorted(pool, key=lambda node_id: states[node_id]["last_seen_at"])
+        # The soonest due first: reviewed just before it would be due, a
+        # position is strengthened where it is about to be forgotten (not
+        # the one last seen longest ago, which may be far from due).
+        queue = sorted(pool, key=lambda node_id: _due_at(states[node_id]))
 
     return {
         "nodeIds": queue[:SESSION_SIZE],

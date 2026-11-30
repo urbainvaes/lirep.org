@@ -32,6 +32,12 @@ export function knowledge(state: PracticeState | undefined, now: number): number
   return state ? (state.streak / 3) * retention(state, now) : null;
 }
 
+/** When a practised position becomes due, in ms: its retention falls to
+ * the floor tau·ln(1/RETENTION_FLOOR) days after it was last seen. */
+function dueAt(state: PracticeState): number {
+  return seenAt(state) + state.tauDays * DAY_MS * Math.log(1 / RETENTION_FLOOR);
+}
+
 export function isDue(state: PracticeState | undefined, now: number): boolean {
   return state !== undefined && retention(state, now) < RETENTION_FLOOR;
 }
@@ -75,7 +81,8 @@ export function buildQueue(
   const optional = !queue.length;
   if (optional && items.length) {
     const notFull = items.filter((nodeId) => Math.round((knowledge(states[nodeId], now) ?? 0) * 100) < 100);
-    queue = (notFull.length ? notFull : [...items]).sort(bySeen);
+    // The soonest due first, as the server does.
+    queue = (notFull.length ? notFull : [...items]).sort((a, b) => dueAt(states[a]) - dueAt(states[b]));
   }
   return { nodeIds: queue.slice(0, SESSION_SIZE), optional };
 }
