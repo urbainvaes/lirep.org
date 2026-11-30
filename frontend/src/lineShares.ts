@@ -37,3 +37,16 @@ export function formatShare(share: number | null): string {
   if (share > 0 && share < 0.005) return "<1%";
   return `${Math.round(share * 100)}%`;
 }
+
+/** How a figure reads, for its colour: a share of the games (popular from
+ * a fifth, rare under one in twenty), or a knowledge (good from 70%, weak
+ * under 40%). null: no figure. */
+export type Level = "good" | "fair" | "poor";
+export function shareLevel(share: number | null | undefined): Level | null {
+  if (share == null) return null;
+  return share >= 0.2 ? "good" : share >= 0.05 ? "fair" : "poor";
+}
+export function knownLevel(known: number | null | undefined): Level | null {
+  if (known == null) return null;
+  return known >= 0.7 ? "good" : known >= 0.4 ? "fair" : "poor";
+}

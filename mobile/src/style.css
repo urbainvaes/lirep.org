@@ -871,6 +871,20 @@ a {
   font-weight: 400;
 }
 
+/* The figures' colours (lineShares.ts's levels): popular or well known in
+   green, middling in amber, rare or weak in red. */
+.lines__figures [data-level="good"] {
+  color: var(--good);
+}
+
+.lines__figures [data-level="fair"] {
+  color: var(--warn);
+}
+
+.lines__figures [data-level="poor"] {
+  color: var(--bad);
+}
+
 .lines__item--current {
   color: var(--primary);
   box-shadow: inset 0 0 0 1px var(--primary);

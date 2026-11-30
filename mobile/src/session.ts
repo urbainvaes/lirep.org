@@ -16,7 +16,7 @@ import { lastMoveAt, lastMoveLabel, mainLines, positionAt, sanPathTo } from "@we
 
 import { openAnalysis } from "./analysis";
 import { ANALYSIS_ICON, FILTER_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
-import { formatShare, lineShares } from "@web/lineShares";
+import { formatShare, knownLevel, lineShares, shareLevel, type Level } from "@web/lineShares";
 import { practiceKnowledge, practiceQueue, recordAttempt, study as loadStudy } from "./api";
 import { isAtOrAfter, studyStart, subtree, variationLabel } from "./variation";
 
@@ -347,19 +347,19 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     el("lines").hidden = false;
     if (linesFilled) return;
     linesFilled = true;
-    const cell = (line: number | "all", part: string) => el("lines").querySelector<HTMLElement>(`[data-line="${line}"] .lines__${part}`);
+    // Each figure in its level's colour (data-level: good, fair, poor).
+    const set = (line: number | "all", part: string, text: string, level: Level | null) => {
+      const c = el("lines").querySelector<HTMLElement>(`[data-line="${line}"] .lines__${part}`);
+      if (!c) return;
+      c.textContent = text;
+      if (level) c.dataset.level = level;
+    };
     void lineShares(tree, lines, study.explorerSettings, study.side).then((shares) => {
-      for (const [n, share] of shares) {
-        const c = cell(n, "share");
-        if (c) c.textContent = share === null ? "" : `${formatShare(share)} of games`;
-      }
+      for (const [n, share] of shares) set(n, "share", share === null ? "" : `${formatShare(share)} of games`, shareLevel(share));
     });
     for (const n of [null, ...lines]) {
       void practiceKnowledge(id, n === null ? undefined : subtree(tree, n)).then(
-        (k) => {
-          const c = cell(n === null ? "all" : n, "known");
-          if (c) c.textContent = k == null ? "" : `known ${Math.round(k * 100)}%`;
-        },
+        (k) => set(n === null ? "all" : n, "known", k == null ? "" : `known ${Math.round(k * 100)}%`, knownLevel(k)),
         () => {},
       );
     }

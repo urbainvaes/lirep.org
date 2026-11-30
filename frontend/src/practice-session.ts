@@ -6,7 +6,7 @@ import { applyBoardTheme, computeDests, createBoard, playMoveSound, toColor } fr
 import { Engine, formatScore, RANK_BRUSHES, uciMoveToKeys, type EngineAnalysis } from "./engine";
 import { renderBullet } from "./bullet";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
-import { formatShare, lineShares } from "./lineShares";
+import { formatShare, knownLevel, lineShares, shareLevel, type Level } from "./lineShares";
 import { NATURE_SOUNDS_BUTTON_HTML, startNatureSounds } from "./natureSounds";
 import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
@@ -123,23 +123,25 @@ function lineFilterHtml(study: Study, start: number): string {
 /** The menu's figures: each line's share of the games (lineShares) and
  * its knowledge, and the whole study's knowledge. */
 async function fillLineStats(menu: HTMLElement, study: Study, lines: number[]): Promise<void> {
-  const known = async (from: number | null) => {
+  const known = async (from: number | null): Promise<number | null> => {
     const res = await fetch(`/api/studies/${study.id}/practice/knowledge${from === null ? "" : `?from=${from}`}`, { credentials: "same-origin" }).catch(() => null);
     const k = res?.ok ? (await res.json()).knowledge : null;
-    return typeof k === "number" ? `known ${Math.round(k * 100)}%` : "—";
+    return typeof k === "number" ? k : null;
   };
-  const cell = (line: number | "all", part: string) =>
-    menu.querySelector<HTMLElement>(`[data-line="${line}"] .line-filter__${part}`);
+  // Each figure in its level's colour (data-level: good, fair, poor).
+  const set = (line: number | "all", part: string, text: string, level: Level | null) => {
+    const el = menu.querySelector<HTMLElement>(`[data-line="${line}"] .line-filter__${part}`);
+    if (!el) return;
+    el.textContent = text;
+    if (level) el.dataset.level = level;
+  };
   void lineShares(study.tree, lines, study.explorerSettings, study.side).then((shares) => {
-    for (const [id, share] of shares) {
-      const el = cell(id, "share");
-      if (el) el.textContent = share === null ? "—" : `${formatShare(share)} of games`;
-    }
+    for (const [id, share] of shares) set(id, "share", share === null ? "—" : `${formatShare(share)} of games`, shareLevel(share));
   });
   await Promise.all(
     [null, ...lines].map(async (from) => {
-      const el = cell(from === null ? "all" : from, "known");
-      if (el) el.textContent = await known(from);
+      const k = await known(from);
+      set(from === null ? "all" : from, "known", k === null ? "—" : `known ${Math.round(k * 100)}%`, knownLevel(k));
     }),
   );
 }

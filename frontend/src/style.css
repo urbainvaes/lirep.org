@@ -5563,6 +5563,23 @@ details[open] > summary.tree-fold__head::before {
   min-width: 260px;
 }
 
+/* The figures' colours (lineShares.ts's levels): popular or well known in
+   green, middling in amber, rare or weak in red. */
+.line-filter__share[data-level="good"],
+.line-filter__known[data-level="good"] {
+  color: var(--good);
+}
+
+.line-filter__share[data-level="fair"],
+.line-filter__known[data-level="fair"] {
+  color: var(--warn);
+}
+
+.line-filter__share[data-level="poor"],
+.line-filter__known[data-level="poor"] {
+  color: var(--bad-soft);
+}
+
 .line-filter__item--current {
   position: relative;
   color: var(--primary);
