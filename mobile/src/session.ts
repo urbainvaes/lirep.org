@@ -12,10 +12,10 @@ import type { Key } from "@lichess-org/chessground/types";
 import { computeDests, createBoard, playMoveSound, toColor } from "@web/board";
 import { escapeHtml } from "@web/layout";
 import { buildSteps, PRACTICE_ANIMATION_MS, type Step } from "@web/practiceSteps";
-import { lastMoveAt, positionAt, sanPathTo } from "@web/tree";
+import { lastMoveAt, lastMoveLabel, mainLines, positionAt, sanPathTo } from "@web/tree";
 
 import { openAnalysis } from "./analysis";
-import { ANALYSIS_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
+import { ANALYSIS_ICON, FILTER_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
 import { practiceKnowledge, practiceQueue, recordAttempt, study as loadStudy } from "./api";
 import { isAtOrAfter, studyStart, subtree, variationLabel } from "./variation";
 
@@ -37,13 +37,18 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   const firstQueue = await practiceQueue(id, within);
   const back = variation === null ? "#/" : `#/study/${id}`;
   const label = variation === null ? "" : variationLabel(tree, variation);
+  // The filter: the study's main lines, each practised alone, and the whole.
+  const lines = mainLines(tree, studyStart(study));
+  const lineLink = (href: string, text: string, current: boolean) =>
+    `<a class="lines__item${current ? " lines__item--current" : ""}" href="${href}" aria-current="${current}">${escapeHtml(text)}</a>`;
 
   app.innerHTML = `
     <div class="session">
       <header class="bar">
         <a class="bar__back" href="${back}" aria-label="Back">‹</a>
         <h1 class="bar__title">${escapeHtml(study.name)}${label ? ` <small class="bar__note">${escapeHtml(label)}</small>` : ""}</h1>
-        <span class="bar__aside" id="knowledge" title="Known"></span>
+        <span class="bar__aside${variation === null ? "" : " bar__aside--line"}" id="knowledge-box"
+          title="${variation === null ? "Known" : "This line's knowledge only"}">${variation === null ? "" : `${FILTER_ICON}<small>line</small> `}<span id="knowledge"></span></span>
       </header>
       <div class="session__above">
         <div class="dots" id="dots" aria-label="This session's answers"></div>
@@ -65,6 +70,16 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
         <button class="icon-button" type="button" id="analysis" aria-label="Analysis" title="Analysis">${ANALYSIS_ICON}</button>
         <button class="icon-button" type="button" id="previous" aria-label="The previous question, in the analysis" title="Previous question" disabled>${PREVIOUS_ICON}</button>
         <button class="button" type="button" id="answer" title="Counts as a miss if you haven't answered" hidden>Show answer</button>
+        <button class="icon-button session__filter" type="button" id="lines-btn" aria-label="Practise one line only" title="Practise one line only"
+          aria-pressed="${variation !== null}" ${lines.length ? "" : "disabled"}>${FILTER_ICON}</button>
+      </div>
+      <div class="end" id="lines" hidden>
+        <div class="end__card lines" role="dialog" aria-modal="true" aria-labelledby="lines-title">
+          <p class="end__text" id="lines-title">Practise</p>
+          ${lineLink(`#/practice/${id}`, "Whole study", variation === null)}
+          ${lines.map((n) => lineLink(`#/practice/${id}/from/${n}`, lastMoveLabel(sanPathTo(tree, n)), n === variation)).join("")}
+          <div class="end__actions"><button class="button" type="button" id="lines-close">Cancel</button></div>
+        </div>
       </div>
       <div class="end" id="end" hidden>
         <div class="end__card" role="dialog" aria-modal="true" aria-labelledby="end-text">
@@ -123,7 +138,7 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   async function showKnowledge(): Promise<void> {
     let k: number | null | undefined;
     try {
-      k = await practiceKnowledge(id);
+      k = await practiceKnowledge(id, within);
     } catch {
       return; // Just not shown.
     }
@@ -321,6 +336,11 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   // The analysis, on the board's position, or on the previous question
   // (its position, the answer one step on): the session pauses meanwhile.
   el("analysis").addEventListener("click", () => analyse(sanPathTo(tree, shownNode)));
+  el("lines-btn").addEventListener("click", () => (el("lines").hidden = false));
+  el("lines-close").addEventListener("click", () => (el("lines").hidden = true));
+  el("lines").addEventListener("click", (e) => {
+    if (e.target === el("lines")) el("lines").hidden = true;
+  });
   el("previous").addEventListener("click", () => {
     if (previous === null) return;
     const line = sanPathTo(tree, previous);

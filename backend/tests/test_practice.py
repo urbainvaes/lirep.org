@@ -70,6 +70,16 @@ class PracticeAttemptTests(unittest.TestCase):
         with self.assertRaises(practice.HTTPException):
             practice.practice_queue(study["id"], request, from_node_id=999)
 
+        # A line's knowledge: its positions only (5, the Sicilian's Nf3).
+        store.record_practice_attempt("alice", study["id"], 5, True, self.at, practice.apply_answer)
+        # (Knowledge fades a little with the seconds since: approximately.)
+        line = practice.practice_knowledge(study["id"], request, from_node_id=4)
+        self.assertEqual(line["positions"], 1)
+        self.assertAlmostEqual(line["knowledge"], 1 / 3, places=5)
+        whole = practice.practice_knowledge(study["id"], request)
+        self.assertEqual(whole["positions"], 3)
+        self.assertAlmostEqual(whole["knowledge"], 1 / 9, places=5)
+
         # Before the study's starting point: not part of what it practises.
         started = store.create_study("alice", "From c5", tree, {}, "white", start_node_id=4)
         with self.assertRaises(practice.HTTPException):

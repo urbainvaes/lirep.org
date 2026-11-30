@@ -5491,6 +5491,84 @@ details[open] > summary.tree-fold__head::before {
   margin-bottom: 12px;
 }
 
+/* Practice's line filter (practice-session.ts): a funnel button, in the
+   accent while practising a line, opening a menu of the main lines. */
+.line-filter {
+  position: relative;
+  display: inline-flex;
+}
+
+.line-filter__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.line-filter__btn[aria-pressed="true"] {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.line-filter__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.line-filter__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 6px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+
+.line-filter__menu[hidden] {
+  display: none;
+}
+
+.line-filter__item {
+  padding: 6px 10px 6px 28px;
+  border-radius: 5px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.line-filter__item:hover {
+  background: var(--card-nested-bg);
+  color: var(--text-strong);
+}
+
+.line-filter__item--current {
+  position: relative;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.line-filter__item--current::before {
+  content: "✓";
+  position: absolute;
+  left: 10px;
+}
+
+/* A line's knowledge: the funnel before it, in the accent. */
+.practice-knowledge-badge--line {
+  align-items: center;
+}
+
+.practice-knowledge-badge--line svg {
+  flex: none;
+  color: var(--primary);
+}
+
 /* Nature sounds' button (natureSounds.ts): a leaf with the sound's waves
    when on, in the accent; crossed out when off. */
 .nature-sounds-btn {

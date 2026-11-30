@@ -76,6 +76,16 @@ export function sanPathTo(tree: StudyTree, nodeId: number): string[] {
 }
 
 /** A chess.js position replayed from the tree's real root up to `nodeId`. */
+/** The study's main lines, for practising one alone: from `start`, along
+ * its only moves, the moves at the first position with more than one, in
+ * the tree's order; none if it never branches. */
+export function mainLines(tree: StudyTree, start: number): number[] {
+  let id = start;
+  while (tree.nodes[id]?.children.length === 1) id = tree.nodes[id].children[0];
+  const children = tree.nodes[id]?.children ?? [];
+  return children.length > 1 ? [...children] : [];
+}
+
 /** A line with its move numbers: "1.e4 c5 2.Nf3". */
 export function numberedLine(sans: string[]): string {
   return sans.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}.${san}` : san)).join(" ");

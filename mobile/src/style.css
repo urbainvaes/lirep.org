@@ -811,6 +811,64 @@ a {
   text-align: center;
 }
 
+/* The filter (session.ts): one line only. Its button, in the accent while
+   practising a line, at the bar's end; the lines in a card like the end's;
+   the knowledge at the top marked as the line's. */
+.session__filter {
+  margin-left: auto;
+}
+
+.session__filter[aria-pressed="true"],
+.bar__aside--line svg {
+  color: var(--primary);
+}
+
+.session__filter[aria-pressed="true"] {
+  border-color: var(--primary);
+}
+
+.bar__aside--line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bar__aside--line svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bar__aside--line small {
+  color: var(--text-dim);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lines__item {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.lines__item--current {
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.lines__item--current::after {
+  content: " ✓";
+}
+
+.lines .end__actions {
+  margin-top: 8px;
+}
+
 .end__actions {
   display: flex;
   gap: 8px;

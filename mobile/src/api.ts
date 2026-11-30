@@ -288,9 +288,14 @@ async function studyQueue(id: number): Promise<{ nodeIds: number[]; optional: bo
 
 /** Study `id`'s knowledge, 0..1 (null: nothing to know), with the answers
  * made here; from the summary while its states aren't known. */
-export async function practiceKnowledge(id: number): Promise<number | null | undefined> {
+export async function practiceKnowledge(id: number, within?: Set<number>): Promise<number | null | undefined> {
   const study = readServed()[String(id)];
-  if (study) return studyKnowledge(study.items, currentStates(id), Date.now());
+  if (study) {
+    const items = within ? study.items.filter((nodeId) => within.has(nodeId)) : study.items;
+    return studyKnowledge(items, currentStates(id), Date.now());
+  }
+  // A line's knowledge needs its positions, kept with the study's queue.
+  if (within) return undefined;
   return (await practiceSummary())[String(id)]?.aggregateKnowledge;
 }
 

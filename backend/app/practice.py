@@ -188,6 +188,37 @@ def _is_at_or_after(tree: dict, node_id: int, ancestor_id: int) -> bool:
     return False
 
 
+def _practice_items(owner: str, study_id: int, from_node_id: int | None) -> list[int]:
+    """The positions a practice covers: the study's, or, `from` a move (its
+    starting point or one after it), the variation after that move's."""
+    study = store.get_study(owner, study_id)
+    if not study:
+        raise HTTPException(status_code=404, detail="not found")
+    start_node_id = _resolve_start_node_id(study)
+    if from_node_id is not None:
+        if str(from_node_id) not in study["tree"]["nodes"] or not _is_at_or_after(
+            study["tree"], from_node_id, start_node_id
+        ):
+            raise HTTPException(status_code=400, detail="not a move of the study after its starting point")
+        start_node_id = from_node_id
+    return _drill_item_nodes(study["tree"], start_node_id, study["side"])
+
+
+@router.get("/api/studies/{study_id}/practice/knowledge")
+def practice_knowledge(
+    study_id: int, request: Request, from_node_id: Annotated[int | None, Query(alias="from")] = None
+) -> dict:
+    """The knowledge of what a practice covers (the study's, or a line's:
+    `from`, as for the queue), as the summary reckons a study's: the
+    average over its positions, those never practised counting 0; null
+    without any."""
+    owner = _require_owner(request)
+    items = _practice_items(owner, study_id, from_node_id)
+    states = store.get_practice_states(owner, study_id)
+    scores = [knowledge(states.get(node_id)) or 0.0 for node_id in items]
+    return {"knowledge": sum(scores) / len(scores) if scores else None, "positions": len(items)}
+
+
 @router.get("/api/studies/{study_id}/practice/queue")
 def practice_queue(study_id: int, request: Request, from_node_id: Annotated[int | None, Query(alias="from")] = None) -> dict:
     """Node ids to drill this session: due items first (staler retention
@@ -206,18 +237,7 @@ def practice_queue(study_id: int, request: Request, from_node_id: Annotated[int 
     must be the study's starting point or a move after it: its positions are
     the study's own, so their answers count as usual."""
     owner = _require_owner(request)
-    study = store.get_study(owner, study_id)
-    if not study:
-        raise HTTPException(status_code=404, detail="not found")
-
-    start_node_id = _resolve_start_node_id(study)
-    if from_node_id is not None:
-        if str(from_node_id) not in study["tree"]["nodes"] or not _is_at_or_after(
-            study["tree"], from_node_id, start_node_id
-        ):
-            raise HTTPException(status_code=400, detail="not a move of the study after its starting point")
-        start_node_id = from_node_id
-    items = _drill_item_nodes(study["tree"], start_node_id, study["side"])
+    items = _practice_items(owner, study_id, from_node_id)
     states = store.get_practice_states(owner, study_id)
 
     due = [node_id for node_id in items if is_due(states.get(node_id))]

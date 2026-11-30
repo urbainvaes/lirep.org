@@ -11,7 +11,7 @@ import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { buildSteps, PRACTICE_ANIMATION_MS, type Step } from "./practiceSteps";
-import { lastMoveAt, lastMoveLabel, numberedLine, pathTo, positionAt, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
+import { lastMoveAt, lastMoveLabel, mainLines, numberedLine, pathTo, positionAt, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
 
 interface Study {
   id: number;
@@ -91,6 +91,48 @@ function resolveVariation(tree: StudyTree, start: number): number | null {
 }
 
 /** The title's note for a variation: its moves, from the first. */
+// A funnel: the filter's button, and the mark of a line's knowledge.
+const FILTER_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>`;
+
+/** The filter: a button opening the study's main lines (mainLines), each
+ * practised alone (?from=), and the whole study. Off when it never
+ * branches; on (in the accent) while practising a line. */
+function lineFilterHtml(study: Study, start: number): string {
+  const lines = mainLines(study.tree, start);
+  const item = (href: string, label: string, current: boolean) =>
+    `<a class="line-filter__item${current ? " line-filter__item--current" : ""}" role="menuitemradio" aria-checked="${current}" href="${href}">${escapeHtml(label)}</a>`;
+  const base = `/practice-session.html?id=${study.id}`;
+  return `<div class="line-filter">
+    <button id="line-filter-btn" class="board-flip-btn line-filter__btn" type="button" aria-haspopup="menu" aria-expanded="false"
+      aria-pressed="${variationFrom !== null}" ${lines.length ? "" : "disabled"}
+      title="${lines.length ? "Practise one line only" : "The study has a single line"}" aria-label="Practise one line only">${FILTER_ICON}</button>
+    <div id="line-filter-menu" class="line-filter__menu" role="menu" hidden>
+      ${item(base, "Whole study", variationFrom === null)}
+      ${lines.map((id) => item(`${base}&from=${id}`, lastMoveLabel(sanPathTo(study.tree, id)), id === variationFrom)).join("")}
+    </div>
+  </div>`;
+}
+
+function bindLineFilter(): void {
+  const button = document.getElementById("line-filter-btn");
+  const menu = document.getElementById("line-filter-menu");
+  if (!button || !menu) return;
+  const open = (on: boolean) => {
+    menu.hidden = !on;
+    button.setAttribute("aria-expanded", String(on));
+  };
+  button.addEventListener("click", (e) => {
+    e.stopPropagation();
+    open(menu.hidden);
+  });
+  document.addEventListener("click", (e) => {
+    if (!menu.hidden && !menu.contains(e.target as Node)) open(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !menu.hidden) open(false);
+  });
+}
+
 function variationTagHtml(tree: StudyTree): string {
   if (variationFrom === null) return "";
   const sans = sanPathTo(tree, variationFrom);
@@ -116,7 +158,12 @@ async function recordAttempt(studyId: number, nodeId: number, correct: boolean):
   return res.ok ? res.json() : null;
 }
 
+/** The knowledge shown: the study's, or, practising a line, the line's. */
 async function loadAggregateKnowledge(studyId: number): Promise<number | null> {
+  if (variationFrom !== null) {
+    const res = await fetch(`/api/studies/${studyId}/practice/knowledge?from=${variationFrom}`, { credentials: "same-origin" });
+    return res.ok ? ((await res.json()).knowledge ?? null) : null;
+  }
   const res = await fetch("/api/practice/summary", { credentials: "same-origin" });
   if (!res.ok) return null;
   const summaries = await res.json();
@@ -133,6 +180,8 @@ function renderSignedOut(main: HTMLElement): void {
 }
 
 function renderSession(main: HTMLElement, study: Study, startNodeId: number, initialSteps: Step[], initialOptional: boolean): void {
+  // The study's own starting point (startNodeId is a line's, practising one).
+  const studyStart = study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId;
   if (initialSteps.length === 0) {
     main.innerHTML = `
       <div class="empty-state">
@@ -153,8 +202,10 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
         <span class="practice-session__mode" title="Practice" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span>
         <h1 class="page-title">${escapeHtml(study.name)}${variationTagHtml(study.tree)}</h1>
         <div class="practice-session__header-right">
-          <span class="practice-knowledge-badge"${variationFrom === null ? "" : ' title="The whole study\'s: answers here count toward it"'}>
-            <span>${variationFrom === null ? "Knowledge" : "Study knowledge"}</span>
+          <span class="practice-knowledge-badge${variationFrom === null ? "" : " practice-knowledge-badge--line"}"${
+            variationFrom === null ? "" : ` title="This line's knowledge only: the positions after ${escapeHtml(numberedLine(sanPathTo(study.tree, variationFrom)))}"`
+          }>
+            ${variationFrom === null ? "" : FILTER_ICON}<span>${variationFrom === null ? "Knowledge" : "Line knowledge"}</span>
             <strong id="practice-knowledge">—</strong>
           </span>
           <a class="btn btn-secondary" href="${exitHref(study.id)}">End session</a>
@@ -164,6 +215,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
         <button id="flip-board-btn" class="board-flip-btn" type="button" data-icon="" title="Flip board (f)" aria-label="Flip board"></button>
         ${FOCUS_BUTTON_HTML}
         ${NATURE_SOUNDS_BUTTON_HTML}
+        ${lineFilterHtml(study, studyStart)}
         <a id="open-lichess-analysis" class="btn btn-secondary" href="https://lichess.org/analysis" target="_blank" rel="noopener noreferrer">Open position in Lichess analysis</a>
       </div>
       <div class="practice-layout">
@@ -194,6 +246,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
     </div>
   `;
 
+  bindLineFilter();
   const boardEl = document.getElementById("board") as HTMLElement;
   const flipBoardBtn = document.getElementById("flip-board-btn") as HTMLButtonElement;
   const lichessAnalysisLink = document.getElementById("open-lichess-analysis") as HTMLAnchorElement;
@@ -362,7 +415,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
     summaryEl.hidden = false;
     summaryEl.innerHTML = `
       <p>${correctCount} / ${quizzesDone} right first time this session.</p>
-      <p>"${escapeHtml(study.name)}" knowledge is now ${pct}.${more ? " More practice is optional." : ""}</p>
+      <p>${variationFrom === null ? `"${escapeHtml(study.name)}" knowledge` : "This line's knowledge"} is now ${pct}.${more ? " More practice is optional." : ""}</p>
       <div class="practice-celebration__actions">
         <a class="btn ${more ? "btn-secondary" : "btn-primary"}" href="${exitHref(study.id)}">Done</a>
         ${more ? '<button class="btn btn-primary" type="button" id="practice-more-btn">Practice more</button>' : ""}
@@ -463,7 +516,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
       <div class="practice-confetti-field" aria-hidden="true">${confetti}</div>
       <div class="practice-celebration__badge">🏆</div>
       <p class="practice-celebration__title">100% known!</p>
-      <p>Every position in "${escapeHtml(study.name)}" is fully fresh right now.</p>
+      <p>Every position in ${variationFrom === null ? `"${escapeHtml(study.name)}"` : "this line"} is fully fresh right now.</p>
       <div class="practice-celebration__actions">
         <a class="btn btn-secondary" href="${exitHref(study.id)}">End session</a>
         <button class="btn btn-primary" type="button" id="practice-continue-btn">Continue practicing</button>
