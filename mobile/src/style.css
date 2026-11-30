@@ -901,8 +901,16 @@ a {
   gap: 12px;
 }
 
-.lines__name,
+/* The name takes what's left, on two lines if need be ("All after" over
+   a late move), so the figures keep their column. */
+.lines__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .lines__figures {
+  flex: none;
   white-space: nowrap;
 }
 
