@@ -313,7 +313,8 @@ export function openAnalysis(o: AnalysisOptions): () => void {
     const ok = node !== null && pathTo(o.tree, node).some((n) => n.id === o.fromHere!.start);
     for (const [id, route] of [["an-practice-here", "practice"], ["an-bullet-here", "bullet"]] as const) {
       const link = el(id) as HTMLAnchorElement;
-      if (ok) link.href = `#/${route}/${o.fromHere.studyId}/from/${node}`;
+      // (Practice's /study: the session leads back here.)
+      if (ok) link.href = `#/${route}/${o.fromHere.studyId}/from/${node}${route === "practice" ? "/study" : ""}`;
       else link.removeAttribute("href");
       link.setAttribute("aria-disabled", String(!ok));
     }

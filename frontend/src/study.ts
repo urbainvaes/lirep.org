@@ -1304,7 +1304,8 @@ function renderEditor(
       ["bullet-from-here", "&mode=bullet", "Bullet from here: only the variation after this move (not counted in the Bullet score)"],
     ] as const) {
       const link = document.getElementById(id) as HTMLAnchorElement;
-      if (why === null) link.href = `/practice-session.html?id=${studyId}${mode}&from=${currentId}`;
+      // (&back=study: its End and Done lead back here.)
+      if (why === null) link.href = `/practice-session.html?id=${studyId}${mode}&from=${currentId}&back=study`;
       else link.removeAttribute("href");
       link.classList.toggle("is-disabled", why !== null);
       link.setAttribute("aria-disabled", String(why !== null));

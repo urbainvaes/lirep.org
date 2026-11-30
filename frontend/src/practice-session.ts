@@ -76,10 +76,14 @@ interface Queue {
  * Set by init() once it's checked; null for the whole study. */
 let variationFrom: number | null = null;
 
-/** Where a session's End and Done lead: back to the editor after a
- * variation, which is where it was started from. */
+/** Started from the editor (its "Practice from here", &back=study): End
+ * and Done lead back there; otherwise, a line picked with the filter
+ * included, to Practice. */
+const backToStudy = new URLSearchParams(window.location.search).get("back") === "study";
+
+/** Where a session's End and Done lead (backToStudy). */
 function exitHref(studyId: number): string {
-  return variationFrom === null ? "/practice.html" : `/study.html?id=${studyId}`;
+  return backToStudy ? `/study.html?id=${studyId}` : "/practice.html";
 }
 
 /** The node `?from=` names, if it's the study's starting point or a move
@@ -117,6 +121,8 @@ function lineFilterHtml(study: Study, start: number): string {
 function lineMenuHtml(study: Study, levels: number[]): string {
   const tree = study.tree;
   const at = levels[levels.length - 1];
+  // (The filter keeps where the session leads back to.)
+  const back = backToStudy ? "&back=study" : "";
   const base = `/practice-session.html?id=${study.id}`;
   const label = (id: number) => lastMoveLabel(sanPathTo(tree, id));
   const item = (href: string, name: string, current: boolean, line: number | "all", deeper: boolean) =>
@@ -131,9 +137,9 @@ function lineMenuHtml(study: Study, levels: number[]): string {
   const top = levels.length === 1;
   const up = top ? "" : levels.length === 2 ? "All lines" : `After ${label(levels[levels.length - 2])}`;
   return `${top ? "" : `<button class="line-filter__back" type="button" data-back>‹ ${escapeHtml(up)}</button>`}
-    ${top ? item(base, "Whole study", variationFrom === null, "all", false) : item(`${base}&from=${at}`, `All after ${label(at)}`, variationFrom === at, at, false)}
+    ${top ? item(`${base}${back}`, "Whole study", variationFrom === null, "all", false) : item(`${base}&from=${at}${back}`, `All after ${label(at)}`, variationFrom === at, at, false)}
     ${mainLines(tree, at)
-      .map((id) => item(`${base}&from=${id}`, label(id), id === variationFrom, id, mainLines(tree, id).length > 0))
+      .map((id) => item(`${base}&from=${id}${back}`, label(id), id === variationFrom, id, mainLines(tree, id).length > 0))
       .join("")}`;
 }
 
@@ -268,7 +274,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
             ? `"${escapeHtml(study.name)}" has no moves of its own to practice yet.`
             : "This variation has none of your moves to practice: pick an earlier move, or add some after this one."
         }</p>
-        <a class="btn btn-primary" href="${exitHref(study.id)}">${variationFrom === null ? "Back to Practice" : "Back to the study"}</a>
+        <a class="btn btn-primary" href="${exitHref(study.id)}">${backToStudy ? "Back to the study" : "Back to Practice"}</a>
       </div>
     `;
     return;

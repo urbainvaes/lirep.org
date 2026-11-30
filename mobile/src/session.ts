@@ -29,14 +29,17 @@ const RESUME_MS = 300;
 /** Renders the session (`from`: only the variation after that move, see
  * variation.ts; its answers count as usual); returns what to undo on
  * leaving it. */
-export async function renderSession(app: HTMLElement, id: number, from: number | null = null): Promise<() => void> {
+export async function renderSession(app: HTMLElement, id: number, from: number | null = null, fromStudy = false): Promise<() => void> {
   const study = await loadStudy(id);
   const tree = study.tree;
   const variation = from !== null && isAtOrAfter(tree, from, studyStart(study)) ? from : null;
   const start = variation ?? studyStart(study);
   const within = variation === null ? undefined : subtree(tree, variation);
   const firstQueue = await practiceQueue(id, within);
-  const back = variation === null ? "#/" : `#/study/${id}`;
+  // Back and Done: to the study if started from it (fromStudy), else to
+  // Practice, a line picked with the filter included.
+  const back = fromStudy ? `#/study/${id}` : "#/";
+  const keep = fromStudy ? "/study" : "";
   const label = variation === null ? "" : variationLabel(tree, variation);
   // The filter: the study's main lines, each practised alone, and the whole.
   const lines = mainLines(tree, studyStart(study));
@@ -60,9 +63,9 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     const top = levels.length === 1;
     const up = levels.length === 2 ? "All lines" : top ? "" : `After ${label(levels[levels.length - 2])}`;
     return `${top ? "" : `<button class="lines__back" type="button" data-back>‹ ${escapeHtml(up)}</button>`}
-      ${top ? lineLink(`#/practice/${id}`, "Whole study", variation === null, "all", false) : lineLink(`#/practice/${id}/from/${at}`, `All after ${label(at)}`, variation === at, at, false)}
+      ${top ? lineLink(`#/practice/${id}${keep}`, "Whole study", variation === null, "all", false) : lineLink(`#/practice/${id}/from/${at}${keep}`, `All after ${label(at)}`, variation === at, at, false)}
       ${mainLines(tree, at)
-        .map((n) => lineLink(`#/practice/${id}/from/${n}`, label(n), n === variation, n, mainLines(tree, n).length > 0))
+        .map((n) => lineLink(`#/practice/${id}/from/${n}${keep}`, label(n), n === variation, n, mainLines(tree, n).length > 0))
         .join("")}`;
   };
 
