@@ -48,7 +48,7 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
           (p) => `<label class="palette-choice">
             <input type="radio" name="palette" value="${p.value}" ${p.value === palette() ? "checked" : ""} />
             <span class="palette-choice__dot" style="background:${p.color}" aria-hidden="true"></span>
-            <span class="palette-choice__name">${p.label}${p.value === "blue" ? ' <span class="palette-choice__default">default</span>' : ""}</span>
+            <span class="palette-choice__name">${p.label}${p.value === "green" ? ' <span class="palette-choice__default">default</span>' : ""}</span>
           </label>`,
         ).join("")}
       </fieldset>

@@ -4,8 +4,9 @@
 // inline script in every page's <head>, so there is no flash), before the
 // account's arrives with /api/me (syncPalette). Each palette tints the
 // backgrounds and the text, in the light and the dark theme alike.
-// Applied as <html data-palette="…">, absent for the default (blue);
-// style.css has each palette's colours.
+// Applied as <html data-palette="…">, absent for blue, the colours
+// style.css has at its root; style.css has each other palette's. The
+// default, without a choice, is green; a choice of blue is kept as such.
 
 export type Palette = "blue" | "grey" | "green" | "red" | "teal" | "purple";
 
@@ -22,7 +23,9 @@ export const PALETTES: { value: Palette; label: string; color: string }[] = [
 
 // Must match the inline script in every page's <head>.
 const KEY = "lirep-palette";
-const DEFAULT: Palette = "blue";
+const DEFAULT: Palette = "green";
+// The colours style.css has without data-palette.
+const BASE: Palette = "blue";
 
 // The browser's bar (<meta name="theme-color">): the header's colour, in
 // the light theme then the dark.
@@ -43,13 +46,13 @@ export function palette(): Palette {
   try {
     return known(localStorage.getItem(KEY)) ?? DEFAULT;
   } catch {
-    return known(document.documentElement.dataset.palette) ?? DEFAULT;
+    return known(document.documentElement.dataset.palette) ?? BASE;
   }
 }
 
 function apply(value: Palette): void {
   const root = document.documentElement;
-  if (value === DEFAULT) delete root.dataset.palette;
+  if (value === BASE) delete root.dataset.palette;
   else root.dataset.palette = value;
   const [light, dark] = THEME_COLORS[value];
   for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {

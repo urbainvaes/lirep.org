@@ -9,6 +9,7 @@
         document.documentElement.dataset.theme =
           t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         var p = localStorage.getItem("lirep-palette");
+        if (p === null) p = "green"; // the default, as in palette.ts
         if (/^(grey|green|red|teal|purple)$/.test(p)) document.documentElement.dataset.palette = p;
         var b = localStorage.getItem("lirep-background");
         if (b === null) b = "tetons"; // the default, as in background.ts
@@ -27,8 +28,8 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#dce2ea" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#262c35" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#dce4dc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#262e28" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-title" content="Lirep" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="stylesheet" href="/src/style.css" />
