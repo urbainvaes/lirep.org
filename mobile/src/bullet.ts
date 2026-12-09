@@ -34,8 +34,10 @@ function evaluationText(info: EndInfo): string {
 /** Renders the screen; returns what to undo on leaving it. */
 /** `from`: only the variation after that move (see variation.ts), whose
  * runs aren't sent: the Bullet score is the whole study's. */
-export async function renderBullet(app: HTMLElement, id: number, from: number | null = null): Promise<() => void> {
+export async function renderBullet(app: HTMLElement, id: number, from: number | null = null, isCurrent = () => true): Promise<() => void> {
   const [study, summaries] = await Promise.all([loadStudy(id), practiceSummary().catch(() => null)]);
+  // Another screen was asked for meanwhile: nothing is drawn.
+  if (!isCurrent()) return () => {};
   const variation = from !== null && isAtOrAfter(study.tree, from, studyStart(study)) ? from : null;
   const start = variation ?? studyStart(study);
   const label = variation === null ? "" : variationLabel(study.tree, variation);

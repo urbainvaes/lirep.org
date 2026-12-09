@@ -125,3 +125,16 @@ test("late stats loads do not overwrite a newer route", async () => {
   await pending;
   assert.equal(app.innerHTML, "New screen");
 });
+
+test("a list whose data arrives after another screen was asked for doesn't draw over it", async () => {
+  const { lists, api } = screens(fixture());
+  api.leaderboard = async () => [];
+  const app = { innerHTML: "The newer screen" };
+  await lists.renderStudies(app, () => false);
+  await lists.renderPracticeList(app, () => false);
+  await lists.renderCommunity(app, "score", () => false);
+  assert.equal(app.innerHTML, "The newer screen");
+  // Still the current one: drawn.
+  await lists.renderStudies(app, () => true);
+  assert.match(app.innerHTML, /#\/study\/42/);
+});

@@ -9,8 +9,10 @@ import { openAnalysis } from "./analysis";
 import { study as loadStudy } from "./api";
 
 /** Renders the study; returns what to undo on leaving it. */
-export async function renderStudyView(app: HTMLElement, id: number): Promise<() => void> {
+export async function renderStudyView(app: HTMLElement, id: number, isCurrent = () => true): Promise<() => void> {
   const study = await loadStudy(id);
+  // Another screen was asked for meanwhile: nothing is drawn.
+  if (!isCurrent()) return () => {};
   const start = study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId;
   return openAnalysis({
     line: sanPathTo(study.tree, start),

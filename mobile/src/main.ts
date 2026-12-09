@@ -33,6 +33,10 @@ const app = document.getElementById("app") as HTMLElement;
 // What the current screen leaves behind (a board, timers), undone before
 // the next one.
 let leave: (() => void) | null = null;
+// Each navigation's number: a screen whose data arrives after another was
+// asked for is the older one, and must neither draw itself over the newer
+// nor leave its own clean-up in `leave`.
+let navigation = 0;
 
 function signedOut(): void {
   app.innerHTML = `
@@ -48,22 +52,29 @@ function signedOut(): void {
 async function route(): Promise<void> {
   leave?.();
   leave = null;
+  const mine = ++navigation;
+  const isCurrent = () => mine === navigation;
   const hash = location.hash || "#/";
   const session = hash.match(/^#\/practice\/(\d+)(?:\/from\/(\d+))?(\/study)?$/);
   const bullet = hash.match(/^#\/bullet\/(\d+)(?:\/from\/(\d+))?$/);
   const stats = hash.match(/^#\/stats\/(\d+)$/);
   const view = hash.match(/^#\/study\/(\d+)$/);
   try {
-    if (session) leave = await renderSession(app, Number(session[1]), session[2] ? Number(session[2]) : null, Boolean(session[3]));
-    else if (bullet) leave = await renderBullet(app, Number(bullet[1]), bullet[2] ? Number(bullet[2]) : null);
-    else if (view) leave = await renderStudyView(app, Number(view[1]));
-    else if (stats) await renderStats(app, Number(stats[1]), () => location.hash === hash);
-    else if (hash.startsWith("#/studies")) await renderStudies(app);
-    else if (hash.startsWith("#/profile")) leave = await renderProfile(app);
-    else if (hash.startsWith("#/community")) await renderCommunity(app, hash === "#/community/eval" ? "eval" : "score");
+    let undo: (() => void) | null = null;
+    if (session) undo = await renderSession(app, Number(session[1]), session[2] ? Number(session[2]) : null, Boolean(session[3]), isCurrent);
+    else if (bullet) undo = await renderBullet(app, Number(bullet[1]), bullet[2] ? Number(bullet[2]) : null, isCurrent);
+    else if (view) undo = await renderStudyView(app, Number(view[1]), isCurrent);
+    else if (stats) await renderStats(app, Number(stats[1]), isCurrent);
+    else if (hash.startsWith("#/studies")) await renderStudies(app, isCurrent);
+    else if (hash.startsWith("#/profile")) undo = await renderProfile(app, isCurrent);
+    else if (hash.startsWith("#/community")) await renderCommunity(app, hash === "#/community/eval" ? "eval" : "score", isCurrent);
     // Practice is the home screen (#/; #/practice too, as it used to be).
-    else await renderPracticeList(app);
+    else await renderPracticeList(app, isCurrent);
+    // Overtaken while it loaded: what it set up, if anything, is undone.
+    if (isCurrent()) leave = undo;
+    else undo?.();
   } catch (err) {
+    if (!isCurrent()) return;
     if (err instanceof SignedOut) return signedOut();
     app.innerHTML = `
       <main class="welcome">

@@ -30,13 +30,21 @@ const RESUME_MS = 300;
 /** Renders the session (`from`: only the variation after that move, see
  * variation.ts; its answers count as usual); returns what to undo on
  * leaving it. */
-export async function renderSession(app: HTMLElement, id: number, from: number | null = null, fromStudy = false): Promise<() => void> {
+export async function renderSession(
+  app: HTMLElement,
+  id: number,
+  from: number | null = null,
+  fromStudy = false,
+  isCurrent = () => true,
+): Promise<() => void> {
   const study = await loadStudy(id);
   const tree = study.tree;
   const variation = from !== null && isAtOrAfter(tree, from, studyStart(study)) ? from : null;
   const start = variation ?? studyStart(study);
   const within = variation === null ? undefined : subtree(tree, variation);
   const firstQueue = await practiceQueue(id, within);
+  // Another screen was asked for meanwhile: nothing is drawn.
+  if (!isCurrent()) return () => {};
   // Back and Done: to the study if started from it (fromStudy), else to
   // Practice, a line picked with the filter included.
   const back = fromStudy ? `#/study/${id}` : "#/";

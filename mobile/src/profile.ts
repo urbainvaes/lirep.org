@@ -43,8 +43,10 @@ function appearance(): string {
 }
 
 /** Returns what to undo on leaving: the choices' listener. */
-export async function renderProfile(app: HTMLElement): Promise<() => void> {
+export async function renderProfile(app: HTMLElement, isCurrent = () => true): Promise<() => void> {
   const account = await me();
+  // Another screen was asked for meanwhile: nothing is drawn.
+  if (!isCurrent()) return () => {};
   const name = account.displayName ?? "";
   const draw = () => {
     app.innerHTML = shell("profile", "Profile", "", `
