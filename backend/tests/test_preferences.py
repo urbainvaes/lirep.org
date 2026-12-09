@@ -15,7 +15,7 @@ class PreferencesTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        db = patch.object(store, "DB_PATH", Path(directory.name) / "test.db")
+        db = patch.object(store.db, "DB_PATH", Path(directory.name) / "test.db")
         db.start()
         self.addCleanup(db.stop)
         store.init_db()

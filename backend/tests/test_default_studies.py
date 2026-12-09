@@ -12,7 +12,7 @@ class DefaultStudiesTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.directory = Path(directory.name)
-        db = patch.object(store, "DB_PATH", self.directory / "test.db")
+        db = patch.object(store.db, "DB_PATH", self.directory / "test.db")
         db.start()
         self.addCleanup(db.stop)
         store.init_db()
@@ -73,7 +73,7 @@ class DefaultStudiesTests(unittest.TestCase):
         self.assertEqual(store.list_studies("bob"), [])
 
     def test_without_the_file_the_account_is_still_made(self):
-        with patch.object(store, "BROWSE_OPENINGS_PATH", self.directory / "missing.json"), self.assertLogs(store.logger, "WARNING"):
+        with patch.object(store.browse, "BROWSE_OPENINGS_PATH", self.directory / "missing.json"), self.assertLogs(store.logger, "WARNING"):
             self.assertEqual(store.register_user_limited("alice", 0), 1)
         self.assertEqual(store.list_studies("alice"), [])
 

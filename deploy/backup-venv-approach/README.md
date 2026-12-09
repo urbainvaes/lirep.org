@@ -31,7 +31,7 @@ later be used on a Guix System server. The new setup:
   builds the packages, generates an nginx config pointing at the built
   frontend in the store, and starts nginx (port 8080) and the backend
   (port 8000), with state in a caller-selected directory.
-- **`LIREP_DB_PATH`** (in `backend/app/store.py`) lets the database live
+- **`LIREP_DB_PATH`** (in `backend/app/store/db.py`) lets the database live
   outside the source tree, which is needed once the backend is in the
   read-only store.
 

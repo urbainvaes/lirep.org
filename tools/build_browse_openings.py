@@ -29,7 +29,7 @@ Explorer settings their stats were calculated with, and their stats as the
 Stats page saved them (stats.json's "saved"), when they are up to date.
 The Browse page's Import creates a study from there (POST
 /api/browse/<slug>/import), and so does a new account's first sign-in, for
-its example openings (backend/app/store.py). tools/browse_stats.mjs writes
+its example openings (backend/app/store/browse.py). tools/browse_stats.mjs writes
 that file again (--backend) when it has calculated stats.
 
   tools/build_browse_openings.py

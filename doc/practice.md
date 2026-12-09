@@ -12,7 +12,7 @@ Explorer-weighted tree model.
 **Status: implemented**, per the same "draft it, then build it" process used
 for the starting-point feature. Code lives in `backend/app/practice.py`
 (drill-item enumeration, the knowledge score, and the queue/attempt/summary
-endpoints), `backend/app/store.py` (the `practice_state` table), and
+endpoints), `backend/app/store/` (the `practice_state` table), and
 `frontend/src/practice.ts` / `practice-session.ts` (the tab's list page and
 drilling session). The rest of this doc is the original design; §5's
 opponent-handling section notes the one place the implementation ended up

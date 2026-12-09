@@ -20,7 +20,7 @@ class BrowseImportTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        db = patch.object(store, "DB_PATH", Path(directory.name) / "test.db")
+        db = patch.object(store.db, "DB_PATH", Path(directory.name) / "test.db")
         db.start()
         self.addCleanup(db.stop)
         store.init_db()
@@ -47,7 +47,7 @@ class BrowseImportTests(unittest.TestCase):
         self.assertEqual([s["id"] for s in store.list_studies("alice")], [study["id"]])
 
     def test_each_opening_imports_with_current_stats(self):
-        for slug in json.loads(store.BROWSE_OPENINGS_PATH.read_text())["openings"]:
+        for slug in json.loads(store.browse.BROWSE_OPENINGS_PATH.read_text())["openings"]:
             with self.subTest(slug=slug):
                 study = store.import_browse_opening("alice", slug)
                 self.assertEqual(study["stats"]["winProbabilityMovesFingerprint"], study["movesFingerprint"])

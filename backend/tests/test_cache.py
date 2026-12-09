@@ -23,7 +23,7 @@ class ExplorerCacheTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.dir = Path(directory.name)
-        db = patch.object(store, "DB_PATH", self.dir / "test.db")
+        db = patch.object(store.db, "DB_PATH", self.dir / "test.db")
         db.start()
         self.addCleanup(db.stop)
         store.init_db()
