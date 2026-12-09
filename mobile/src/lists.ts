@@ -6,7 +6,7 @@
 import { escapeHtml } from "@web/layout";
 import { evalPiece, formatExpectedEval, pieceBadgeHtml, scoreTier } from "@web/scoreTiers";
 
-import { leaderboard, practiceSummary, studies, type PracticeSummary, type Ranked, type Study } from "./api";
+import { leaderboard, practiceSummary, studies, type PracticeSummary, type Ranked, type StudyListItem as Study } from "./api";
 
 type Tab = "studies" | "practice" | "community" | "profile";
 

@@ -118,9 +118,12 @@ export async function me(): Promise<{ authenticated: boolean; displayName?: stri
   return get("/api/me");
 }
 
+/** A study as the server lists it: without its tree. */
+export type StudyListItem = Omit<Study, "tree">;
+
 /** The account's studies, in its order, without the archived ones. */
-export async function studies(): Promise<Study[]> {
-  return (await keptGet<Study[]>("/api/studies")).filter((study) => !study.archived);
+export async function studies(): Promise<StudyListItem[]> {
+  return (await keptGet<StudyListItem[]>("/api/studies")).filter((study) => !study.archived);
 }
 
 export const study = (id: number) => keptGet<Study>(`/api/studies/${id}`);

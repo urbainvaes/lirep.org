@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from . import store
 from .config import DEFAULT_EXPLORER_SOURCE
-from .study_tree import InvalidTree, validate_tree
+from .study_tree import InvalidTree, count_moves_and_lines, start_line, validate_tree
 
 router = APIRouter()
 
@@ -86,10 +86,21 @@ def _valid_start_node_id(start_node_id: int | None, tree: dict) -> int | None:
     return start_node_id
 
 
+def _list_item(study: dict) -> dict:
+    """A study as the lists show it (the home page's cards, Practice, the
+    mobile app): without its tree and its evaluations, most of its size,
+    and with what a card says of the tree instead, as the leaderboards'
+    cards have it: its moves and lines, and the moves to its starting
+    point."""
+    moves, lines = count_moves_and_lines(study["tree"])
+    item = {key: value for key, value in study.items() if key not in ("tree", "evals")}
+    return {**item, "moves": moves, "lines": lines, "startLine": start_line(study)}
+
+
 @router.get("/api/studies")
 def list_studies(request: Request) -> list[dict]:
     owner = _require_owner(request)
-    return store.list_studies(owner)
+    return [_list_item(study) for study in store.list_studies(owner)]
 
 
 @router.post("/api/studies")

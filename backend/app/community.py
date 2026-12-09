@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, Request
 from . import store
 from .config import HTTP_TIMEOUT, MAX_USERS
 from .stats import EVAL_METHOD
+from .study_tree import count_moves_and_lines, start_line
 
 router = APIRouter()
 
@@ -24,26 +25,6 @@ Source = Literal["lichess", "lirep"]
 # evaluations, and expected scores valued with Stockfish, are too noisy to
 # compare.
 MIN_LEADERBOARD_EVAL_DEPTH = 12
-
-
-def _count_moves_and_lines(tree: dict) -> tuple[int, int]:
-    nodes = tree.get("nodes", {})
-    root = str(tree.get("rootId", 0))
-    moves = max(0, len(nodes) - 1)
-    lines = sum(1 for key, node in nodes.items() if not node.get("children") and key != root)
-    return moves, lines
-
-
-def _start_line(study: dict) -> list[str]:
-    """The moves to the study's starting point (none from the initial
-    position), for its card's opening line."""
-    nodes = study["tree"].get("nodes", {})
-    node = nodes.get(str(study.get("startNodeId")))
-    sans: list[str] = []
-    while node is not None and node.get("san"):
-        sans.append(node["san"])
-        node = nodes.get(str(node.get("parentId")))
-    return sans[::-1]
 
 
 def _main_line(study: dict) -> list[str]:
@@ -87,7 +68,7 @@ def _card_fields(study: dict, owner: str, me: str | None, names: "_Names") -> di
     of games (those the viewer may see), and the badge's expected score and
     evaluation (as calculated, ranked or not)."""
     stats = study.get("stats") or {}
-    moves, lines = _count_moves_and_lines(study["tree"])
+    moves, lines = count_moves_and_lines(study["tree"])
     games = study.get("gameCount", 0)
     if games and not _name_shown(owner, me, names):
         games = len(_shown_games(store.get_study_games(study["id"])["games"], owner, me, names))
@@ -95,7 +76,7 @@ def _card_fields(study: dict, owner: str, me: str | None, names: "_Names") -> di
         "moves": moves,
         "lines": lines,
         "games": games,
-        "startLine": _start_line(study),
+        "startLine": start_line(study),
         "mainLine": _main_line(study),
         # With the evaluation's Stockfish depth, for a card whose score wasn't
         # valued with Stockfish.

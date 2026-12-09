@@ -1,15 +1,19 @@
 import Sortable from "sortablejs";
 import { escapeHtml } from "./layout";
 import { playSans, type MiniBoard } from "./miniBoard";
-import { sanPathTo, type StudyTree } from "./tree";
 import { evalPiece, formatExpectedEval, PIECE_LABELS, pieceBadgeHtml, scoreTier, TIER_LABELS } from "./scoreTiers";
 
+/** A study as the server lists it (GET /api/studies): without its tree,
+ * and with what a card says of it instead. */
 export interface StudyCardData {
   id: number;
   name: string;
-  tree: StudyTree;
   side: "white" | "black";
-  startNodeId: number | null;
+  /** The tree's size: its moves, and its lines (the moves that end one). */
+  moves: number;
+  lines: number;
+  /** The moves to the starting point (none from the initial position). */
+  startLine: string[];
   stats?: { winProbability?: number; evalCp?: number } | null;
   archived?: boolean;
   gameCount?: number;
@@ -62,10 +66,7 @@ export function renderNewStudyCard(side: "white" | "black" = "white"): string {
 }
 
 export function openingMovesHtml(study: StudyCardData): string {
-  const startId = study.startNodeId !== null && study.tree.nodes[study.startNodeId]
-    ? study.startNodeId
-    : study.tree.rootId;
-  return openingLineHtml(sanPathTo(study.tree, startId), study.side);
+  return openingLineHtml(study.startLine, study.side);
 }
 
 /** The moves to a study's starting point, a full move per line, the
@@ -114,15 +115,6 @@ function copyName(name: string, studies: StudyCardData[]): string {
     const candidate = `${name} (copy${n === 1 ? "" : ` ${n}`})`;
     if (!taken.has(candidate)) return candidate;
   }
-}
-
-/** A study tree's size: its moves, and its lines (the moves that end one). */
-export function countMovesAndLines(tree: StudyTree): { moves: number; lines: number } {
-  const nodes = Object.values(tree.nodes);
-  return {
-    moves: nodes.length - 1,
-    lines: nodes.filter((node) => node.id !== tree.rootId && node.children.length === 0).length,
-  };
 }
 
 const EXPECTED_SCORE_TITLE =
@@ -252,17 +244,17 @@ export function studySizeHtml(size: { moves: number; lines: number; games?: { co
 }
 
 function renderStudyCardContent(study: StudyCardData, headerEnd: string): string {
-  const startId = study.startNodeId !== null && study.tree.nodes[study.startNodeId] ? study.startNodeId : study.tree.rootId;
   return studyCardBodyHtml({
     titleHtml: escapeHtml(splitStudyName(study.name).opening),
     titleText: study.name,
     headerEnd,
     stats: study.stats ?? {},
     size: {
-      ...countMovesAndLines(study.tree),
+      moves: study.moves,
+      lines: study.lines,
       games: study.gameCount ? { count: study.gameCount, href: `/games.html?id=${study.id}` } : undefined,
     },
-    startLine: sanPathTo(study.tree, startId),
+    startLine: study.startLine,
     side: study.side,
   }) + (study.broken ? brokenStudyHtml(study.broken) : "");
 }
@@ -400,8 +392,10 @@ export function bindStudyDuplicate(
         body: JSON.stringify({ name }),
       });
       if (!res.ok) throw new Error("Duplicate failed");
-      const copy = (await res.json()) as StudyCardData;
-      studies.unshift({ ...copy, gameCount: original.gameCount });
+      // The copy as the server returns it, with its tree: as a card, it
+      // has the original's size and opening line.
+      const copy = (await res.json()) as Pick<StudyCardData, "id" | "name" | "stats" | "archived">;
+      studies.unshift({ ...original, id: copy.id, name: copy.name, stats: copy.stats, archived: copy.archived });
       rerender();
     } catch {
       submit.disabled = false;

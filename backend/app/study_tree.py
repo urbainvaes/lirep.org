@@ -104,3 +104,25 @@ def validate_tree(tree: dict, side: str | None = None) -> None:
             stack.append((child, depth + 1, after))
     if len(visited) != len(nodes):
         bad("unreachable nodes or disconnected cycle")
+
+
+def count_moves_and_lines(tree: dict) -> tuple[int, int]:
+    """A tree's size, as the cards give it: its moves, and its lines (the
+    moves that end one)."""
+    nodes = tree.get("nodes", {})
+    root = str(tree.get("rootId", 0))
+    moves = max(0, len(nodes) - 1)
+    lines = sum(1 for key, node in nodes.items() if not node.get("children") and key != root)
+    return moves, lines
+
+
+def start_line(study: dict) -> list[str]:
+    """The moves to the study's starting point (none from the initial
+    position), for its card's opening line."""
+    nodes = study["tree"].get("nodes", {})
+    node = nodes.get(str(study.get("startNodeId")))
+    sans: list[str] = []
+    while node is not None and node.get("san"):
+        sans.append(node["san"])
+        node = nodes.get(str(node.get("parentId")))
+    return sans[::-1]
