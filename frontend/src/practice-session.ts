@@ -284,9 +284,9 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, fir
           <div id="board" class="study-board"></div>
         </div>
         <div class="study-card practice-panel">
-          <p id="practice-progress" class="practice-progress"></p>
-          <p id="practice-prompt" class="practice-prompt"></p>
-          <p id="practice-save-warning" class="practice-save-warning" hidden>
+          <p id="practice-progress" class="practice-progress" role="status"></p>
+          <p id="practice-prompt" class="practice-prompt" role="status"></p>
+          <p id="practice-save-warning" class="practice-save-warning" role="alert" hidden>
             Couldn't save that attempt — check your connection. Your progress here wasn't recorded.
           </p>
           <button id="practice-show-answer" class="btn btn-secondary practice-show-answer" type="button" title="Before any answer, this counts as a miss" hidden>
@@ -300,7 +300,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, fir
             <span id="engine-status" class="engine-eval"></span>
           </div>
           <div id="engine-panel" class="engine-panel" hidden></div>
-          <div id="practice-summary" class="practice-feedback practice-feedback--summary" hidden></div>
+          <div id="practice-summary" class="practice-feedback practice-feedback--summary" role="status" hidden></div>
           <ul id="practice-history" class="practice-history"></ul>
         </div>
       </div>
