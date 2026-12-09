@@ -65,6 +65,53 @@
   font-size: 1rem;
 }
 
+/* The rook that gives the tip (tips.ts's tipMascotHtml): at the card's
+   left, beside its title and its text; the foot runs under both. */
+:is(.tips-card, .editor-tips) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  /* The title, then the text, which takes what height the rook adds. */
+  grid-template-rows: auto 1fr;
+  column-gap: 18px;
+  align-items: start;
+}
+
+/* (display: grid would otherwise show a tip hidden for now.) */
+:is(.tips-card, .editor-tips)[hidden] {
+  display: none;
+}
+
+:is(.tips-card, .editor-tips) > * {
+  grid-column: 2;
+}
+
+:is(.tips-card, .editor-tips) > .tip-mascot {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 96px;
+  height: 108px;
+}
+
+/* (In a grid a paragraph's margins no longer merge with its neighbours'.) */
+:is(.tips-card, .editor-tips) > p {
+  margin: 0;
+}
+
+:is(.tips-card, .editor-tips) > .tip-footer {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  :is(.tips-card, .editor-tips) {
+    column-gap: 12px;
+  }
+
+  :is(.tips-card, .editor-tips) > .tip-mascot {
+    width: 56px;
+    height: 63px;
+  }
+}
+
 .editor-tips__list {
   margin: 0;
   padding: 0;

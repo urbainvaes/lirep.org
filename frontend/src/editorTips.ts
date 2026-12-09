@@ -3,7 +3,7 @@
 // does. A panel above the board, while tips are on and until "Hide this tip
 // now": the editor under it is greyed out, and the page scrolls past it.
 
-import { bindTip, tipFooterHtml } from "./tips";
+import { bindTip, tipFooterHtml, tipMascotHtml } from "./tips";
 
 interface EditorTip {
   /** The controls explained, by id: their icons head the tip. */
@@ -90,6 +90,7 @@ export function renderEditorTips(): void {
     return `<li class="editor-tips__row">${icons ? `<span class="editor-tips__icons">${icons}</span>` : ""}<span>${html}</span></li>`;
   }).join("");
   panel.innerHTML = `
+    ${tipMascotHtml("talking")}
     <h2 class="tips-card__title">Study editor</h2>
     <ul class="editor-tips__list">${rows}</ul>
     ${tipFooterHtml()}

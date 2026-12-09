@@ -24,7 +24,7 @@ import {
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
 import { escapeHtml } from "./layout";
 import { NATURE_SOUNDS_BUTTON_HTML } from "./natureSounds";
-import { bindTip, tipFooterHtml } from "./tips";
+import { bindTip, tipFooterHtml, tipMascotHtml } from "./tips";
 import { lastMoveLabel, numberedLine } from "./tree";
 
 export type { BulletStudy } from "./bulletRun";
@@ -75,6 +75,7 @@ export function renderBullet(
         </div>
       </div>
       <section class="tips tips-card bullet-tip" aria-label="Bullet tips">
+        ${tipMascotHtml("surprised")}
         <h2 class="tips-card__title">Bullet</h2>
         <p>Reach the end of your preparation before the clock runs out: 1 minute, plus 2 seconds for each correct
           move. The computer answers as players do in the Explorer; a wrong move ends the run.</p>

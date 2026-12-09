@@ -5,7 +5,7 @@ import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { observeMiniBoards } from "./miniBoard";
 import { pieceBadgeHtml } from "./scoreTiers";
 import { bindTitleScroll, cardBoardSpec, studyBadgeHtml, studyCardBodyHtml, splitStudyName, studySizeHtml } from "./studyCard";
-import { bindTip, tipFooterHtml } from "./tips";
+import { bindTip, tipFooterHtml, tipMascotHtml } from "./tips";
 
 interface Summary {
   players: number;
@@ -351,6 +351,7 @@ async function loadTopPlayers(container: HTMLElement): Promise<void> {
 function communityTipsHtml(): string {
   return `
     <section class="tips tips-card" aria-label="Leaderboard tips">
+      ${tipMascotHtml("cheer")}
       <h2 class="tips-card__title">Getting on the leaderboards</h2>
       <ul class="tips-card__list">
         <li><strong>An opening appears once its stats are calculated.</strong> Calculate them on its Stats page: on the

@@ -5,6 +5,9 @@
 // "tips-on", which shows the elements with the class "tips" (style.css), and
 // the button is filled in. A tip can also be hidden alone, for this page view
 // only ("Hide this tip now"): it is back the next time the page opens.
+//
+// A tip is given by the mascot, a rook with glasses and a bow tie, drawn in
+// a few moods (tools/mascot.py writes them to public/mascot).
 
 const STORAGE_KEY = "tips";
 
@@ -22,6 +25,15 @@ function syncTips(): void {
  * again. */
 function boardsMoved(): void {
   window.dispatchEvent(new Event("resize"));
+}
+
+/** The mascot's moods: one drawing each (tools/mascot.py). */
+export type TipMood = "happy" | "talking" | "thinking" | "wink" | "surprised" | "cheer";
+
+/** The rook that gives a tip, first in its card, in the mood that suits
+ * it. Decoration: the tip reads the same without it. */
+export function tipMascotHtml(mood: TipMood): string {
+  return `<img class="tip-mascot" src="/mascot/${mood}.svg" alt="" width="96" height="108" />`;
 }
 
 /** A tip's foot: what tips are, then "Hide all tips" and, large, "Hide

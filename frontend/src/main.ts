@@ -2,7 +2,7 @@ import { api, sendJson, checked, failure } from "./api";
 import { bindZoom, renderLanding } from "./landing";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { studyFromFile } from "./studyFile";
-import { bindTip, tipFooterHtml } from "./tips";
+import { bindTip, tipFooterHtml, tipMascotHtml } from "./tips";
 import {
   bindStudyArchive,
   bindStudyDelete,
@@ -42,6 +42,7 @@ function showArchivedHtml(count: number, shown: boolean, side: "white" | "black"
 function homeTipsHtml(): string {
   return `
     <section class="tips tips-card" aria-label="Getting started">
+      ${tipMascotHtml("happy")}
       <h2 class="tips-card__title">Getting started</h2>
       <ul class="tips-card__list">
         <li><strong>Create a study from scratch.</strong> The <em>New White study</em> and <em>New Black study</em> cards below open an empty board: name the study, then play your moves and the replies you expect. It saves itself as you go.</li>
