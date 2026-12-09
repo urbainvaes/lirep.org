@@ -72,11 +72,6 @@ if (newAccount() && !on) setTips(true);
 // At once, before the page is drawn: no tips flashing in or out.
 document.documentElement.classList.toggle("tips-on", on);
 
-/** Whether tips show. */
-export function tipsOn(): boolean {
-  return on;
-}
-
 /** Shows or hides tips (remembered), as the header's button does. */
 export function setTips(next: boolean): void {
   on = next;

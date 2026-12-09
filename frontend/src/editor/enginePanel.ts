@@ -33,8 +33,6 @@ export interface EnginePanelDeps {
   play: (uci: string) => void;
 }
 
-export type EnginePanel = ReturnType<typeof createEnginePanel>;
-
 export function createEnginePanel(deps: EnginePanelDeps) {
   const { settings } = deps;
   const engineStatusEl = document.getElementById("engine-status") as HTMLElement;

@@ -25,8 +25,6 @@ export interface AutosaveDeps<Saved> {
   edited: () => void;
 }
 
-export type Autosave = ReturnType<typeof createAutosave>;
-
 export function createAutosave<Saved>(deps: AutosaveDeps<Saved>) {
   let saveTimer: number | null = null;
   let saveInProgress = false;
@@ -149,7 +147,6 @@ export function createAutosave<Saved>(deps: AutosaveDeps<Saved>) {
 
   return {
     schedule,
-    persist,
     pending,
     flush,
     stopForDelete,
