@@ -31,6 +31,27 @@ backend=$(guix build -L "$root/deploy/guix" lirep-backend)
 frontend=$(guix build -L "$root/deploy/guix" lirep-frontend)
 nginx=$(guix build nginx | head -1)
 
+# The pages' Content-Security-Policy: what a page may load and run, so that
+# a slip in the pages' HTML (they build it from strings: see
+# doc/vulnerabilities.md) can't run a script of someone else's.
+# - scripts: the site's own files, the inline ones the builds list by hash
+#   (the theme's bootstrap: csp-script-hashes.txt), and WebAssembly
+#   (Stockfish);
+# - styles: the site's, and inline ones (the pages set many);
+# - images: the site's, and any https one (the pieces and boards from
+#   Lichess's CDN, a background picture of your own);
+# - requests: the site, and Lichess (its Explorer, a game's PGN, the sounds).
+# A page inside another site's frame is refused (frame-ancestors).
+csp() {  # $1: the file of a build's inline scripts' hashes
+  hashes=$(cat "$1" 2>/dev/null || true)
+  printf '%s' "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' $hashes; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https://lichess1.org; connect-src 'self' https://explorer.lichess.org https://lichess.org https://lichess1.org; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+}
+site_csp=$(csp "$frontend/share/lirep/frontend/csp-script-hashes.txt")
+# The mobile app's, from the build linked now: build-mobile.sh says when a
+# newer build's inline script differs (the site is then to restart).
+mobile_csp=$(csp "$state/mobile/m/csp-script-hashes.txt")
+cat "$state/mobile/m/csp-script-hashes.txt" > "$state/mobile-csp-hashes" 2>/dev/null || : > "$state/mobile-csp-hashes"
+
 cat > "$state/nginx.conf" <<CONF
 daemon off;
 pid $state/nginx.pid;
@@ -69,6 +90,7 @@ http {
     # files themselves are safe to cache.
     location ~ (\.html|/)\$ {
       add_header Cache-Control "no-cache";
+      add_header Content-Security-Policy "$site_csp";
       etag off;
       if_modified_since off;
     }
@@ -78,8 +100,16 @@ http {
     location ^~ /m/ {
       root $state/mobile;
       try_files \$uri \$uri/ /m/index.html;
-      # Its service worker too: a browser keeps an old one otherwise.
-      location ~ (\.html|/|/sw\.js)\$ {
+      location ~ (\.html|/)\$ {
+        add_header Cache-Control "no-cache";
+        add_header Content-Security-Policy "$mobile_csp";
+        etag off;
+        if_modified_since off;
+      }
+      # Its service worker is fetched afresh too: a browser keeps an old one
+      # otherwise. (No policy on it: it would govern what the worker itself
+      # may fetch and keep.)
+      location = /m/sw.js {
         add_header Cache-Control "no-cache";
         etag off;
         if_modified_since off;

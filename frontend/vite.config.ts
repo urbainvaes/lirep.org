@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -31,8 +32,29 @@ function htmlPartials(): Plugin {
   };
 }
 
+// The pages' inline scripts (the theme's bootstrap, before the first
+// paint) are the only ones the site's Content-Security-Policy lets run
+// besides its own files: by their hashes, which the build writes to
+// csp-script-hashes.txt for deploy/run-local.sh to put in the header.
+function cspScriptHashes(): Plugin {
+  return {
+    name: "lirep-csp-script-hashes",
+    apply: "build",
+    writeBundle(options, bundle) {
+      const hashes = new Set<string>();
+      for (const file of Object.values(bundle)) {
+        if (file.type !== "asset" || !file.fileName.endsWith(".html")) continue;
+        for (const [, script] of String(file.source).matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+          hashes.add(`'sha256-${createHash("sha256").update(script).digest("base64")}'`);
+        }
+      }
+      writeFileSync(resolve(options.dir as string, "csp-script-hashes.txt"), `${[...hashes].sort().join(" ")}\n`);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [htmlPartials()],
+  plugins: [htmlPartials(), cspScriptHashes()],
   server: {
     host: "127.0.0.1",
     port: 5173,

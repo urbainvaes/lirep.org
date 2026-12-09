@@ -50,6 +50,13 @@ fi
 rm -f "$dir/current" "$dir/root-a" "$dir/root-b"
 echo "== Live: $(readlink -f "$profile")"
 
+# The site's Content-Security-Policy names the app's inline script by its
+# hash, read when the site starts (run-local.sh): a build that changes that
+# script needs the site restarted, or the script is blocked.
+if [ -f "$state/mobile-csp-hashes" ] && ! cmp -s "$dir/m/csp-script-hashes.txt" "$state/mobile-csp-hashes"; then
+  echo "!! This build's inline script differs from the one the running site allows: restart the site (deploy/run-local.sh)" >&2
+fi
+
 # Check that the running nginx serves it (it doesn't if it was started
 # before run-local.sh knew about /m/: restart the site once).
 listen=${LIREP_LISTEN:-127.0.0.1:8080}

@@ -56,8 +56,13 @@ Keep in mind:
   without revisiting this: a broader token in the browser is a much larger
   risk.
 - Pages build HTML from strings in several places; user-supplied text (study
-  names, comments, usernames) must keep going through `escapeHtml`. A
-  Content-Security-Policy header would limit the damage of a slip.
+  names, comments, usernames) must keep going through `escapeHtml`. The
+  pages' Content-Security-Policy (set by nginx: `deploy/run-local.sh`)
+  limits the damage of a slip: only the site's own script files run, and the
+  inline scripts the builds list by hash. Inline styles and any https image
+  are still allowed, so a slip could still restyle a page or load a
+  picture. A new inline script in a page is picked up by the build; a new
+  outside host a page fetches from must be added to the policy.
 
 ## Rate-limit pacing is per browser tab, and a guess
 

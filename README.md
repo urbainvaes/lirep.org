@@ -181,6 +181,12 @@ directory), and `deploy/deploy-mobile.sh` does the same on the server. Its
 package is [`deploy/guix/lirep/mobile.scm`](deploy/guix/lirep/mobile.scm).
 See [mobile/README.md](mobile/README.md).
 
+**Content-Security-Policy.** nginx sends one with every page (written in
+`deploy/run-local.sh`, where it is explained): scripts only from the site
+itself, plus the pages' few inline scripts by their hashes, which each build
+lists in `csp-script-hashes.txt`. A page that starts loading from a new
+outside host needs that host added there.
+
 **Backups.** `deploy/backup-db.sh` copies the database, safely while the app
 runs, to a dated compressed file under the state directory's `backups/`, and
 keeps the last 14. It is meant for a nightly cron entry on the server (the
