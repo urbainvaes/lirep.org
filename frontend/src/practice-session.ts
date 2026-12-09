@@ -555,7 +555,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, fir
     summaryEl.className = "practice-feedback practice-feedback--summary practice-celebration";
     summaryEl.innerHTML = `
       <div class="practice-confetti-field" aria-hidden="true">${confetti}</div>
-      <img class="practice-celebration__badge" src="/mascot/party.svg" alt="" width="104" height="143" />
+      <img class="practice-celebration__badge" src="/mascot/party.svg" alt="" title="Rookie" width="104" height="143" />
       <p class="practice-celebration__title">100% known!</p>
       <p>Every position in ${variationFrom === null ? `"${escapeHtml(study.name)}"` : "this line"} is fully fresh right now.</p>
       <div class="practice-celebration__actions">

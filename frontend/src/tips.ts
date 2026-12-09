@@ -6,8 +6,8 @@
 // the button is filled in. A tip can also be hidden alone, for this page view
 // only ("Hide this tip now"): it is back the next time the page opens.
 //
-// A tip is given by the mascot, a rook with glasses and a bow tie, drawn in
-// a few moods (tools/mascot.py writes them to public/mascot).
+// A tip is given by Rookie, the mascot: a rook with glasses and a bow tie,
+// drawn in a few moods (tools/mascot.py writes them to public/mascot).
 
 const STORAGE_KEY = "tips";
 
@@ -27,20 +27,20 @@ function boardsMoved(): void {
   window.dispatchEvent(new Event("resize"));
 }
 
-/** The mascot's moods: one drawing each (tools/mascot.py). */
+/** Rookie's moods: one drawing each (tools/mascot.py). */
 export type TipMood = "happy" | "talking" | "thinking" | "wink" | "surprised" | "cheer";
 
 /** The rook that gives a tip, first in its card, in the mood that suits
  * it. Decoration: the tip reads the same without it. */
 export function tipMascotHtml(mood: TipMood): string {
-  return `<img class="tip-mascot" src="/mascot/${mood}.svg" alt="" width="96" height="108" />`;
+  return `<img class="tip-mascot" src="/mascot/${mood}.svg" alt="" title="Rookie" width="96" height="108" />`;
 }
 
 /** A tip's foot: what tips are, then "Hide all tips" and, large, "Hide
  * this tip now" (bindTip makes them work). */
 export function tipFooterHtml(): string {
   return `<div class="tip-footer">
-      <p class="tip-footer__note">Tips like this one appear while the <span class="tip-footer__key">?</span> at the top of the page is on. <em>Hide this tip now</em> hides it until you come back to the page; <em>Hide all tips</em> switches the <span class="tip-footer__key">?</span> off.</p>
+      <p class="tip-footer__note">Rookie gives tips like this one while the <span class="tip-footer__key">?</span> at the top of the page is on. <em>Hide this tip now</em> hides it until you come back to the page; <em>Hide all tips</em> switches the <span class="tip-footer__key">?</span> off.</p>
       <span class="tip-footer__actions">
         <button class="btn btn-secondary" type="button" data-tips-off title="Hide every tip (the ? at the top shows them again)">Hide all tips</button>
         <button class="btn btn-primary tip-footer__hide" type="button" data-tip-hide title="Hide this tip until you come back to this page; tips stay on">Hide this tip now</button>

@@ -1,5 +1,5 @@
-"""Draws Lirep's mascot, the rook with glasses and a bow tie that gives the
-tips (frontend/src/tips.ts) and celebrates a study fully known
+"""Draws Rookie, Lirep's mascot: the rook with glasses and a bow tie that
+gives the tips (frontend/src/tips.ts) and celebrates a study fully known
 (practice-session.ts): one SVG per mood, written to
 frontend/public/mascot/<mood>.svg. Its head is also the app's icon, on a
 phone's home screen (the site's and the mobile app's manifests): the PNGs
