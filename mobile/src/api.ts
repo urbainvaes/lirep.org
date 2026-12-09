@@ -99,6 +99,21 @@ export function prefetch(): void {
   for (const load of [studies, practiceSummary, () => leaderboard("score")]) void load().catch(() => {});
 }
 
+/** Fetches each study the service worker doesn't keep yet, and its
+ * practice queue, so that it keeps them (sw.js): a study never opened on
+ * the phone can then be practised offline too. */
+export async function keepForOffline(): Promise<void> {
+  try {
+    for (const { id } of await studies()) {
+      if (await caches.match(`/api/studies/${id}/practice/queue`)) continue;
+      await study(id);
+      await studyQueue(id);
+    }
+  } catch {
+    // Offline, or signed out: next time.
+  }
+}
+
 export async function me(): Promise<{ authenticated: boolean; displayName?: string; preferences?: { badgeShine?: string; badgeIcons?: string } }> {
   return get("/api/me");
 }

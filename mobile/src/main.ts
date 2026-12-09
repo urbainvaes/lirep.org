@@ -18,7 +18,7 @@ import "./style.css";
 
 import { applyBoardTheme } from "@web/board";
 
-import { SignedOut, me, prefetch, signInUrl } from "./api";
+import { SignedOut, keepForOffline, me, prefetch, signInUrl } from "./api";
 import { flush, onWaiting } from "./outbox";
 import { renderBullet } from "./bullet";
 import { renderCommunity, renderPracticeList, renderStudies } from "./lists";
@@ -65,7 +65,11 @@ async function route(): Promise<void> {
     if (err instanceof SignedOut) return signedOut();
     app.innerHTML = `
       <main class="welcome">
-        <p>Lirep can't be reached right now.</p>
+        <p>${
+          navigator.onLine
+            ? "Lirep can't be reached right now."
+            : "You're offline, and this page isn't kept on this phone yet: open the app online once to keep it."
+        }</p>
         <button class="button" type="button" id="retry">Try again</button>
       </main>
     `;
@@ -114,6 +118,7 @@ async function start(): Promise<void> {
   window.addEventListener("hashchange", () => void route());
   await route();
   prefetch();
+  void keepForOffline();
 }
 
 void start();
