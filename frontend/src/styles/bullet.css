@@ -1,6 +1,8 @@
-/* Bullet practice (bullet.ts): above the board its tools and the month's
-   successes, below it the start button and the clock, beside it the info
-   card and the runs; a popup celebrates a run that reaches the end. */
+/* Bullet practice (bullet.ts), laid out as a practice session
+   (practice-session.css): above the board its tools, with the options'
+   menu; beside it a panel with the clock, the start button, how the run
+   ended and the Explorer data's note; a popup celebrates a run that
+   reaches the end. */
 .bullet-title-tag {
   margin-left: 6px;
   padding: 2px 9px;
@@ -16,7 +18,6 @@
    along its bottom. */
 .bullet-clock {
   position: relative;
-  margin-left: auto;
   overflow: hidden;
   padding: 1px 12px 5px;
   background: var(--card-nested-bg);
@@ -81,11 +82,16 @@
   opacity: 1;
 }
 
-/* The rules and how much of the Explorer is known, apart from the run. */
+/* How much of the Explorer is known, last in the panel: a box of its own,
+   apart from the run. */
 .bullet-info {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 10px 12px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
   color: var(--text-dim);
   font-size: 0.88rem;
 }
@@ -102,38 +108,29 @@
   align-self: flex-start;
 }
 
-.bullet-board-col {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.bullet-board-col .practice-session__tools {
-  margin-bottom: 8px;
-}
-
+/* First in the panel: the clock, at the board's side, and the start
+   button at the other end. */
 .bullet-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 10px;
+  gap: 10px 12px;
+}
+
+.bullet-start {
+  margin-left: auto;
 }
 
 .bullet-analysis-link {
-  align-self: center;
+  align-self: flex-start;
   font-size: 0.85rem;
 }
 
-.bullet-status {
-  margin-top: 8px;
-  font-size: 1rem;
-}
-
-.bullet-side-col {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
+/* How the run ended: the panel's prompt, a little smaller than Practice's
+   (a wrong move's line names two moves). */
+.bullet-panel .bullet-status {
+  min-height: 0;
+  font-size: 1.1rem;
 }
 
 /* Bullet's rules, a tip above the board (not in focus mode). */
@@ -153,7 +150,12 @@
 }
 
 /* Bullet's options: the gear in the tools' row, like the flip and focus
-   buttons, and its panel under the row. */
+   buttons, and its menu under the row, over the board (as Practice's line
+   filter's). */
+.bullet .practice-session__tools {
+  position: relative;
+}
+
 .bullet-options-btn {
   display: inline-flex;
   flex: 0 0 34px;
@@ -175,14 +177,19 @@
 }
 
 .bullet-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 10px;
-  padding: 10px 12px;
-  background: var(--card-nested-bg);
+  max-width: 100%;
+  padding: 12px 14px;
+  background: var(--panel-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
+  box-shadow: 0 8px 24px var(--shadow);
 }
 
 .bullet-options .study-switch {
@@ -221,13 +228,10 @@
 }
 
 /* After a run: the position's evaluation and the last move's Explorer
-   results, under the result and in the success popup. */
+   results, under the result and (centred) in the success popup. */
 .bullet-end-info {
-  align-self: center;
-  margin-top: 4px;
   color: var(--text);
   font-size: 0.85rem;
-  text-align: center;
 }
 
 .bullet-end-info p {
@@ -236,6 +240,7 @@
 
 .bullet-end-info--done {
   margin: -8px 0 16px;
+  text-align: center;
 }
 
 .bullet-done__restart {

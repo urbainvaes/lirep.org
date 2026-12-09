@@ -1,8 +1,10 @@
 // Bullet practice, the website's page (see doc/bullet.md and doc/bullet.html):
 // the game itself (the clock, the computer's replies, the options, the
 // runs' recording) is bulletRun.ts, shared with the mobile app; this is
-// its page: the board and clock, the options, the Explorer data's note, the
-// end of a run, the history and the keys.
+// its page, laid out as a practice session's (practice-session.ts): the
+// tools above the board, with the options; beside the board a panel with
+// the clock, the start button, how the run ended and the Explorer data's
+// note; and the keys.
 
 import type { Api } from "@lichess-org/chessground/api";
 
@@ -78,42 +80,40 @@ export function renderBullet(
           move. The computer answers as players do in the Explorer; a wrong move ends the run.</p>
         ${tipFooterHtml()}
       </section>
+      <div class="practice-session__tools">
+        <button id="flip-board-btn" class="board-flip-btn" type="button" data-icon="&#xe07b;" title="Flip board (f)" aria-label="Flip board"></button>
+        ${FOCUS_BUTTON_HTML}
+        ${NATURE_SOUNDS_BUTTON_HTML}
+        <button id="bullet-options-btn" class="bullet-options-btn" type="button" aria-expanded="false" aria-controls="bullet-options" title="Options" aria-label="Options"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        <span id="bullet-cycle" class="bullet-cycle" hidden></span>
+        <div id="bullet-options" class="bullet-options" hidden>
+          <button id="bullet-auto-restart" class="study-switch" type="button" role="switch" aria-checked="false"><span class="study-switch__track" aria-hidden="true"></span>Auto-restart after a success</button>
+          <fieldset class="bullet-options__lines">
+            <legend>After a success, the next line</legend>
+            ${(Object.keys(SELECTION_LABELS) as LineSelection[])
+              .map(
+                (key) => `<label class="tool-settings__radio" title="${SELECTION_LABELS[key][1]}"><input type="radio" name="bullet-selection" value="${key}" />${SELECTION_LABELS[key][0]}<span class="bullet-options__hint">${SELECTION_LABELS[key][1]}</span></label>`,
+              )
+              .join("")}
+          </fieldset>
+        </div>
+      </div>
       <div class="practice-layout">
-        <div class="bullet-board-col">
-          <div class="practice-session__tools">
-            <button id="flip-board-btn" class="board-flip-btn" type="button" data-icon="&#xe07b;" title="Flip board (f)" aria-label="Flip board"></button>
-            ${FOCUS_BUTTON_HTML}
-            ${NATURE_SOUNDS_BUTTON_HTML}
-            <button id="bullet-options-btn" class="bullet-options-btn" type="button" aria-expanded="false" aria-controls="bullet-options" title="Options" aria-label="Options"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-            <span id="bullet-cycle" class="bullet-cycle" hidden></span>
-          </div>
-          <div id="bullet-options" class="bullet-options" hidden>
-            <button id="bullet-auto-restart" class="study-switch" type="button" role="switch" aria-checked="false"><span class="study-switch__track" aria-hidden="true"></span>Auto-restart after a success</button>
-            <fieldset class="bullet-options__lines">
-              <legend>After a success, the next line</legend>
-              ${(Object.keys(SELECTION_LABELS) as LineSelection[])
-                .map(
-                  (key) => `<label class="tool-settings__radio" title="${SELECTION_LABELS[key][1]}"><input type="radio" name="bullet-selection" value="${key}" />${SELECTION_LABELS[key][0]}<span class="bullet-options__hint">${SELECTION_LABELS[key][1]}</span></label>`,
-                )
-                .join("")}
-            </fieldset>
-          </div>
-          <div class="study-card study-card--board">
-            <div id="board" class="study-board"></div>
-          </div>
+        <div class="study-card study-card--board">
+          <div id="board" class="study-board"></div>
+        </div>
+        <div class="study-card practice-panel bullet-panel">
           <div class="bullet-controls">
-            <button id="bullet-start" class="btn btn-primary bullet-start" type="button">Start <kbd>Enter</kbd></button>
             <div id="bullet-clock" class="bullet-clock" role="timer" aria-live="off" aria-label="Your clock">
               <span id="bullet-clock-time" class="bullet-clock__time">${clockHtml(BASE_MS)}</span>
               <div class="bullet-clock__bar"><div id="bullet-clock-fill" class="bullet-clock__fill"></div></div>
             </div>
+            <button id="bullet-start" class="btn btn-primary bullet-start" type="button">Start <kbd>Enter</kbd></button>
           </div>
           <p id="bullet-status" class="practice-prompt bullet-status" hidden></p>
           <div id="bullet-end-info" class="bullet-end-info" hidden></div>
           <a id="bullet-analysis" class="bullet-analysis-link" target="_blank" rel="noopener noreferrer" hidden>Analyse this run on Lichess</a>
-        </div>
-        <div class="bullet-side-col">
-          <div class="study-card bullet-info" id="bullet-info" role="note" hidden>
+          <div class="bullet-info" id="bullet-info" role="note" hidden>
             <p id="bullet-data-note"></p>
             <button id="bullet-load-explorer" class="btn btn-primary bullet-info__btn" type="button" hidden></button>
           </div>
@@ -275,9 +275,18 @@ export function renderBullet(
       showCycle();
     });
   });
-  optionsBtn.addEventListener("click", () => {
-    optionsEl.hidden = !optionsEl.hidden;
-    optionsBtn.setAttribute("aria-expanded", String(!optionsEl.hidden));
+  // A menu under the gear, as Practice's line filter: a click elsewhere or
+  // Esc closes it.
+  const openOptions = (on: boolean) => {
+    optionsEl.hidden = !on;
+    optionsBtn.setAttribute("aria-expanded", String(on));
+  };
+  optionsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openOptions(optionsEl.hidden);
+  });
+  document.addEventListener("click", (e) => {
+    if (!optionsEl.hidden && !optionsEl.contains(e.target as Node)) openOptions(false);
   });
   showStats();
 
@@ -354,6 +363,11 @@ export function renderBullet(
     if (e.key === "Escape" && !doneEl.hidden) {
       e.preventDefault();
       hideDone();
+      return;
+    }
+    if (e.key === "Escape" && !optionsEl.hidden) {
+      e.preventDefault();
+      openOptions(false);
       return;
     }
     if (focusMode.handleKey(e)) return;
