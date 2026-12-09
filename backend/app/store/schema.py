@@ -288,12 +288,13 @@ def _study_revision(conn: sqlite3.Connection) -> None:
 
 
 def _retired_backgrounds(conn: sqlite3.Connection) -> None:
-    """Step 4: ten background pictures were taken out of the site's (and
-    twenty added). An account that had chosen one of them gets the default
+    """Step 4: background pictures were taken out of the site's (and others
+    added). An account that had chosen one of them gets the default
     picture, as a new account has, rather than none."""
     retired = {
         "andromeda", "earthset", "aurora", "sand-sea", "monument-valley",
         "bamboo", "hoh-rainforest", "great-wave", "tropical-beach", "ripples",
+        "forest-sunbeams", "rosette", "white-sands", "bryce-snow",
     }  # fmt: skip
     for row in conn.execute("SELECT id, preferences FROM users WHERE preferences IS NOT NULL").fetchall():
         try:

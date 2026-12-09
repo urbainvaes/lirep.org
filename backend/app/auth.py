@@ -361,12 +361,12 @@ def set_anonymous(payload: AnonymousIn, request: Request) -> dict:
 BACKGROUNDS = (
     "none",
     "daytime",  # Day and night: a photo by the time of the day
-    *("carina", "rosette", "chamaeleon", "milky-way-centre", "milky-way-infrared"),  # space
-    *("dunes", "valley-from-space", "sea-of-dunes", "utah-dunes", "grand-canyon", "hazy-dunes", "white-sands", "bryce-snow"),  # desert
-    *("tetons", "rainier", "fuji", "swiss-alps", "lake-reflection", "matterhorn"),  # mountains
-    *("forest-sunbeams", "autumn-forest", "ivy-woods", "misty-conifers", "beech-ferns"),  # forest
+    *("carina", "chamaeleon", "milky-way-centre", "milky-way-infrared"),  # space
+    *("dunes", "valley-from-space", "sea-of-dunes", "utah-dunes", "grand-canyon", "hazy-dunes"),  # desert
+    *("tetons", "rainier", "fuji", "swiss-alps", "lake-reflection", "matterhorn", "italian-alps", "moraine-lake"),  # mountains
+    *("autumn-forest", "ivy-woods", "misty-conifers", "beech-ferns", "autumn-pines", "forest-road", "snowy-road", "foggy-pines"),  # forest
     *("rialto-sunset", "rialto-waves", "horizon", "breaking-wave", "seaside-cliffs", "green-cliff", "lighthouse"),  # sea
-    *("hong-kong-harbour", "hong-kong-night", "shanghai-night", "shanghai-day", "new-york", "chicago", "rio"),  # cities
+    *("hong-kong-harbour", "hong-kong-night", "shanghai-night", "shanghai-day", "new-york", "chicago", "rio", "paris"),  # cities
 )
 BACKGROUND_URL = re.compile(r"https://[^\s\"'()\\<>]+")
 

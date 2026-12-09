@@ -22,7 +22,6 @@ export interface BackgroundPicture {
 
 export const PICTURES: BackgroundPicture[] = [
   { value: "carina", label: "Cosmic Cliffs", theme: "Space", credit: "NASA, ESA, CSA, STScI", source: "https://images.nasa.gov/details/carina_nebula" },
-  { value: "rosette", label: "Rosette Nebula", theme: "Space", credit: "Nick Wright, IPHAS", source: "https://commons.wikimedia.org/wiki/File:Redrosedust_wright_f2000.jpg" },
   { value: "chamaeleon", label: "Chamaeleon I cloud", theme: "Space", credit: "NASA, ESA, CSA", source: "https://commons.wikimedia.org/wiki/File:Chamaeleon_I_Molecular_Cloud_(NIRCam_Image)_01.jpg" },
   { value: "milky-way-centre", label: "Centre of the Milky Way", theme: "Space", credit: "NASA/JPL-Caltech/ESA/CXC/STScI", source: "https://commons.wikimedia.org/wiki/File:Center_of_the_Milky_Way_Galaxy_IV_%E2%80%93_Composite.jpg" },
   { value: "milky-way-infrared", label: "Milky Way in infrared", theme: "Space", credit: "NASA/JPL-Caltech", source: "https://commons.wikimedia.org/wiki/File:Milky_Way_IR_Spitzer.jpg" },
@@ -32,19 +31,22 @@ export const PICTURES: BackgroundPicture[] = [
   { value: "utah-dunes", label: "Utah dunes", theme: "Desert", credit: "Bureau of Land Management", source: "https://commons.wikimedia.org/wiki/File:Utah_Dunes_Landscape_-_West_Desert_District.jpg" },
   { value: "grand-canyon", label: "Grand Canyon at sunset", theme: "Desert", credit: "Ashley St. John, CC0", source: "https://commons.wikimedia.org/wiki/File:Sunset_Over_The_Grand_Canyon_(Unsplash).jpg" },
   { value: "hazy-dunes", label: "Dunes in the haze", theme: "Desert", credit: "Joe Mania, CC0", source: "https://commons.wikimedia.org/wiki/File:Desert_Dunes_(Unsplash).jpg" },
-  { value: "white-sands", label: "White Sands at sunset", theme: "Desert", credit: "Doug Gates, CC0", source: "https://commons.wikimedia.org/wiki/File:Sunset_in_White_Sands_National_Monument_(Unsplash).jpg" },
-  { value: "bryce-snow", label: "Bryce Canyon in snow", theme: "Desert", credit: "Emanuel Hahn, CC0", source: "https://commons.wikimedia.org/wiki/File:Bryce_Canyon_After_Snow_(Unsplash).jpg" },
   { value: "tetons", label: "Grand Teton", theme: "Mountains", credit: "The People's Internet, CC0", source: "https://commons.wikimedia.org/wiki/File:Grand_Teton_National_Park_Mountains.jpg" },
   { value: "rainier", label: "Mount Rainier", theme: "Mountains", credit: "Caleb Riston, CC0", source: "https://commons.wikimedia.org/wiki/File:Rainier20200906.jpg" },
   { value: "fuji", label: "Mount Fuji", theme: "Mountains", credit: "Romain Guy, CC0", source: "https://commons.wikimedia.org/wiki/File:Mount_Fuji_at_sunset,_March_2025.jpg" },
   { value: "swiss-alps", label: "Swiss Alps", theme: "Mountains", credit: "René Reichelt, CC0", source: "https://commons.wikimedia.org/wiki/File:Great_view_over_the_swiss_alps_(Unsplash).jpg" },
   { value: "lake-reflection", label: "Mountain lake", theme: "Mountains", credit: "Sergei Akulich, CC0", source: "https://commons.wikimedia.org/wiki/File:Mountains_reflected_in_a_lake_(Unsplash).jpg" },
   { value: "matterhorn", label: "Matterhorn", theme: "Mountains", credit: "narya, CC0", source: "https://commons.wikimedia.org/wiki/File:Matterhorn_suisse.jpg" },
-  { value: "forest-sunbeams", label: "Sunbeams", theme: "Forest", credit: "Mount Rainier National Park", source: "https://commons.wikimedia.org/wiki/File:Sunbeam_through_forest,_Nov_2009._(40971ffd2f2046aea4121cc40616f9b3).JPG" },
+  { value: "italian-alps", label: "Italian Alps", theme: "Mountains", credit: "Radek Vebr, CC0", source: "https://commons.wikimedia.org/wiki/File:Alps,_Italy_(Unsplash).jpg" },
+  { value: "moraine-lake", label: "Moraine Lake", theme: "Mountains", credit: "Ezra Jeffrey, CC0", source: "https://commons.wikimedia.org/wiki/File:Snow_covered_mountain_peaks_in_Moraine_Lake_(Unsplash).jpg" },
   { value: "autumn-forest", label: "Autumn forest", theme: "Forest", credit: "Martin Vorel, CC0", source: "https://commons.wikimedia.org/wiki/File:Autumn_Forest_Wet_Bark.jpg" },
   { value: "ivy-woods", label: "Ivy woods", theme: "Forest", credit: "Melinda Pack, CC0", source: "https://commons.wikimedia.org/wiki/File:Ivy_woods_(Unsplash).jpg" },
   { value: "misty-conifers", label: "Misty conifers", theme: "Forest", credit: "Jon Flobrant, CC0", source: "https://commons.wikimedia.org/wiki/File:Misty_coniferous_forest_on_a_slope_(Unsplash).jpg" },
   { value: "beech-ferns", label: "Beech and ferns", theme: "Forest", credit: "W.carter, CC0", source: "https://commons.wikimedia.org/wiki/File:Beech_and_ferns_in_Gullmarsskogen.jpg" },
+  { value: "autumn-pines", label: "Autumn pines", theme: "Forest", credit: "Anthony Gotter, CC0", source: "https://commons.wikimedia.org/wiki/File:Autumn_forest_on_a_slope_(Unsplash).jpg" },
+  { value: "forest-road", label: "Forest road", theme: "Forest", credit: "Jake Melara, CC0", source: "https://commons.wikimedia.org/wiki/File:Road_in_a_pine_forest_(Unsplash).jpg" },
+  { value: "snowy-road", label: "Snowy forest road", theme: "Forest", credit: "George Chernilevsky", source: "https://commons.wikimedia.org/wiki/File:Forest_road_Slavne_2017_BW_G9.jpg" },
+  { value: "foggy-pines", label: "Foggy pines", theme: "Forest", credit: "Vadim Sherbakov, CC0", source: "https://commons.wikimedia.org/wiki/File:Foggy_pine_(Unsplash).jpg" },
   { value: "rialto-sunset", label: "Rialto sunset", theme: "Sea", credit: "Olympic National Park", source: "https://commons.wikimedia.org/wiki/File:Orange_sunset_sea_stack_rialto_beach_d_archuleta_2015_(23130458035).jpg" },
   { value: "rialto-waves", label: "Rialto waves", theme: "Sea", credit: "Olympic National Park", source: "https://commons.wikimedia.org/wiki/File:Waves_breaking_tides_sea_stack_ocean_rialto_beach_d_archuleta_march_06_2015_(17287769136).jpg" },
   { value: "horizon", label: "Horizon", theme: "Sea", credit: "Colin Maynard, CC0", source: "https://commons.wikimedia.org/wiki/File:Ocean_view_towards_the_pale_yellow_horizon_(Unsplash).jpg" },
@@ -59,6 +61,7 @@ export const PICTURES: BackgroundPicture[] = [
   { value: "new-york", label: "New York at dusk", theme: "Cities", credit: "srikanta H. U, CC0", source: "https://commons.wikimedia.org/wiki/File:Pink_and_purple_skyline_(Unsplash).jpg" },
   { value: "chicago", label: "Chicago at night", theme: "Cities", credit: "Pedro Lastra, CC0", source: "https://commons.wikimedia.org/wiki/File:Chicago_Lights_(Unsplash).jpg" },
   { value: "rio", label: "Rio de Janeiro", theme: "Cities", credit: "Agustin Diaz Gargiulo, CC0", source: "https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro._Unsplash_7F65HDP0-E0.jpg" },
+  { value: "paris", label: "Paris at sunset", theme: "Cities", credit: "Pedro Kümmel, CC0", source: "https://commons.wikimedia.org/wiki/File:Eiffel_Tower_sunset_skyline_(Unsplash).jpg" },
 ];
 
 
