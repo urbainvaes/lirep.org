@@ -1,60 +1,13 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>
-      try {
-        var t = localStorage.getItem("theme");
-        document.documentElement.dataset.theme =
-          t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        var p = localStorage.getItem("lirep-palette");
-        if (p === null) p = "green"; // the default, as in palette.ts
-        if (/^(grey|green|red|teal|purple)$/.test(p)) document.documentElement.dataset.palette = p;
-        var b = localStorage.getItem("lirep-background");
-        if (b === null) b = "tetons"; // the default, as in background.ts
-        if (b === "daytime") {
-          var h = new Date().getHours(); // Day and night: as background.ts's dayPhase
-          b = "arch-" + (h >= 21 || h < 5 ? "night" : h < 8 ? "dawn" : h < 17 ? "day" : "dusk");
-        }
-        if (b && (/^[a-z-]+$/.test(b) || /^https:\/\/[^\s"'()\\<>]+$/.test(b)) && b !== "none") {
-          document.documentElement.dataset.background = "";
-          document.documentElement.style.setProperty("--bg-image", 'url("' + (b[0] === "h" && b.indexOf("https://") === 0 ? b : "/backgrounds/" + b + ".webp") + '")');
-        }
-      } catch (e) {}
-    </script>
+    <!--@include head-start-->
     <meta name="description" content="A shared opening repertoire on lirep.org." />
     <title>Opening · lirep.org</title>
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#dce4dc" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#262e28" media="(prefers-color-scheme: dark)" />
-    <meta name="apple-mobile-web-app-title" content="Lirep" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <link rel="stylesheet" href="/src/style.css" />
+    <!--@include head-end-->
   </head>
   <body>
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="site-title" href="/">
-          <span class="site-icon" role="img" aria-label="lirep.org logo"></span>
-          <span class="site-name">lirep<span class="tld">.org</span></span>
-        </a>
-        <nav class="site-nav">
-          <a href="/">Studies</a>
-          <a href="/practice.html">Practice</a>
-          <a href="/tutorial.html">Tutorial</a>
-          <a href="/browse.html">Browse</a>
-          <a href="/community.html" aria-current="page">Community</a>
-          <a href="/forum.html">Forum</a>
-          <a href="/about.html">About</a>
-        </nav>
-        <div class="site-auth" id="auth-area">
-          <a class="btn btn-primary" href="/auth/login">Sign in</a>
-        </div>
-      </div>
-    </header>
+    <!--@include header current=/community.html-->
 
     <main class="site-main" id="opening-main">
       <div class="empty-state"><p>Loading…</p></div>

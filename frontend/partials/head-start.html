@@ -1,0 +1,22 @@
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        var t = localStorage.getItem("theme");
+        document.documentElement.dataset.theme =
+          t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var p = localStorage.getItem("lirep-palette");
+        if (p === null) p = "green"; // the default, as in palette.ts
+        if (/^(grey|green|red|teal|purple)$/.test(p)) document.documentElement.dataset.palette = p;
+        var b = localStorage.getItem("lirep-background");
+        if (b === null) b = "tetons"; // the default, as in background.ts
+        if (b === "daytime") {
+          var h = new Date().getHours(); // Day and night: as background.ts's dayPhase
+          b = "arch-" + (h >= 21 || h < 5 ? "night" : h < 8 ? "dawn" : h < 17 ? "day" : "dusk");
+        }
+        if (b && (/^[a-z-]+$/.test(b) || /^https:\/\/[^\s"'()\\<>]+$/.test(b)) && b !== "none") {
+          document.documentElement.dataset.background = "";
+          document.documentElement.style.setProperty("--bg-image", 'url("' + (b[0] === "h" && b.indexOf("https://") === 0 ? b : "/backgrounds/" + b + ".webp") + '")');
+        }
+      } catch (e) {}
+    </script>

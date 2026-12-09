@@ -1,13 +1,38 @@
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
-import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
+import { defineConfig, type Plugin } from "vite";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // The backend the dev server passes /api and /auth to (another one for
 // tools/browse_stats.mjs, which runs its own).
 const backend = process.env.LIREP_BACKEND ?? "http://127.0.0.1:8000";
 
+// What every page shares is written once, in partials/: a line
+// `<!--@include NAME-->` in a page stands for partials/NAME.html (the
+// start and the end of the <head>, around the page's own title and
+// description, and the site's header). `<!--@include header current=HREF-->`
+// also marks the header's link to HREF as the current page.
+function htmlPartials(): Plugin {
+  const partial = (name: string) => readFileSync(resolve(__dirname, "partials", `${name}.html`), "utf8");
+  return {
+    name: "lirep-html-partials",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) =>
+        html.replace(/^[ \t]*<!--@include ([a-z-]+)(?: current=(\S+))?-->\n/gm, (_line, name: string, current?: string) => {
+          const content = partial(name);
+          if (current === undefined) return content;
+          const link = `<a href="${current}">`;
+          if (!content.includes(link)) throw new Error(`partials/${name}.html has no link to ${current}`);
+          return content.replace(link, `<a href="${current}" aria-current="page">`);
+        }),
+    },
+  };
+}
+
 export default defineConfig({
+  plugins: [htmlPartials()],
   server: {
     host: "127.0.0.1",
     port: 5173,
