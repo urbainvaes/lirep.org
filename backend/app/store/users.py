@@ -181,7 +181,7 @@ def user_aliases() -> dict[str, str]:
 
 def delete_account(username: str) -> None:
     """Deletes a player and everything that is theirs: studies (with their
-    games and practice history), practice log, cached rating, and forum posts. A topic they
+    games and practice history), practice log, Bullet runs, cached rating, and forum posts. A topic they
     started that others replied to is kept for those replies, with its author
     and opening post replaced; without replies it is deleted."""
     with _connect() as conn:
@@ -189,6 +189,7 @@ def delete_account(username: str) -> None:
         conn.executemany("DELETE FROM study_games WHERE study_id = ?", [(i,) for i in study_ids])
         conn.execute("DELETE FROM practice_state WHERE owner = ? COLLATE NOCASE", (username,))
         conn.execute("DELETE FROM practice_log WHERE owner = ? COLLATE NOCASE", (username,))
+        conn.execute("DELETE FROM bullet_runs WHERE owner = ? COLLATE NOCASE", (username,))
         conn.execute("DELETE FROM studies WHERE owner = ? COLLATE NOCASE", (username,))
         conn.execute("DELETE FROM rating_cache WHERE username = ? COLLATE NOCASE", (username,))
 
