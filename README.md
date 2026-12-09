@@ -181,6 +181,12 @@ directory), and `deploy/deploy-mobile.sh` does the same on the server. Its
 package is [`deploy/guix/lirep/mobile.scm`](deploy/guix/lirep/mobile.scm).
 See [mobile/README.md](mobile/README.md).
 
+**Backups.** `deploy/backup-db.sh` copies the database, safely while the app
+runs, to a dated compressed file under the state directory's `backups/`, and
+keeps the last 14. It is meant for a nightly cron entry on the server (the
+line is in the script's header). The copies sit on the same disk as the
+database, so fetch them elsewhere from time to time.
+
 ## Project layout
 
 ```text
