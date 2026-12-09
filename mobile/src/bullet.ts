@@ -167,11 +167,17 @@ export async function renderBullet(app: HTMLElement, id: number, from: number | 
   });
   loadBtn.addEventListener("click", async () => {
     loadBtn.disabled = true;
-    await game.loadMissing((done, total) => {
-      loadBtn.textContent = `Loading ${done}/${total}`;
+    const failure = await game.loadMissing((done, total, resumeAt) => {
+      loadBtn.textContent = resumeAt
+        ? `Lichess asks to wait: until ${new Date(resumeAt).toLocaleTimeString()}`
+        : `Loading ${done}/${total}`;
     });
     loadBtn.disabled = false;
     showOptions();
+    if (failure) {
+      resultEl.textContent = failure;
+      resultEl.className = "session__prompt session__prompt--bad";
+    }
   });
   startBtn.addEventListener("click", () => void startRun());
   let replaced = false; // Replace prep or Add to prep, from the analysis

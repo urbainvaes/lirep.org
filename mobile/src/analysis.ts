@@ -358,7 +358,7 @@ export function openAnalysis(o: AnalysisOptions): () => void {
       try {
         data = await fetchExplorerData(chess.fen(), o.explorerSettings, o.side, { priority: "interactive" });
       } catch (err) {
-        if (at === run && tools.has("explorer")) explorerEl.innerHTML = `<p class="analysis__note">${escapeHtml(errorMessage(err) ?? "No Explorer data")}</p>`;
+        if (at === run && tools.has("explorer")) explorerEl.innerHTML = `<p class="analysis__note">${escapeHtml(`No Explorer data. ${errorMessage(err) ?? "Something went wrong; try again."}`)}</p>`;
       }
     } else if (tools.has("explorer")) {
       explorerEl.innerHTML = `<p class="analysis__note">No Explorer settings</p>`;

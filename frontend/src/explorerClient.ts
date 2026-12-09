@@ -46,6 +46,15 @@ export function errorMessage(err: unknown): string | undefined {
   return err instanceof ExplorerError ? err.message : undefined;
 }
 
+/** A request that got no answer at all: offline, or `whom` unreachable. */
+function unreachable(whom: string): ExplorerError {
+  return new ExplorerError(
+    typeof navigator !== "undefined" && navigator.onLine === false
+      ? "No internet connection."
+      : `Couldn't reach ${whom}: network problem or ${whom} down.`,
+  );
+}
+
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 // --- Lichess token --------------------------------------------------------
@@ -56,9 +65,16 @@ function lichessToken(): Promise<string> {
   tokenPromise ??= fetch("/api/lichess-token", { credentials: "same-origin" }).then(async (res) => {
     if (!res.ok) {
       tokenPromise = null;
-      throw new ExplorerError("Sign in with Lichess to see Opening Explorer data.");
+      throw new ExplorerError(
+        res.status === 401 || res.status === 403
+          ? "Sign in with Lichess to see Opening Explorer data."
+          : `Lirep's server failed (${res.status}); try again later.`,
+      );
     }
     return ((await res.json()) as { token: string }).token;
+  }, (err: unknown) => {
+    tokenPromise = null;
+    throw err instanceof ExplorerError ? err : unreachable("lirep.org");
   });
   return tokenPromise;
 }
@@ -91,7 +107,7 @@ function release(): void {
   else busy = false;
 }
 
-const rateLimitedMessage = "Lichess's Opening Explorer is rate-limiting requests; please wait a minute.";
+const rateLimitedMessage = "Too many requests: Lichess asks to wait a minute.";
 
 // A paced GET to Lichess's Explorer. Retries once after a rate-limit pause
 // (background requests only).
@@ -113,9 +129,13 @@ async function lichessGet(
       try {
         res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       } catch {
-        throw new ExplorerError("Could not reach Lichess's Opening Explorer.");
+        throw unreachable("Lichess");
       }
-      if (res.status !== 429) return await read(res);
+      if (res.status !== 429) {
+        return await read(res).catch((err: unknown) => {
+          throw err instanceof ExplorerError ? err : new ExplorerError("Lichess sent an answer that couldn't be read.");
+        });
+      }
       pausedUntil = Date.now() + RATE_LIMIT_PAUSE_MS;
     } finally {
       release();
@@ -131,7 +151,8 @@ function checkStatus(res: Response, player?: string): void {
     tokenPromise = null;
     throw new ExplorerError("Lichess refused the request; please sign out and sign in again.");
   }
-  if (!res.ok) throw new ExplorerError(`Lichess's Opening Explorer answered ${res.status}.`);
+  if (res.status >= 500) throw new ExplorerError(`Lichess's Explorer is down or overloaded (${res.status}); try again later.`);
+  if (!res.ok) throw new ExplorerError(`Lichess refused the request (${res.status}).`);
 }
 
 // The player database streams NDJSON while it indexes the player's recent
@@ -314,8 +335,13 @@ export async function fetchExplorerData(
   options: ExplorerFetchOptions = {},
 ): Promise<ExplorerData> {
   if (settings.source === "lirep" && settings.database !== "player") {
-    const res = await fetch(lirepExplorerUrl(fen, settings), { credentials: "same-origin" });
-    if (!res.ok) throw new ExplorerError("The 2016-sample Explorer is unavailable right now.");
+    let res: Response;
+    try {
+      res = await fetch(lirepExplorerUrl(fen, settings), { credentials: "same-origin" });
+    } catch {
+      throw unreachable("lirep.org");
+    }
+    if (!res.ok) throw new ExplorerError(`The 2016-sample Explorer is unavailable right now (${res.status}).`);
     return res.json();
   }
 
