@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { escapeHtml, fetchMe } from "./layout";
 
 /** What the Lirep (local) Explorer contains: Lichess's own public game
@@ -285,7 +286,7 @@ export function explorerSummary(settings: {
 
 export async function fetchExplorerDefaults(): Promise<ExplorerDefaults | null> {
   try {
-    const res = await fetch("/api/explorer-defaults", { credentials: "same-origin" });
+    const res = await api("/api/explorer-defaults");
     return res.ok ? res.json() : null;
   } catch {
     return null;

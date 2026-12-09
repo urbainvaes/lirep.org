@@ -1,3 +1,4 @@
+import { sendJson } from "./api";
 // The site's colours, chosen on the account page (Colours) and saved with
 // the account (/api/profile/preferences), like the badges' look
 // (badgePrefs.ts); this browser keeps a copy, applied at once (also by an
@@ -83,12 +84,7 @@ export function syncPalette(account: { palette?: string } | undefined): void {
  * account (false if that failed). */
 export function setPalette(value: Palette): Promise<boolean> {
   keep(value);
-  return fetch("/api/profile/preferences", {
-    method: "PUT",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ palette: value }),
-  }).then((res) => res.ok, () => false);
+  return sendJson("/api/profile/preferences", "PUT", { palette: value }).then((res) => res.ok, () => false);
 }
 
 apply(palette());

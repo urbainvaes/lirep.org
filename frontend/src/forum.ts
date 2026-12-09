@@ -1,3 +1,4 @@
+import { api, sendJson } from "./api";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 
 // The forum: a list of topics (forum.html), or one topic and its posts
@@ -177,16 +178,11 @@ function renderList(main: HTMLElement, topics: TopicSummary[], category: Categor
     submit.disabled = true;
     status.textContent = "";
     try {
-      const res = await fetch("/api/forum/topics", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const res = await sendJson("/api/forum/topics", "POST", {
           category: (document.getElementById("topic-category") as HTMLSelectElement).value,
           title: titleEl.value,
           body: (document.getElementById("topic-body") as HTMLTextAreaElement).value,
-        }),
-      });
+        });
       if (!res.ok) throw new Error(await errorText(res));
       const { id } = await res.json();
       window.location.href = `/forum.html?topic=${id}`;
@@ -242,7 +238,7 @@ function renderTopic(main: HTMLElement, topic: Topic, signedIn: boolean, reload:
       const first = btn.dataset.first === "true";
       if (!window.confirm(first ? "Delete this topic and all its replies?" : "Delete this post?")) return;
       btn.disabled = true;
-      const res = await fetch(`/api/forum/posts/${btn.dataset.post}`, { method: "DELETE", credentials: "same-origin" });
+      const res = await api(`/api/forum/posts/${btn.dataset.post}`, { method: "DELETE" });
       if (!res.ok) {
         btn.disabled = false;
         window.alert(await errorText(res));
@@ -261,12 +257,7 @@ function renderTopic(main: HTMLElement, topic: Topic, signedIn: boolean, reload:
     submit.disabled = true;
     status.textContent = "";
     try {
-      const res = await fetch(`/api/forum/topics/${topic.id}/posts`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body: (document.getElementById("reply-body") as HTMLTextAreaElement).value }),
-      });
+      const res = await sendJson(`/api/forum/topics/${topic.id}/posts`, "POST", { body: (document.getElementById("reply-body") as HTMLTextAreaElement).value });
       if (!res.ok) throw new Error(await errorText(res));
       reload();
     } catch (err) {
@@ -291,7 +282,7 @@ async function init(): Promise<void> {
   async function load(): Promise<void> {
     try {
       if (topicId) {
-        const res = await fetch(`/api/forum/topics/${topicId}`, { credentials: "same-origin" });
+        const res = await api(`/api/forum/topics/${topicId}`);
         if (res.status === 404) {
           main!.innerHTML = `<div class="empty-state"><p>This topic doesn't exist (or was deleted).</p><a class="btn btn-secondary" href="/forum.html">Forum</a></div>`;
           return;
@@ -301,7 +292,7 @@ async function init(): Promise<void> {
         document.title = `${topic.title} · Forum · lirep.org`;
         renderTopic(main!, topic, me.authenticated, () => void load());
       } else {
-        const res = await fetch(`/api/forum/topics${category ? `?category=${category}` : ""}`, { credentials: "same-origin" });
+        const res = await api(`/api/forum/topics${category ? `?category=${category}` : ""}`);
         if (!res.ok) throw new Error(String(res.status));
         renderList(main!, await res.json(), category, me.authenticated);
       }

@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { LEAF_VALUE_LABELS, LIREP_DATASET, type LeafValue } from "./explorer";
 import { applyBoardTheme } from "./board";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
@@ -334,7 +335,7 @@ function renderTopPlayers(top: TopPlayers): string {
 // Loaded after the rest of the page: the ratings come from Lichess.
 async function loadTopPlayers(container: HTMLElement): Promise<void> {
   try {
-    const res = await fetch("/api/community/top-players", { credentials: "same-origin" });
+    const res = await api("/api/community/top-players");
     if (!res.ok) throw new Error(String(res.status));
     container.innerHTML = renderTopPlayers(await res.json());
   } catch {
@@ -425,10 +426,7 @@ function render(
       button.addEventListener("click", async () => {
         button.disabled = true;
         try {
-          const res = await fetch(`/api/community/import/${button.dataset.import}`, {
-            method: "POST",
-            credentials: "same-origin",
-          });
+          const res = await api(`/api/community/import/${button.dataset.import}`, { method: "POST" });
           if (!res.ok) throw new Error(String(res.status));
           const study = await res.json();
           message.hidden = false;
@@ -452,8 +450,8 @@ function render(
     switchButtons.forEach((b) => (b.disabled = true));
     try {
       const [res, evalRes] = await Promise.all([
-        fetch(`/api/community/openings?source=${wantedSource}`, { credentials: "same-origin" }),
-        fetch(`/api/community/openings-by-eval?source=${wantedSource}`, { credentials: "same-origin" }),
+        api(`/api/community/openings?source=${wantedSource}`),
+        api(`/api/community/openings-by-eval?source=${wantedSource}`),
       ]);
       if (!res.ok || !evalRes.ok) throw new Error(String(res.ok ? evalRes.status : res.status));
       const fresh: Opening[] = await res.json();
@@ -502,9 +500,9 @@ async function init(): Promise<void> {
 
   try {
     const [summaryRes, openingsRes, evalRes] = await Promise.all([
-      fetch("/api/community/summary", { credentials: "same-origin" }),
-      fetch("/api/community/openings", { credentials: "same-origin" }),
-      fetch("/api/community/openings-by-eval", { credentials: "same-origin" }),
+      api("/api/community/summary"),
+      api("/api/community/openings"),
+      api("/api/community/openings-by-eval"),
     ]);
     if (!summaryRes.ok || !openingsRes.ok || !evalRes.ok) throw new Error("request failed");
     render(main, await summaryRes.json(), await openingsRes.json(), await evalRes.json(), me.authenticated);

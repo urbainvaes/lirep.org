@@ -4,6 +4,7 @@
 // Its Explorer answers can be read by anyone signed in.
 // Requests are batched: what is asked or saved within a moment goes in one.
 
+import { api, sendJson } from "./api";
 import type { ExplorerData } from "./explorer";
 
 const BATCH_MS = 20;
@@ -12,7 +13,7 @@ const MAX_BATCH = 500; // cache.py's MAX_BATCH
 let mePromise: Promise<{ authenticated?: boolean; serverCache?: boolean }> | null = null;
 
 function me(): Promise<{ authenticated?: boolean; serverCache?: boolean }> {
-  mePromise ??= fetch("/api/me", { credentials: "same-origin" })
+  mePromise ??= api("/api/me")
     .then((res) => (res.ok ? res.json() : {}))
     .catch(() => ({}));
   return mePromise;
@@ -54,12 +55,7 @@ function batcher<T, R>(send: (items: T[]) => Promise<(R | undefined)[]>): (item:
 }
 
 async function post(url: string, method: "POST" | "PUT", body: unknown): Promise<unknown> {
-  const res = await fetch(url, {
-    method,
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const res = await sendJson(url, method, body);
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }

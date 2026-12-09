@@ -18,6 +18,7 @@
 // once, in random order, before any repeats; the cycle is kept per study).
 // A failed run is retried on the same line whatever the choice.
 
+import { sendJson } from "./api";
 import type { Api } from "@lichess-org/chessground/api";
 import type { Key } from "@lichess-org/chessground/types";
 import { Chess } from "chess.js";
@@ -475,12 +476,7 @@ export class BulletGame {
       return;
     }
     try {
-      const res = await fetch(`/api/studies/${this.study.id}/bullet/runs`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify(run),
-      });
+      const res = await sendJson(`/api/studies/${this.study.id}/bullet/runs`, "POST", run);
       if (res.ok) this.cb.onStats?.((await res.json()) as BulletStats);
     } catch {
       // The run just isn't counted.

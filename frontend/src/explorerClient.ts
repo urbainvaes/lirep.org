@@ -9,6 +9,7 @@
 // RATE_LIMIT_PAUSE_MS, as Lichess's API guidelines ask. Responses are cached
 // in IndexedDB (see doc/explorer-cache.md).
 
+import { api, ApiError } from "./api";
 import { LEGACY_MIN_RATING, lirepExplorerUrl, type ExplorerData, type ExplorerSettings } from "./explorer";
 import { serverCacheEnabled, serverExplorerGet, serverExplorerReadable, serverExplorerSet } from "./serverCache";
 
@@ -46,12 +47,12 @@ export function errorMessage(err: unknown): string | undefined {
   return err instanceof ExplorerError ? err.message : undefined;
 }
 
-/** A request that got no answer at all: offline, or `whom` unreachable. */
-function unreachable(whom: string): ExplorerError {
+/** A request to Lichess that got no answer at all. */
+function lichessUnreachable(): ExplorerError {
   return new ExplorerError(
     typeof navigator !== "undefined" && navigator.onLine === false
       ? "No internet connection."
-      : `Couldn't reach ${whom}: network problem or ${whom} down.`,
+      : "Couldn't reach Lichess: network problem or Lichess down.",
   );
 }
 
@@ -62,7 +63,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 let tokenPromise: Promise<string> | null = null;
 
 function lichessToken(): Promise<string> {
-  tokenPromise ??= fetch("/api/lichess-token", { credentials: "same-origin" }).then(async (res) => {
+  tokenPromise ??= api("/api/lichess-token").then(async (res) => {
     if (!res.ok) {
       tokenPromise = null;
       throw new ExplorerError(
@@ -73,8 +74,9 @@ function lichessToken(): Promise<string> {
     }
     return ((await res.json()) as { token: string }).token;
   }, (err: unknown) => {
+    // No answer from Lirep's server: the request's own reason.
     tokenPromise = null;
-    throw err instanceof ExplorerError ? err : unreachable("lirep.org");
+    throw new ExplorerError(err instanceof ApiError ? err.message : "Couldn't ask Lirep's server.");
   });
   return tokenPromise;
 }
@@ -129,7 +131,7 @@ async function lichessGet(
       try {
         res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       } catch {
-        throw unreachable("Lichess");
+        throw lichessUnreachable();
       }
       if (res.status !== 429) {
         return await read(res).catch((err: unknown) => {
@@ -335,12 +337,9 @@ export async function fetchExplorerData(
   options: ExplorerFetchOptions = {},
 ): Promise<ExplorerData> {
   if (settings.source === "lirep" && settings.database !== "player") {
-    let res: Response;
-    try {
-      res = await fetch(lirepExplorerUrl(fen, settings), { credentials: "same-origin" });
-    } catch {
-      throw unreachable("lirep.org");
-    }
+    const res = await api(lirepExplorerUrl(fen, settings)).catch((err: unknown) => {
+      throw new ExplorerError(err instanceof ApiError ? err.message : "Couldn't ask Lirep's server.");
+    });
     if (!res.ok) throw new ExplorerError(`The 2016-sample Explorer is unavailable right now (${res.status}).`);
     return res.json();
   }

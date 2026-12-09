@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { Chessground } from "@lichess-org/chessground";
 import type { Api } from "@lichess-org/chessground/api";
 import type { Color, Dests, Key } from "@lichess-org/chessground/types";
@@ -248,7 +249,7 @@ export async function applyBoardTheme(): Promise<void> {
     // Blocked storage or a bad entry: wait for the server's.
   }
   try {
-    const res = await fetch("/api/board-theme", { credentials: "same-origin" });
+    const res = await api("/api/board-theme");
     if (!res.ok) return;
     const { theme, pieceSet } = await res.json();
     const current = JSON.stringify({ theme, pieceSet });

@@ -1,3 +1,4 @@
+import { api, sendJson } from "./api";
 import Sortable from "sortablejs";
 import { escapeHtml } from "./layout";
 import { playSans, type MiniBoard } from "./miniBoard";
@@ -385,12 +386,7 @@ export function bindStudyDuplicate(
     const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
     submit.disabled = true;
     try {
-      const res = await fetch(`/api/studies/${id}/duplicate`, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
-      });
+      const res = await sendJson(`/api/studies/${id}/duplicate`, "POST", { name });
       if (!res.ok) throw new Error("Duplicate failed");
       // The copy as the server returns it, with its tree: as a card, it
       // has the original's size and opening line.
@@ -436,12 +432,7 @@ export function bindStudyReorder(root: HTMLElement, studies: StudyCardData[], re
     if (next.every((study, i) => study === previous[i])) return;
     studies.splice(0, studies.length, ...next);
     try {
-      const res = await fetch("/api/studies/order", {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids: next.map((study) => study.id) }),
-      });
+      const res = await sendJson("/api/studies/order", "PUT", { ids: next.map((study) => study.id) });
       if (!res.ok) throw new Error(String(res.status));
     } catch {
       studies.splice(0, studies.length, ...previous);
@@ -485,12 +476,7 @@ export function bindStudyReorder(root: HTMLElement, studies: StudyCardData[], re
 /** Archives or restores a study; false if the server refused. */
 export async function setArchived(study: StudyCardData, archived: boolean): Promise<boolean> {
   try {
-    const res = await fetch(`/api/studies/${study.id}/archived`, {
-      method: "PUT",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ archived }),
-    });
+    const res = await sendJson(`/api/studies/${study.id}/archived`, "PUT", { archived });
     if (!res.ok) return false;
     study.archived = archived;
     return true;
@@ -541,7 +527,7 @@ export function bindStudyDelete(
     if (index < 0 || !window.confirm(`Delete "${studies[index].name}" for good? This cannot be undone.`)) return;
     button.disabled = true;
     try {
-      const res = await fetch(`/api/studies/${id}`, { method: "DELETE", credentials: "same-origin" });
+      const res = await api(`/api/studies/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Delete failed");
       studies.splice(index, 1);
       rerender();

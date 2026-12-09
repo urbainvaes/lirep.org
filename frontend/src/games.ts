@@ -1,3 +1,4 @@
+import { api, sendJson } from "./api";
 import Sortable from "sortablejs";
 
 import { applyBoardTheme } from "./board";
@@ -113,12 +114,9 @@ function lichessHref(p: ParsedGame, side: "white" | "black"): string {
   return `https://lichess.org/analysis/standard/${p.startFen.replace(/ /g, "_")}${side === "black" ? "?color=black" : ""}`;
 }
 
-async function api(url: string, method = "GET", body?: unknown): Promise<Response> {
-  const res = await fetch(url, {
-    method,
-    credentials: "same-origin",
-    ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-  });
+/** A request that must succeed: refused, it throws what the server says. */
+async function request(url: string, method: "GET" | "POST" | "PUT" | "DELETE" = "GET", body?: unknown): Promise<Response> {
+  const res = await (body === undefined ? api(url, { method }) : sendJson(url, method as "POST" | "PUT" | "DELETE", body));
   if (!res.ok) {
     const detail = await res.json().then((b) => b.detail, () => null);
     throw new Error(typeof detail === "string" ? detail : `Request failed (${res.status}).`);
@@ -229,7 +227,7 @@ function renderList(main: HTMLElement, study: StudyInfo, initial: GamesData, sha
 
   async function saveLayout(next: Layout, loose: number[] = looseIds()): Promise<void> {
     try {
-      const res = await api(`/api/studies/${study.id}/games-layout`, "PUT", {
+      const res = await request(`/api/studies/${study.id}/games-layout`, "PUT", {
         sections: [{ name: "", gameIds: loose }, ...next],
       });
       data = await res.json();
@@ -410,7 +408,7 @@ function renderList(main: HTMLElement, study: StudyInfo, initial: GamesData, sha
       const title = gameTitle(parsedGame(game)?.headers ?? {});
       if (!window.confirm(`Delete ${title}? This cannot be undone.`)) return;
       try {
-        await api(`/api/studies/${study.id}/games/${game.id}`, "DELETE");
+        await request(`/api/studies/${study.id}/games/${game.id}`, "DELETE");
       } catch (err) {
         window.alert(err instanceof Error ? err.message : "Could not delete the game.");
         return;
@@ -557,8 +555,8 @@ function renderList(main: HTMLElement, study: StudyInfo, initial: GamesData, sha
         return;
       }
       try {
-        await api(`/api/studies/${study.id}/games`, "POST", { section, games: valid.map((pgn) => ({ pgn })) });
-        data = await (await api(`/api/studies/${study.id}/games`)).json();
+        await request(`/api/studies/${study.id}/games`, "POST", { section, games: valid.map((pgn) => ({ pgn })) });
+        data = await (await request(`/api/studies/${study.id}/games`)).json();
         textEl.value = "";
         newSectionInput.value = "";
         sectionSelect.value = section;
@@ -722,7 +720,7 @@ function renderGame(main: HTMLElement, study: StudyInfo, data: GamesData, game: 
     saveTimer = null;
     try {
       const pgn = pgnWithComments(game.pgn, plies.map((id) => tree.nodes[id].comment));
-      await api(`/api/studies/${study.id}/games/${game.id}/pgn`, "PUT", { pgn });
+      await request(`/api/studies/${study.id}/games/${game.id}/pgn`, "PUT", { pgn });
       game.pgn = pgn;
       game.comment = "";
       status.textContent = "Saved";
@@ -768,7 +766,7 @@ function renderGame(main: HTMLElement, study: StudyInfo, data: GamesData, game: 
     }));
     next.find((s) => s.name === target)?.gameIds.push(game.id);
     try {
-      await api(`/api/studies/${study.id}/games-layout`, "PUT", { sections: next });
+      await request(`/api/studies/${study.id}/games-layout`, "PUT", { sections: next });
       game.section = target;
       status.textContent = target ? `Moved to ${target}` : "Moved out of its section";
     } catch (err) {
@@ -778,7 +776,7 @@ function renderGame(main: HTMLElement, study: StudyInfo, data: GamesData, game: 
   document.getElementById("game-delete")!.addEventListener("click", async () => {
     if (!window.confirm(`Delete ${gameTitle(headers)}? This cannot be undone.`)) return;
     try {
-      await api(`/api/studies/${study.id}/games/${game.id}`, "DELETE");
+      await request(`/api/studies/${study.id}/games/${game.id}`, "DELETE");
       window.location.href = back;
     } catch (err) {
       status.textContent = err instanceof Error ? err.message : "Could not delete the game.";
@@ -803,8 +801,8 @@ async function init(): Promise<void> {
   const base = isShared ? `/api/community/studies/${id}` : `/api/studies/${id}`;
   try {
     const [studyRes, gamesRes] = await Promise.all([
-      fetch(base, { credentials: "same-origin" }),
-      fetch(`${base}/games`, { credentials: "same-origin" }),
+      api(base),
+      api(`${base}/games`),
       applyBoardTheme(),
     ]);
     if (studyRes.status === 404 || gamesRes.status === 404 || !id) {

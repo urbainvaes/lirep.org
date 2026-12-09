@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { applyBoardTheme } from "./board";
 import { DEFAULT_EXPLORER_SETTINGS, type ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
@@ -76,10 +77,7 @@ async function loadStudy(opening: BrowseOpening): Promise<ImportedStudy> {
  * were calculated with and the stats themselves (the server's copy of the
  * openings, backend/app/data/browse-openings.json); returns its id. */
 async function importOpening(opening: BrowseOpening): Promise<number> {
-  const res = await fetch(`/api/browse/${encodeURIComponent(opening.slug)}/import`, {
-    method: "POST",
-    credentials: "same-origin",
-  });
+  const res = await api(`/api/browse/${encodeURIComponent(opening.slug)}/import`, { method: "POST" });
   if (!res.ok) throw new Error(String(res.status));
   return (await res.json()).id;
 }

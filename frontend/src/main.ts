@@ -1,3 +1,4 @@
+import { api, sendJson } from "./api";
 import { bindZoom, renderLanding } from "./landing";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { studyFromFile } from "./studyFile";
@@ -76,12 +77,7 @@ function bindStudyImport(root: HTMLElement): void {
     status.textContent = "Importing…";
     try {
       const { games, ...study } = studyFromFile(await file.text());
-      const res = await fetch("/api/studies", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(study),
-      });
+      const res = await sendJson("/api/studies", "POST", study);
       if (!res.ok) {
         if (res.status === 401) throw new Error("Your session has expired. Please sign in again.");
         const detail = await res.json().then((body) => body.detail, () => null);
@@ -92,12 +88,7 @@ function bindStudyImport(root: HTMLElement): void {
       // created where its first game appears).
       const sections = [...new Set(games.map((g) => g.section))];
       for (const section of sections) {
-        const gamesRes = await fetch(`/api/studies/${created.id}/games`, {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ section, games: games.filter((g) => g.section === section).map(({ pgn, comment }) => ({ pgn, comment: comment ?? "" })) }),
-        });
+        const gamesRes = await sendJson(`/api/studies/${created.id}/games`, "POST", { section, games: games.filter((g) => g.section === section).map(({ pgn, comment }) => ({ pgn, comment: comment ?? "" })) });
         if (!gamesRes.ok) throw new Error(`The study was created, but its games in "${section}" could not be added.`);
       }
       window.location.href = `/study.html?id=${created.id}`;
@@ -123,7 +114,7 @@ async function init(): Promise<void> {
 
   let studies: StudyCardData[] = [];
   try {
-    const res = await fetch("/api/studies", { credentials: "same-origin" });
+    const res = await api("/api/studies");
     if (res.ok) studies = await res.json();
   } catch {
     // Keep the new-study action available if loading fails.

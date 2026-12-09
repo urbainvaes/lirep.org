@@ -1,3 +1,4 @@
+import { api } from "./api";
 import "./theme";
 import { syncBadgePrefs } from "./badgePrefs";
 import { syncBackground } from "./background";
@@ -38,7 +39,7 @@ export async function fetchMe(): Promise<MeResponse> {
   }
 
   try {
-    const res = await fetch("/api/me", { credentials: "same-origin" });
+    const res = await api("/api/me");
     const data: MeResponse = await res.json();
     syncBadgePrefs(data.preferences);
     syncPalette(data.preferences);
@@ -76,10 +77,11 @@ export function renderAuthArea(data: MeResponse): void {
   }
 }
 
-export function renderSignedOut(container: HTMLElement): void {
+/** In place of a page that needs an account: `what` it is for, and Sign in. */
+export function renderSignedOut(container: HTMLElement, what = "use Studies, Stats, and Practice"): void {
   container.innerHTML = `
     <div class="empty-state">
-      <p>Sign in with your Lichess account to use Studies, Stats, and Practice.</p>
+      <p>Sign in with your Lichess account to ${what}.</p>
       <a class="btn btn-primary" href="/auth/login">Sign in</a>
     </div>
   `;

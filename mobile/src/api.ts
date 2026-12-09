@@ -1,6 +1,7 @@
 // The backend's API, as the website uses it (backend/app): same origin,
 // the same session cookie.
 
+import type { PracticeSummary } from "@web/api";
 import type { BulletStats } from "@web/bulletStats";
 import type { ExplorerSettings } from "@web/explorer";
 import { addMove, deleteSubtree, type StudyTree } from "@web/tree";
@@ -47,13 +48,7 @@ export interface Study {
   broken?: string;
 }
 
-export interface PracticeSummary {
-  totalItems: number;
-  dueCount: number;
-  newCount: number;
-  aggregateKnowledge: number | null;
-  bullet?: BulletStats;
-}
+export type { PracticeSummary };
 
 export interface Attempt {
   streak?: number;

@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 
 interface Player {
@@ -63,7 +64,7 @@ async function init(): Promise<void> {
   if (!main) return;
 
   try {
-    const res = await fetch("/api/community/players", { credentials: "same-origin" });
+    const res = await api("/api/community/players");
     if (!res.ok) throw new Error("request failed");
     render(main, await res.json());
   } catch {

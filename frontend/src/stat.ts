@@ -1,3 +1,4 @@
+import { api, sendJson, studyIdFromUrl, fetchStudy, practiceSummaries } from "./api";
 import { Chart } from "chart.js/auto";
 import { Chess } from "chess.js";
 
@@ -109,16 +110,9 @@ interface Study {
   movesFingerprint: string;
 }
 
-interface PracticeSummary {
-  aggregateKnowledge: number | null;
-}
-
 async function loadPracticeKnowledge(studyId: number): Promise<number | null> {
   try {
-    const res = await fetch("/api/practice/summary", { credentials: "same-origin" });
-    if (!res.ok) return null;
-    const summaries: Record<string, PracticeSummary> = await res.json();
-    return summaries[String(studyId)]?.aggregateKnowledge ?? null;
+    return (await practiceSummaries())[String(studyId)]?.aggregateKnowledge ?? null;
   } catch {
     return null;
   }
@@ -210,16 +204,6 @@ export async function expectedEvaluation(
     },
   );
   return evalCp ?? 0;
-}
-
-function getStudyId(): number | null {
-  const id = new URLSearchParams(window.location.search).get("id");
-  return id ? Number(id) : null;
-}
-
-async function loadStudy(id: number): Promise<Study | null> {
-  const res = await fetch(`/api/studies/${id}`, { credentials: "same-origin" });
-  return res.ok ? res.json() : null;
 }
 
 function formatDate(iso: string): string {
@@ -466,7 +450,7 @@ async function leaderboardStatus(study: Study): Promise<{ score: string; evaluat
     return { score: stats?.winProbability !== undefined ? text : "", evaluation: stats?.evalCp !== undefined ? text : "" };
   }
   const fetchBoard = async (url: string): Promise<LeaderboardEntry[]> => {
-    const res = await fetch(url, { credentials: "same-origin" });
+    const res = await api(url);
     return res.ok ? res.json() : [];
   };
   // Each result is ranked among scores from the same Explorer: Lichess's, or
@@ -772,12 +756,7 @@ function renderPage(
   });
 
   async function saveSettings(settings: ExplorerSettings): Promise<Study> {
-    const res = await fetch(`/api/studies/${study.id}/explorer-settings`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify(settings),
-    });
+    const res = await sendJson(`/api/studies/${study.id}/explorer-settings`, "PUT", settings);
     if (!res.ok) throw new Error("Could not save the settings");
     return res.json();
   }
@@ -912,11 +891,7 @@ function renderPage(
       (engine as Engine | null)?.terminate();
     }
     label.textContent = "Saving…";
-    const res = await fetch(`/api/studies/${current.id}/expected-score`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({
+    const res = await sendJson(`/api/studies/${current.id}/expected-score`, "POST", {
         movesFingerprint: current.movesFingerprint,
         side: current.side,
         score: result.score,
@@ -930,8 +905,7 @@ function renderPage(
         leafGames: leaf === "explorer-stockfish" ? MIN_LEAF_GAMES : null,
         depth: leaf === "explorer" ? null : depth,
         explorerSettings: settings,
-      }),
-    });
+      });
     if (res.status === 409) throw new Error("Study changed. Reload the page and recalculate stats.");
     if (!res.ok) throw new Error("Could not save the expected score");
     return res.json();
@@ -964,15 +938,10 @@ function renderPage(
     label.textContent = "Weighting Explorer replies…";
     const evalCp = await expectedEvaluation(current.tree, startNodeId, current.side, settings, positions, explorerCache);
     const evalMisses = [...positions.values()].filter((cp) => cp === null).length;
-    const res = await fetch(`/api/studies/${current.id}/expected-eval`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({
+    const res = await sendJson(`/api/studies/${current.id}/expected-eval`, "POST", {
         movesFingerprint: current.movesFingerprint, side: current.side,
         evalCp, evalMisses, depth, explorerSettings: settings, method: EVAL_METHOD,
-      }),
-    });
+      });
     if (res.status === 409) throw new Error("Study changed. Reload the page and recalculate stats.");
     if (!res.ok) throw new Error("Could not save expected evaluation");
     lastEvalRun = { required, computed };
@@ -1049,9 +1018,9 @@ async function init(): Promise<void> {
     return;
   }
 
-  const studyId = getStudyId();
+  const studyId = studyIdFromUrl();
   const [study, explorerDefaults, knowledge] = await Promise.all([
-    studyId ? loadStudy(studyId) : Promise.resolve(null),
+    studyId ? fetchStudy<Study>(studyId) : Promise.resolve(null),
     fetchExplorerDefaults(),
     studyId ? loadPracticeKnowledge(studyId) : Promise.resolve(null),
   ]);

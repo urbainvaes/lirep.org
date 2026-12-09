@@ -10,6 +10,7 @@
 // Applied as <html data-badge-shine data-badge-icons>; badgePrefs.css does
 // the rest.
 
+import { sendJson } from "./api";
 import "./badgePrefs.css";
 
 export type BadgeShine = "vivid" | "subtle" | "flat";
@@ -91,12 +92,7 @@ export function syncBadgePrefs(account: { badgeShine?: string; badgeIcons?: stri
 }
 
 function saveToAccount(prefs: { shine?: BadgeShine; icons?: BadgeIcons }): Promise<boolean> {
-  return fetch("/api/profile/preferences", {
-    method: "PUT",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ badgeShine: prefs.shine, badgeIcons: prefs.icons }),
-  }).then((res) => res.ok, () => false);
+  return sendJson("/api/profile/preferences", "PUT", { badgeShine: prefs.shine, badgeIcons: prefs.icons }).then((res) => res.ok, () => false);
 }
 
 /** A choice on the account page: applied at once, and saved with the

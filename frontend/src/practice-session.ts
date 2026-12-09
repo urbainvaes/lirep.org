@@ -1,3 +1,4 @@
+import { api, sendJson, studyIdFromUrl } from "./api";
 import type { Api } from "@lichess-org/chessground/api";
 import type { Color, Key } from "@lichess-org/chessground/types";
 import { Chess } from "chess.js";
@@ -10,7 +11,7 @@ import { byShare, figureHtml, lineShares, setFigure } from "./lineShares";
 import { NATURE_SOUNDS_BUTTON_HTML, startNatureSounds } from "./natureSounds";
 import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
-import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
+import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
 import { buildSteps, PRACTICE_ANIMATION_MS, type Step } from "./practiceSteps";
 import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, numberedLine, pathTo, positionAt, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
 
@@ -49,13 +50,8 @@ function uciToSan(chess: Chess, uci: string): string {
   return move ? move.san : uci;
 }
 
-function getStudyId(): number | null {
-  const id = new URLSearchParams(window.location.search).get("id");
-  return id ? Number(id) : null;
-}
-
 async function loadStudy(id: number): Promise<Study | null> {
-  const res = await fetch(`/api/studies/${id}`, { credentials: "same-origin" });
+  const res = await api(`/api/studies/${id}`);
   // Only a real 404 means "no such study" — any other failure (expired
   // session, a 500) is a transient error, not an empty state, so it's
   // thrown instead and caught by init()'s try/catch with its own message.
@@ -151,7 +147,7 @@ async function fillLineStats(menu: HTMLElement, study: Study, levels: number[]):
   const lines = mainLines(study.tree, at);
   const head = levels.length === 1 ? null : at;
   const known = async (from: number | null): Promise<number | null> => {
-    const res = await fetch(`/api/studies/${study.id}/practice/knowledge${from === null ? "" : `?from=${from}`}`, { credentials: "same-origin" }).catch(() => null);
+    const res = await api(`/api/studies/${study.id}/practice/knowledge${from === null ? "" : `?from=${from}`}`).catch(() => null);
     const k = res?.ok ? (await res.json()).knowledge : null;
     return typeof k === "number" ? k : null;
   };
@@ -226,41 +222,27 @@ function variationTagHtml(tree: StudyTree): string {
 
 async function loadQueue(id: number): Promise<Queue> {
   const from = variationFrom === null ? "" : `?from=${variationFrom}`;
-  const res = await fetch(`/api/studies/${id}/practice/queue${from}`, { credentials: "same-origin" });
+  const res = await api(`/api/studies/${id}/practice/queue${from}`);
   if (!res.ok) throw new Error(`failed to load practice queue (${res.status})`);
   const data = await res.json();
   return { nodeIds: data.nodeIds as number[], optional: Boolean(data.optional) };
 }
 
 async function recordAttempt(studyId: number, nodeId: number, correct: boolean): Promise<AttemptResult | null> {
-  const res = await fetch(`/api/studies/${studyId}/practice/attempt`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "same-origin",
-    body: JSON.stringify({ nodeId, correct }),
-  });
+  const res = await sendJson(`/api/studies/${studyId}/practice/attempt`, "POST", { nodeId, correct });
   return res.ok ? res.json() : null;
 }
 
 /** The knowledge shown: the study's, or, practising a line, the line's. */
 async function loadAggregateKnowledge(studyId: number): Promise<number | null> {
   if (variationFrom !== null) {
-    const res = await fetch(`/api/studies/${studyId}/practice/knowledge?from=${variationFrom}`, { credentials: "same-origin" });
+    const res = await api(`/api/studies/${studyId}/practice/knowledge?from=${variationFrom}`);
     return res.ok ? ((await res.json()).knowledge ?? null) : null;
   }
-  const res = await fetch("/api/practice/summary", { credentials: "same-origin" });
+  const res = await api("/api/practice/summary");
   if (!res.ok) return null;
   const summaries = await res.json();
   return summaries[String(studyId)]?.aggregateKnowledge ?? null;
-}
-
-function renderSignedOut(main: HTMLElement): void {
-  main.innerHTML = `
-    <div class="empty-state">
-      <p>Sign in with your Lichess account to practice.</p>
-      <a class="btn btn-primary" href="/auth/login">Sign in</a>
-    </div>
-  `;
 }
 
 function renderSession(main: HTMLElement, study: Study, startNodeId: number, initialSteps: Step[], initialOptional: boolean): void {
@@ -754,11 +736,11 @@ async function init(): Promise<void> {
   if (!main) return;
 
   if (!me.authenticated) {
-    renderSignedOut(main);
+    renderSignedOut(main, "practice");
     return;
   }
 
-  const studyId = getStudyId();
+  const studyId = studyIdFromUrl();
   if (!studyId) {
     main.innerHTML = `<div class="empty-state"><p>Study not found.</p></div>`;
     return;
@@ -772,7 +754,7 @@ async function init(): Promise<void> {
       const [loaded, , summaryRes] = await Promise.all([
         loadStudy(studyId),
         applyBoardTheme(),
-        fetch("/api/practice/summary", { credentials: "same-origin" }),
+        api("/api/practice/summary"),
       ]);
       study = loaded;
       if (summaryRes.ok) stats = (await summaryRes.json())[String(studyId)]?.bullet ?? null;

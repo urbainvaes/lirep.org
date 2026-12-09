@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { ratedCount, ratingGridHtml, type Ratings } from "./ratings";
 
@@ -99,7 +100,7 @@ async function init(): Promise<void> {
     return;
   }
   try {
-    const res = await fetch(`/api/community/players/${encodeURIComponent(username)}`, { credentials: "same-origin" });
+    const res = await api(`/api/community/players/${encodeURIComponent(username)}`);
     if (res.status === 404) {
       main.innerHTML = `<div class="empty-state"><p>${escapeHtml(username)} is not on Lirep.</p><a class="btn btn-secondary" href="https://lichess.org/@/${encodeURIComponent(username)}" target="_blank" rel="noopener noreferrer">View on Lichess</a></div>`;
       return;

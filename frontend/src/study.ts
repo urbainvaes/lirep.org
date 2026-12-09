@@ -1,8 +1,9 @@
+import { api, sendJson, studyIdFromUrl, fetchStudy } from "./api";
 import type { Api } from "@lichess-org/chessground/api";
 import type { Key } from "@lichess-org/chessground/types";
 import { Chess, type Move } from "chess.js";
 
-import { applyLichessBoardTheme, computeDests, createBoard, formatMoves, playMoveSound, playTreeMoveSound, toColor } from "./board";
+import { applyBoardTheme, computeDests, createBoard, formatMoves, playMoveSound, playTreeMoveSound, toColor } from "./board";
 import {
   boardColumnHtml,
   describeStartPoint,
@@ -54,7 +55,7 @@ import { MOVE_LEVELS, Suggester, type Suggestion } from "./suggest";
 import { cachedExplorerData, errorMessage, fetchExplorerData, hasExplorerData } from "./explorerClient";
 import { materialBalance, materialHtml } from "./material";
 import { downloadStudyFile } from "./studyFile";
-import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
+import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
 import { brokenStudyHtml } from "./studyCard";
 import {
   addMove,
@@ -111,19 +112,9 @@ function sidePawn(side: "white" | "black"): HTMLElement {
   return pawn;
 }
 
-function getStudyId(): number | null {
-  const id = new URLSearchParams(window.location.search).get("id");
-  return id ? Number(id) : null;
-}
-
 function getNewStudySide(): "white" | "black" {
   const params = new URLSearchParams(window.location.search);
   return params.get("side") === "black" ? "black" : "white";
-}
-
-async function loadStudy(id: number): Promise<Study | null> {
-  const res = await fetch(`/api/studies/${id}`, { credentials: "same-origin" });
-  return res.ok ? res.json() : null;
 }
 
 async function saveStudy(
@@ -134,33 +125,8 @@ async function saveStudy(
   side: "white" | "black",
   startNodeId: number | null,
 ): Promise<Study | null> {
-  const res = await fetch(id ? `/api/studies/${id}` : "/api/studies", {
-    method: id ? "PUT" : "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "same-origin",
-    body: JSON.stringify({ name, tree, explorerSettings, side, startNodeId }),
-  });
+  const res = await sendJson(id ? `/api/studies/${id}` : "/api/studies", id ? "PUT" : "POST", { name, tree, explorerSettings, side, startNodeId });
   return res.ok ? res.json() : null;
-}
-
-async function applyBoardTheme(): Promise<void> {
-  try {
-    const res = await fetch("/api/board-theme", { credentials: "same-origin" });
-    if (!res.ok) return;
-    const { theme, pieceSet } = await res.json();
-    applyLichessBoardTheme(theme, pieceSet);
-  } catch {
-    // Network error / backend not running: chessground's bundled default look stays.
-  }
-}
-
-function renderSignedOut(main: HTMLElement): void {
-  main.innerHTML = `
-    <div class="empty-state">
-      <p>Sign in with your Lichess account to create or edit studies.</p>
-      <a class="btn btn-primary" href="/auth/login">Sign in</a>
-    </div>
-  `;
 }
 
 function renderEditor(
@@ -650,7 +616,7 @@ function renderEditor(
     while (saveInProgress) await new Promise((resolve) => window.setTimeout(resolve, 20));
 
     try {
-      const res = await fetch(`/api/studies/${studyId}`, { method: "DELETE", credentials: "same-origin" });
+      const res = await api(`/api/studies/${studyId}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Delete failed");
       window.location.href = "/";
     } catch {
@@ -1864,7 +1830,7 @@ function renderEditor(
     studyMenuEl.open = false;
     let games: { section: string; pgn: string; comment: string }[] = [];
     try {
-      const res = await fetch(`/api/studies/${studyId}/games`, { credentials: "same-origin" });
+      const res = await api(`/api/studies/${studyId}/games`);
       if (!res.ok) throw new Error(String(res.status));
       games = (await res.json()).games;
     } catch {
@@ -1878,12 +1844,7 @@ function renderEditor(
     const wanted = sharedInput.checked;
     sharedInput.disabled = true;
     try {
-      const res = await fetch(`/api/studies/${studyId}/shared`, {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shared: wanted }),
-      });
+      const res = await sendJson(`/api/studies/${studyId}/shared`, "PUT", { shared: wanted });
       if (!res.ok) throw new Error("share failed");
       setSaveStatus(
         wanted ? "Shared with the community" : "No longer shared",
@@ -2129,13 +2090,13 @@ async function init(): Promise<void> {
   if (!main) return;
 
   if (!me.authenticated) {
-    renderSignedOut(main);
+    renderSignedOut(main, "create or edit studies");
     return;
   }
 
-  const studyId = getStudyId();
+  const studyId = studyIdFromUrl();
   const [existing, , explorerDefaults] = await Promise.all([
-    studyId ? loadStudy(studyId) : Promise.resolve(null),
+    studyId ? fetchStudy<Study>(studyId) : Promise.resolve(null),
     applyBoardTheme(),
     fetchExplorerDefaults(),
   ]);

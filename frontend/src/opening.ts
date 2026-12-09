@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { applyBoardTheme } from "./board";
 import type { ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
@@ -52,7 +53,7 @@ function render(main: HTMLElement, opening: SharedOpening, signedIn: boolean): v
     importBtn.addEventListener("click", async () => {
       importBtn.disabled = true;
       try {
-        const res = await fetch(`/api/community/import/${opening.id}`, { method: "POST", credentials: "same-origin" });
+        const res = await api(`/api/community/import/${opening.id}`, { method: "POST" });
         if (!res.ok) throw new Error(String(res.status));
         const study = await res.json();
         importBtn.textContent = "Imported";
@@ -79,7 +80,7 @@ async function init(): Promise<void> {
   }
 
   try {
-    const [res] = await Promise.all([fetch(`/api/community/studies/${id}`, { credentials: "same-origin" }), applyBoardTheme()]);
+    const [res] = await Promise.all([api(`/api/community/studies/${id}`), applyBoardTheme()]);
     if (res.status === 404) {
       main.innerHTML = `<div class="empty-state"><p>This opening is not shared (or no longer is).</p><a class="btn btn-secondary" href="/community.html">Community</a></div>`;
       return;

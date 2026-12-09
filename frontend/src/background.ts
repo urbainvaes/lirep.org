@@ -1,3 +1,4 @@
+import { sendJson } from "./api";
 // The page's background picture, chosen on the account page (Background)
 // and saved with the account (/api/profile/preferences), like the colours
 // (palette.ts); this browser keeps a copy, applied at once (also by an
@@ -139,12 +140,7 @@ export function syncBackground(account: { background?: string } | undefined): vo
 export function setBackground(value: string): Promise<boolean> {
   if (!isBackground(value)) return Promise.resolve(false);
   keep(value);
-  return fetch("/api/profile/preferences", {
-    method: "PUT",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ background: value }),
-  }).then((res) => res.ok, () => false);
+  return sendJson("/api/profile/preferences", "PUT", { background: value }).then((res) => res.ok, () => false);
 }
 
 apply(background());

@@ -1,7 +1,8 @@
+import { api, sendJson } from "./api";
 import { badgeIcons, badgeShine, ICONS, setBadgePrefs, SHINES, type BadgeIcons, type BadgeShine } from "./badgePrefs";
 import { background, DAY_AND_NIGHT, DAY_PHASES, dayPhase, isOwnPicture, PICTURES, setBackground, THEMES } from "./background";
 import { palette, PALETTES, setPalette, type Palette } from "./palette";
-import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
+import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
 import { ratingGridHtml, type Ratings } from "./ratings";
 import { PIECES, pieceBadgeHtml, TIER_LABELS, TIERS, tierThreshold } from "./scoreTiers";
 
@@ -13,15 +14,6 @@ interface ProfileResponse {
   anonymous: boolean;
   serverCache: { allowed: boolean; enabled: boolean };
   ratings: Ratings;
-}
-
-function renderSignedOut(main: HTMLElement): void {
-  main.innerHTML = `
-    <div class="empty-state">
-      <p>Sign in with your Lichess account to see your profile.</p>
-      <a class="btn btn-primary" href="/auth/login">Sign in</a>
-    </div>
-  `;
 }
 
 function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
@@ -160,12 +152,7 @@ function bindDeleteAccount(username: string): void {
     button.disabled = true;
     status.textContent = "Deleting…";
     try {
-      const res = await fetch("/api/account", {
-        method: "DELETE",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirm: typed }),
-      });
+      const res = await sendJson("/api/account", "DELETE", { confirm: typed });
       if (!res.ok) throw new Error(String(res.status));
       window.location.href = "/";
     } catch {
@@ -183,12 +170,7 @@ function bindServerCacheToggle(): void {
     const wanted = input.checked;
     input.disabled = true;
     try {
-      const res = await fetch("/api/profile/server-cache", {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ enabled: wanted }),
-      });
+      const res = await sendJson("/api/profile/server-cache", "PUT", { enabled: wanted });
       if (!res.ok) throw new Error("request failed");
       status.textContent = wanted
         ? "Your Stockfish and Explorer data is now also kept on the server."
@@ -207,7 +189,7 @@ async function showCacheSize(): Promise<void> {
   const el = document.getElementById("profile-cache-size");
   if (!el) return;
   try {
-    const res = await fetch("/api/cache/size", { credentials: "same-origin" });
+    const res = await api("/api/cache/size");
     if (!res.ok) return;
     const size = (await res.json()) as { bytes: number; explorerEntries: number; evaluations: number };
     const mb = size.bytes / 1e6;
@@ -348,12 +330,7 @@ function bindAnonymousToggle(): void {
     const wanted = input.checked;
     input.disabled = true;
     try {
-      const res = await fetch("/api/profile/anonymous", {
-        method: "PUT",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ anonymous: wanted }),
-      });
+      const res = await sendJson("/api/profile/anonymous", "PUT", { anonymous: wanted });
       if (!res.ok) throw new Error("request failed");
       status.textContent = wanted ? "You now appear as anonymous." : "Your name is shown again.";
     } catch {
@@ -373,14 +350,14 @@ async function init(): Promise<void> {
   if (!main) return;
 
   if (!me.authenticated) {
-    renderSignedOut(main);
+    renderSignedOut(main, "see your profile");
     return;
   }
 
   try {
-    const profileRes = await fetch("/api/profile", { credentials: "same-origin" });
+    const profileRes = await api("/api/profile");
     if (!profileRes.ok) {
-      renderSignedOut(main);
+      renderSignedOut(main, "see your profile");
       return;
     }
     const profile: ProfileResponse = await profileRes.json();
@@ -393,7 +370,7 @@ async function init(): Promise<void> {
     void showCacheSize();
     bindDeleteAccount(profile.username);
   } catch {
-    renderSignedOut(main);
+    renderSignedOut(main, "see your profile");
   }
 }
 

@@ -1,16 +1,9 @@
+import { api, type PracticeSummary } from "./api";
 import { statsLine, type BulletStats } from "./bulletStats";
 import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
 import { bindTip, tipFooterHtml } from "./tips";
 import { activityTzOffset, renderPracticeOverview, type PracticeActivity } from "./practiceActivity";
 import { openingMovesHtml, renderStudyGroups, splitStudyName, variationHtml, type StudyCardData } from "./studyCard";
-
-interface PracticeSummary {
-  totalItems: number;
-  dueCount: number;
-  newCount: number;
-  aggregateKnowledge: number | null;
-  bullet?: BulletStats;
-}
 
 const knowledgePct = (summary: PracticeSummary) => Math.round((summary.aggregateKnowledge ?? 0) * 100);
 
@@ -117,9 +110,9 @@ async function init(): Promise<void> {
   let activity: PracticeActivity | null = null;
   try {
     const [studiesRes, summaryRes, activityRes] = await Promise.all([
-      fetch("/api/studies", { credentials: "same-origin" }),
-      fetch("/api/practice/summary", { credentials: "same-origin" }),
-      fetch(`/api/practice/activity?tzOffset=${activityTzOffset()}`, { credentials: "same-origin" }),
+      api("/api/studies"),
+      api("/api/practice/summary"),
+      api(`/api/practice/activity?tzOffset=${activityTzOffset()}`),
     ]);
     // Archived studies are off the Practice page (see main.ts).
     if (studiesRes.ok) studies = ((await studiesRes.json()) as StudyCardData[]).filter((study) => !study.archived);
