@@ -1,4 +1,4 @@
-import { api, sendJson } from "./api";
+import { api, sendJson, checked, failure } from "./api";
 import Sortable from "sortablejs";
 import { escapeHtml } from "./layout";
 import { playSans, type MiniBoard } from "./miniBoard";
@@ -387,15 +387,15 @@ export function bindStudyDuplicate(
     submit.disabled = true;
     try {
       const res = await sendJson(`/api/studies/${id}/duplicate`, "POST", { name });
-      if (!res.ok) throw new Error("Duplicate failed");
+      checked(res);
       // The copy as the server returns it, with its tree: as a card, it
       // has the original's size and opening line.
       const copy = (await res.json()) as Pick<StudyCardData, "id" | "name" | "stats" | "archived">;
       studies.unshift({ ...original, id: copy.id, name: copy.name, stats: copy.stats, archived: copy.archived });
       rerender();
-    } catch {
+    } catch (err) {
       submit.disabled = false;
-      window.alert("Could not duplicate the study. Please try again.");
+      window.alert(failure("Could not duplicate the study.", err));
     }
   });
 }
@@ -433,11 +433,11 @@ export function bindStudyReorder(root: HTMLElement, studies: StudyCardData[], re
     studies.splice(0, studies.length, ...next);
     try {
       const res = await sendJson("/api/studies/order", "PUT", { ids: next.map((study) => study.id) });
-      if (!res.ok) throw new Error(String(res.status));
-    } catch {
+      checked(res);
+    } catch (err) {
       studies.splice(0, studies.length, ...previous);
       rerender();
-      window.alert("Could not save the new order. Please try again.");
+      window.alert(failure("Could not save the new order.", err));
     }
   }
 
@@ -474,15 +474,11 @@ export function bindStudyReorder(root: HTMLElement, studies: StudyCardData[], re
 }
 
 /** Archives or restores a study; false if the server refused. */
-export async function setArchived(study: StudyCardData, archived: boolean): Promise<boolean> {
-  try {
-    const res = await sendJson(`/api/studies/${study.id}/archived`, "PUT", { archived });
-    if (!res.ok) return false;
-    study.archived = archived;
-    return true;
-  } catch {
-    return false;
-  }
+/** Archives or restores a study; rejects, with the request's reason, if
+ * the server didn't do it. */
+export async function setArchived(study: StudyCardData, archived: boolean): Promise<void> {
+  checked(await sendJson(`/api/studies/${study.id}/archived`, "PUT", { archived }));
+  study.archived = archived;
 }
 
 /** Handles a card's archive box and Restore button: `onArchived` is told
@@ -501,9 +497,11 @@ export function bindStudyArchive(
     const study = studies.find((s) => s.id === Number(button.dataset.archiveStudy ?? button.dataset.restoreStudy));
     if (!study) return;
     button.disabled = true;
-    if (!(await setArchived(study, archive))) {
+    try {
+      await setArchived(study, archive);
+    } catch (err) {
       button.disabled = false;
-      window.alert(`Could not ${archive ? "archive" : "restore"} the study. Please try again.`);
+      window.alert(failure(`Could not ${archive ? "archive" : "restore"} the study.`, err));
       return;
     }
     rerender();
@@ -528,12 +526,12 @@ export function bindStudyDelete(
     button.disabled = true;
     try {
       const res = await api(`/api/studies/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Delete failed");
+      checked(res);
       studies.splice(index, 1);
       rerender();
-    } catch {
+    } catch (err) {
       button.disabled = false;
-      window.alert("Could not delete the study. Please try again.");
+      window.alert(failure("Could not delete the study.", err));
     }
   });
 }

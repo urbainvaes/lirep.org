@@ -1,4 +1,4 @@
-import { api, sendJson, studyIdFromUrl } from "./api";
+import { api, sendJson, studyIdFromUrl, failure, checked } from "./api";
 import type { Api } from "@lichess-org/chessground/api";
 import type { Color, Key } from "@lichess-org/chessground/types";
 import { Chess } from "chess.js";
@@ -57,7 +57,7 @@ async function loadStudy(id: number): Promise<Study | null> {
   // session, a 500) is a transient error, not an empty state, so it's
   // thrown instead and caught by init()'s try/catch with its own message.
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`failed to load study (${res.status})`);
+  checked(res);
   return res.json();
 }
 
@@ -217,7 +217,7 @@ function variationTagHtml(tree: StudyTree): string {
 async function loadQueue(id: number): Promise<PracticeQueue> {
   const from = variationFrom === null ? "" : `?from=${variationFrom}`;
   const res = await api(`/api/studies/${id}/practice/queue${from}`);
-  if (!res.ok) throw new Error(`failed to load practice queue (${res.status})`);
+  checked(res);
   const data = await res.json();
   return { nodeIds: data.nodeIds as number[], optional: Boolean(data.optional) };
 }
@@ -488,9 +488,9 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, fir
     let round: "started" | "optional" | "empty";
     try {
       round = await run.nextRound();
-    } catch {
+    } catch (err) {
       promptEl.className = "practice-prompt practice-prompt--incorrect";
-      promptEl.textContent = "Could not load the next round — check your connection and reload.";
+      promptEl.textContent = `${failure("Could not load the next round.", err)} Reload the page to go on.`;
       progressEl.textContent = "";
       return;
     }
@@ -725,8 +725,8 @@ async function init(): Promise<void> {
       ]);
       study = loaded;
       if (summaryRes.ok) stats = (await summaryRes.json())[String(studyId)]?.bullet ?? null;
-    } catch {
-      main.innerHTML = `<div class="empty-state"><p>Could not load this study. Please try again.</p></div>`;
+    } catch (err) {
+      main.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load this study.", err))}</p></div>`;
       return;
     }
     if (!study) {
@@ -753,10 +753,10 @@ async function init(): Promise<void> {
       variationFrom = resolveVariation(study.tree, start);
       queue = await loadQueue(studyId);
     }
-  } catch {
+  } catch (err) {
     // Network error / backend not running — same fallback practice.ts uses,
     // rather than leaving an unhandled rejection and a permanently blank page.
-    main.innerHTML = `<div class="empty-state"><p>Could not load this study. Please try again.</p></div>`;
+    main.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load this study.", err))}</p></div>`;
     return;
   }
   if (!study) {

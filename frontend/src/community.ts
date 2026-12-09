@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, checked, failure, ApiError } from "./api";
 import { LEAF_VALUE_LABELS, LIREP_DATASET, type LeafValue } from "./explorer";
 import { applyBoardTheme } from "./board";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
@@ -336,10 +336,14 @@ function renderTopPlayers(top: TopPlayers): string {
 async function loadTopPlayers(container: HTMLElement): Promise<void> {
   try {
     const res = await api("/api/community/top-players");
-    if (!res.ok) throw new Error(String(res.status));
+    checked(res);
     container.innerHTML = renderTopPlayers(await res.json());
-  } catch {
-    container.innerHTML = `<p class="community-note">Could not load the ratings from Lichess. Please try again later.</p>`;
+  } catch (err) {
+    // (502: the server asked Lichess, which didn't answer.)
+    const message = err instanceof ApiError && err.status === 502
+      ? "Could not load the ratings: Lichess isn't answering. Please try again later."
+      : failure("Could not load the ratings.", err);
+    container.innerHTML = `<p class="community-note">${escapeHtml(message)}</p>`;
   }
 }
 
@@ -427,15 +431,15 @@ function render(
         button.disabled = true;
         try {
           const res = await api(`/api/community/import/${button.dataset.import}`, { method: "POST" });
-          if (!res.ok) throw new Error(String(res.status));
+          checked(res);
           const study = await res.json();
           message.hidden = false;
           message.innerHTML = `Imported “${escapeHtml(study.name)}” into your studies. <a href="/study.html?id=${study.id}">Open it</a>`;
           button.textContent = "Imported";
-        } catch {
+        } catch (err) {
           button.disabled = false;
           message.hidden = false;
-          message.textContent = "Could not import this opening. Please try again.";
+          message.textContent = failure("Could not import this opening.", err);
         }
       });
     });
@@ -453,7 +457,7 @@ function render(
         api(`/api/community/openings?source=${wantedSource}`),
         api(`/api/community/openings-by-eval?source=${wantedSource}`),
       ]);
-      if (!res.ok || !evalRes.ok) throw new Error(String(res.ok ? evalRes.status : res.status));
+      checked(res, evalRes);
       const fresh: Opening[] = await res.json();
       const freshEval: EvalOpening[] = await evalRes.json();
       source = wantedSource;
@@ -463,9 +467,9 @@ function render(
       unmountBoards = observeMiniBoards(main, cardBoardSpec);
       bindImports();
       switchButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.source === source)));
-    } catch {
+    } catch (err) {
       message.hidden = false;
-      message.textContent = "Could not update the leaderboards. Please try again.";
+      message.textContent = failure("Could not update the leaderboards.", err);
     } finally {
       switchButtons.forEach((b) => (b.disabled = false));
     }
@@ -504,10 +508,10 @@ async function init(): Promise<void> {
       api("/api/community/openings"),
       api("/api/community/openings-by-eval"),
     ]);
-    if (!summaryRes.ok || !openingsRes.ok || !evalRes.ok) throw new Error("request failed");
+    checked(summaryRes, openingsRes, evalRes);
     render(main, await summaryRes.json(), await openingsRes.json(), await evalRes.json(), me.authenticated);
-  } catch {
-    main.innerHTML = `<div class="empty-state"><p>Could not load the community page. Please try again in a moment.</p></div>`;
+  } catch (err) {
+    main.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load the community page.", err))}</p></div>`;
   }
 }
 

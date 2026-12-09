@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, checked, failure } from "./api";
 import { applyBoardTheme } from "./board";
 import type { ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
@@ -54,13 +54,13 @@ function render(main: HTMLElement, opening: SharedOpening, signedIn: boolean): v
       importBtn.disabled = true;
       try {
         const res = await api(`/api/community/import/${opening.id}`, { method: "POST" });
-        if (!res.ok) throw new Error(String(res.status));
+        checked(res);
         const study = await res.json();
         importBtn.textContent = "Imported";
         message.innerHTML = `Added to your studies. <a href="/study.html?id=${study.id}">Open it</a>`;
-      } catch {
+      } catch (err) {
         importBtn.disabled = false;
-        message.textContent = "Could not import this opening. Please try again.";
+        message.textContent = failure("Could not import this opening.", err);
       }
     });
   }
@@ -85,10 +85,10 @@ async function init(): Promise<void> {
       main.innerHTML = `<div class="empty-state"><p>This opening is not shared (or no longer is).</p><a class="btn btn-secondary" href="/community.html">Community</a></div>`;
       return;
     }
-    if (!res.ok) throw new Error(String(res.status));
+    checked(res);
     render(main, await res.json(), me.authenticated);
-  } catch {
-    main.innerHTML = `<div class="empty-state"><p>Could not load this opening. Please try again in a moment.</p></div>`;
+  } catch (err) {
+    main.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load this opening.", err))}</p></div>`;
   }
 }
 

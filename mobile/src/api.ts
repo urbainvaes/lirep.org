@@ -65,13 +65,32 @@ export interface Attempt {
 /** Thrown when the session has ended: the app then asks to sign in. */
 export class SignedOut extends Error {}
 
+/** Thrown when the server answers a request with an error (`status`). */
+export class ServerError extends Error {
+  constructor(
+    readonly status: number,
+    url: string,
+  ) {
+    super(`${url}: ${status}`);
+  }
+}
+
+/** Why loading failed, in short, for the screen. */
+export function loadFailure(err: unknown): string {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "No internet connection.";
+  if (err instanceof ServerError) {
+    return err.status >= 500 ? `Lirep's server failed (${err.status}); try again later.` : `Lirep refused the request (${err.status}).`;
+  }
+  return "Lirep can't be reached: network problem or the server down.";
+}
+
 async function fetchOk(url: string): Promise<Response> {
   const res = await fetch(url, { credentials: "same-origin" });
   if (res.status === 401) {
     kept.clear();
     throw new SignedOut();
   }
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  if (!res.ok) throw new ServerError(res.status, url);
   return res;
 }
 

@@ -1,4 +1,4 @@
-import { api, sendJson } from "./api";
+import { api, sendJson, checked, failure } from "./api";
 import { badgeIcons, badgeShine, ICONS, setBadgePrefs, SHINES, type BadgeIcons, type BadgeShine } from "./badgePrefs";
 import { background, DAY_AND_NIGHT, DAY_PHASES, dayPhase, isOwnPicture, PICTURES, setBackground, THEMES } from "./background";
 import { palette, PALETTES, setPalette, type Palette } from "./palette";
@@ -153,11 +153,11 @@ function bindDeleteAccount(username: string): void {
     status.textContent = "Deleting…";
     try {
       const res = await sendJson("/api/account", "DELETE", { confirm: typed });
-      if (!res.ok) throw new Error(String(res.status));
+      checked(res);
       window.location.href = "/";
-    } catch {
+    } catch (err) {
       button.disabled = false;
-      status.textContent = "Could not delete the account. Please try again.";
+      status.textContent = failure("Could not delete the account.", err);
     }
   });
 }
@@ -171,13 +171,13 @@ function bindServerCacheToggle(): void {
     input.disabled = true;
     try {
       const res = await sendJson("/api/profile/server-cache", "PUT", { enabled: wanted });
-      if (!res.ok) throw new Error("request failed");
+      checked(res);
       status.textContent = wanted
         ? "Your Stockfish and Explorer data is now also kept on the server."
         : "Your Stockfish and Explorer data is now kept in this browser only.";
-    } catch {
+    } catch (err) {
       input.checked = !wanted;
-      status.textContent = "Could not change this setting. Please try again.";
+      status.textContent = failure("Could not change this setting.", err);
     } finally {
       input.disabled = false;
     }
@@ -331,11 +331,11 @@ function bindAnonymousToggle(): void {
     input.disabled = true;
     try {
       const res = await sendJson("/api/profile/anonymous", "PUT", { anonymous: wanted });
-      if (!res.ok) throw new Error("request failed");
+      checked(res);
       status.textContent = wanted ? "You now appear as anonymous." : "Your name is shown again.";
-    } catch {
+    } catch (err) {
       input.checked = !wanted;
-      status.textContent = "Could not change this setting. Please try again.";
+      status.textContent = failure("Could not change this setting.", err);
     } finally {
       input.disabled = false;
     }

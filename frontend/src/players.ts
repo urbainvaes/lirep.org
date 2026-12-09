@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, checked, failure } from "./api";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 
 interface Player {
@@ -65,10 +65,10 @@ async function init(): Promise<void> {
 
   try {
     const res = await api("/api/community/players");
-    if (!res.ok) throw new Error("request failed");
+    checked(res);
     render(main, await res.json());
-  } catch {
-    main.innerHTML = `<div class="empty-state"><p>Could not load the players. Please try again in a moment.</p></div>`;
+  } catch (err) {
+    main.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load the players.", err))}</p></div>`;
   }
 }
 

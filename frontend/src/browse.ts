@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, checked, failure } from "./api";
 import { applyBoardTheme } from "./board";
 import { DEFAULT_EXPLORER_SETTINGS, type ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
@@ -62,14 +62,12 @@ function statsSettingsText(stats: BrowseStats): string {
 }
 
 async function loadIndex(): Promise<BrowseOpening[]> {
-  const res = await fetch(`${OPENINGS_URL}index.json`);
-  if (!res.ok) throw new Error(String(res.status));
+  const [res] = checked(await api(`${OPENINGS_URL}index.json`));
   return (await res.json()).openings;
 }
 
 async function loadStudy(opening: BrowseOpening): Promise<ImportedStudy> {
-  const res = await fetch(OPENINGS_URL + opening.file);
-  if (!res.ok) throw new Error(String(res.status));
+  const [res] = checked(await api(OPENINGS_URL + opening.file));
   return studyFromFile(await res.text());
 }
 
@@ -78,7 +76,7 @@ async function loadStudy(opening: BrowseOpening): Promise<ImportedStudy> {
  * openings, backend/app/data/browse-openings.json); returns its id. */
 async function importOpening(opening: BrowseOpening): Promise<number> {
   const res = await api(`/api/browse/${encodeURIComponent(opening.slug)}/import`, { method: "POST" });
-  if (!res.ok) throw new Error(String(res.status));
+  checked(res);
   return (await res.json()).id;
 }
 
@@ -101,10 +99,10 @@ function bindImports(root: HTMLElement, openings: BrowseOpening[], message: HTML
         button.textContent = "Imported";
         message.hidden = false;
         message.innerHTML = `Imported “${escapeHtml(opening.name)}” into your studies. <a href="/study.html?id=${id}">Open it</a>`;
-      } catch {
+      } catch (err) {
         button.disabled = false;
         message.hidden = false;
-        message.textContent = "Could not import this opening. Please try again.";
+        message.textContent = failure("Could not import this opening.", err);
       }
     });
   });
@@ -201,9 +199,9 @@ async function renderPreview(main: HTMLElement, opening: BrowseOpening, signedIn
       const id = await importOpening(opening);
       button.textContent = "Imported";
       message!.innerHTML = `Added to your studies. <a href="/study.html?id=${id}">Open it</a>`;
-    } catch {
+    } catch (err) {
       button.disabled = false;
-      message!.textContent = "Could not import this opening. Please try again.";
+      message!.textContent = failure("Could not import this opening.", err);
     }
   });
 }
@@ -224,8 +222,8 @@ async function init(): Promise<void> {
     }
     document.title = `${opening.name} · lirep.org`;
     await renderPreview(main, opening, me.authenticated, stats);
-  } catch {
-    main.innerHTML = `<div class="empty-state"><p>Could not load the openings. Please try again in a moment.</p></div>`;
+  } catch (err) {
+    main.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load the openings.", err))}</p></div>`;
   }
 }
 

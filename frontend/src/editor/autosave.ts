@@ -2,6 +2,8 @@
 // time, and again if more was edited meanwhile; leaving the page waits for
 // what is still unsaved.
 
+import { ApiError } from "../api";
+
 /** Thrown by `save` when the study must not be saved, with what to tell
  * the user instead of the usual "Could not save". */
 export class SaveRefused extends Error {}
@@ -92,7 +94,9 @@ export function createAutosave<Saved>(deps: AutosaveDeps<Saved>) {
       }
     } catch (err) {
       if (!deleting) {
-        deps.status(err instanceof SaveRefused ? err.message : "Could not save. Your edits are still here; change something or reconnect to retry.", true);
+        // With why, when the request says (no connection, the server failing, signed out).
+        const why = err instanceof ApiError ? `${err.message} ` : "";
+        deps.status(err instanceof SaveRefused ? err.message : `Could not save. ${why}Your edits are still here; change something or reconnect to retry.`, true);
       }
     } finally {
       saveInProgress = false;

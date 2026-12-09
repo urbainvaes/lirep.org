@@ -1,4 +1,4 @@
-import { api, sendJson, studyIdFromUrl, fetchStudy, practiceSummaries } from "./api";
+import { api, sendJson, studyIdFromUrl, fetchStudy, practiceSummaries, failure, checked, refusal } from "./api";
 import { Chart } from "chart.js/auto";
 import { Chess } from "chess.js";
 
@@ -749,15 +749,15 @@ function renderPage(
       const saved = await saveSettings(readSettingsFromDom());
       settingsOpen = false;
       renderPage(main, saved, explorerDefaults, knowledge, cache);
-    } catch {
+    } catch (err) {
       settingsToggle.disabled = false;
-      (document.getElementById("recalc-status") as HTMLElement).textContent = "Could not save the settings. Please try again.";
+      (document.getElementById("recalc-status") as HTMLElement).textContent = failure("Could not save the settings.", err);
     }
   });
 
   async function saveSettings(settings: ExplorerSettings): Promise<Study> {
     const res = await sendJson(`/api/studies/${study.id}/explorer-settings`, "PUT", settings);
-    if (!res.ok) throw new Error("Could not save the settings");
+    checked(res);
     return res.json();
   }
 
@@ -907,7 +907,7 @@ function renderPage(
         explorerSettings: settings,
       });
     if (res.status === 409) throw new Error("Study changed. Reload the page and recalculate stats.");
-    if (!res.ok) throw new Error("Could not save the expected score");
+    if (!res.ok) throw new Error(`Could not save the expected score. ${refusal(res.status)}`);
     return res.json();
   }
 
@@ -943,7 +943,7 @@ function renderPage(
         evalCp, evalMisses, depth, explorerSettings: settings, method: EVAL_METHOD,
       });
     if (res.status === 409) throw new Error("Study changed. Reload the page and recalculate stats.");
-    if (!res.ok) throw new Error("Could not save expected evaluation");
+    if (!res.ok) throw new Error(`Could not save the expected evaluation. ${refusal(res.status)}`);
     lastEvalRun = { required, computed };
     return res.json();
   }

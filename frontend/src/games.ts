@@ -1,4 +1,4 @@
-import { api, sendJson } from "./api";
+import { api, sendJson, failure, checked } from "./api";
 import Sortable from "sortablejs";
 
 import { applyBoardTheme } from "./board";
@@ -811,7 +811,7 @@ async function init(): Promise<void> {
         : `<div class="empty-state"><p>Study not found.</p><a class="btn btn-secondary" href="/">Your studies</a></div>`;
       return;
     }
-    if (!studyRes.ok || !gamesRes.ok) throw new Error("request failed");
+    checked(studyRes, gamesRes);
     const study: StudyInfo & SharedAuthor = await studyRes.json();
     const shared: Shared = isShared ? { owner: study.owner } : null;
     const data: GamesData = await gamesRes.json();
@@ -826,8 +826,8 @@ async function init(): Promise<void> {
       document.title = `${study.name} · Games · lirep.org`;
       renderList(main, study, data, shared);
     }
-  } catch {
-    main.innerHTML = `<div class="empty-state"><p>Could not load the games. Please try again in a moment.</p></div>`;
+  } catch (err) {
+    main.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load the games.", err))}</p></div>`;
   }
 }
 

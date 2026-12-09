@@ -1,4 +1,4 @@
-import { api, sendJson, studyIdFromUrl, fetchStudy } from "./api";
+import { api, sendJson, studyIdFromUrl, fetchStudy, checked, failure } from "./api";
 import type { Api } from "@lichess-org/chessground/api";
 import type { Key } from "@lichess-org/chessground/types";
 import { Chess, type Move } from "chess.js";
@@ -115,7 +115,9 @@ async function saveStudy(
 ): Promise<Study | "changed" | null> {
   const res = await sendJson(id ? `/api/studies/${id}` : "/api/studies", id ? "PUT" : "POST", { name, tree, explorerSettings, side, startNodeId, revision });
   if (res.status === 409) return "changed";
-  return res.ok ? res.json() : null;
+  // (Refused otherwise: thrown with its reason, for the save status.)
+  checked(res);
+  return res.json();
 }
 
 function renderEditor(
@@ -388,11 +390,11 @@ function renderEditor(
 
     try {
       const res = await api(`/api/studies/${studyId}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Delete failed");
+      checked(res);
       window.location.href = "/";
-    } catch {
+    } catch (err) {
       deleteStudyBtn.disabled = false;
-      setSaveStatus("Could not delete the study. Please try again.", true);
+      setSaveStatus(failure("Could not delete the study.", err), true);
       autosave.resume();
     }
   }
@@ -1041,10 +1043,10 @@ function renderEditor(
     let games: { section: string; pgn: string; comment: string }[] = [];
     try {
       const res = await api(`/api/studies/${studyId}/games`);
-      if (!res.ok) throw new Error(String(res.status));
+      checked(res);
       games = (await res.json()).games;
-    } catch {
-      setSaveStatus("Could not export: the study's games could not be loaded.", true);
+    } catch (err) {
+      setSaveStatus(failure("Could not export: the study's games could not be loaded.", err), true);
       return;
     }
     downloadStudyFile({ name: savedName, side: currentSide(), tree, startNodeId, explorerSettings: settings, games });
@@ -1055,13 +1057,13 @@ function renderEditor(
     sharedInput.disabled = true;
     try {
       const res = await sendJson(`/api/studies/${studyId}/shared`, "PUT", { shared: wanted });
-      if (!res.ok) throw new Error("share failed");
+      checked(res);
       setSaveStatus(
         wanted ? "Shared with the community" : "No longer shared",
       );
-    } catch {
+    } catch (err) {
       sharedInput.checked = !wanted;
-      setSaveStatus("Could not change sharing. Please try again.", true);
+      setSaveStatus(failure("Could not change sharing.", err), true);
     } finally {
       sharedInput.disabled = false;
     }

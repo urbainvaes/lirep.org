@@ -20,7 +20,7 @@ import "./style.css";
 
 import { applyBoardTheme } from "@web/board";
 
-import { SignedOut, keepForOffline, me, prefetch, signInUrl } from "./api";
+import { SignedOut, keepForOffline, loadFailure, me, prefetch, signInUrl } from "./api";
 import { flush, onWaiting, setUser } from "./outbox";
 import { renderBullet } from "./bullet";
 import { renderCommunity, renderPracticeList, renderStudies } from "./lists";
@@ -80,7 +80,7 @@ async function route(): Promise<void> {
       <main class="welcome">
         <p>${
           navigator.onLine
-            ? "Lirep can't be reached right now."
+            ? loadFailure(err)
             : "You're offline, and this page isn't kept on this phone yet: open the app online once to keep it."
         }</p>
         <button class="button" type="button" id="retry">Try again</button>

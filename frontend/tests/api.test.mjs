@@ -99,3 +99,22 @@ test("the Explorer says why it has no data", async () => {
     assert.match(errorMessage(err) ?? `not an Explorer error: ${err}`, message);
   }
 });
+
+test("a failure says what couldn't be done, then why if the request says", async () => {
+  const { api, checked, failure, ApiError } = await load("api");
+  // No answer at all.
+  world({ "/api/": new TypeError("Failed to fetch") }, false);
+  const offline = await api("/api/forum/topics").then(() => null, (err) => err);
+  assert.equal(failure("Could not load the forum.", offline), "Could not load the forum. No internet connection.");
+  // Answers the server refuses: the first one that is.
+  world({ "/api/a": json({}), "/api/b": json({}, 503), "/api/c": json({}, 401) });
+  const [a, b, c] = await Promise.all([api("/api/a"), api("/api/b"), api("/api/c")]);
+  assert.deepEqual(checked(a), [a]);
+  const down = (() => { try { checked(a, b, c); } catch (err) { return err; } })();
+  assert.ok(down instanceof ApiError && down.status === 503);
+  assert.equal(failure("Could not save the settings.", down), "Could not save the settings. Lirep's server failed (503); try again later.");
+  const expired = (() => { try { checked(c); } catch (err) { return err; } })();
+  assert.equal(failure("Could not delete the study.", expired), "Could not delete the study. Your session has expired: sign in again.");
+  // Anything else: nothing to add but to try again.
+  assert.equal(failure("Could not import this opening.", new Error("bad file")), "Could not import this opening. Please try again.");
+});

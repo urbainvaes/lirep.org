@@ -1,4 +1,4 @@
-import { api, sendJson } from "./api";
+import { api, sendJson, checked, failure } from "./api";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 
 // The forum: a list of topics (forum.html), or one topic and its posts
@@ -187,7 +187,7 @@ function renderList(main: HTMLElement, topics: TopicSummary[], category: Categor
       const { id } = await res.json();
       window.location.href = `/forum.html?topic=${id}`;
     } catch (err) {
-      status.textContent = err instanceof Error ? err.message : "Could not post. Please try again.";
+      status.textContent = err instanceof Error ? err.message : failure("Could not post.", err);
       submit.disabled = false;
     }
   });
@@ -261,7 +261,7 @@ function renderTopic(main: HTMLElement, topic: Topic, signedIn: boolean, reload:
       if (!res.ok) throw new Error(await errorText(res));
       reload();
     } catch (err) {
-      status.textContent = err instanceof Error ? err.message : "Could not post. Please try again.";
+      status.textContent = err instanceof Error ? err.message : failure("Could not post.", err);
       submit.disabled = false;
     }
   });
@@ -287,17 +287,17 @@ async function init(): Promise<void> {
           main!.innerHTML = `<div class="empty-state"><p>This topic doesn't exist (or was deleted).</p><a class="btn btn-secondary" href="/forum.html">Forum</a></div>`;
           return;
         }
-        if (!res.ok) throw new Error(String(res.status));
+        checked(res);
         const topic: Topic = await res.json();
         document.title = `${topic.title} · Forum · lirep.org`;
         renderTopic(main!, topic, me.authenticated, () => void load());
       } else {
         const res = await api(`/api/forum/topics${category ? `?category=${category}` : ""}`);
-        if (!res.ok) throw new Error(String(res.status));
+        checked(res);
         renderList(main!, await res.json(), category, me.authenticated);
       }
-    } catch {
-      main!.innerHTML = `<div class="empty-state"><p>Could not load the forum. Please try again in a moment.</p></div>`;
+    } catch (err) {
+      main!.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load the forum.", err))}</p></div>`;
     }
   }
   await load();

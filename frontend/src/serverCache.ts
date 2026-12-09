@@ -4,7 +4,7 @@
 // Its Explorer answers can be read by anyone signed in.
 // Requests are batched: what is asked or saved within a moment goes in one.
 
-import { api, sendJson } from "./api";
+import { api, sendJson, checked } from "./api";
 import type { ExplorerData } from "./explorer";
 
 const BATCH_MS = 20;
@@ -56,7 +56,7 @@ function batcher<T, R>(send: (items: T[]) => Promise<(R | undefined)[]>): (item:
 
 async function post(url: string, method: "POST" | "PUT", body: unknown): Promise<unknown> {
   const res = await sendJson(url, method, body);
-  if (!res.ok) throw new Error(String(res.status));
+  checked(res);
   return res.json();
 }
 

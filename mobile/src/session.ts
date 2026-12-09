@@ -18,7 +18,7 @@ import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, positionAt, sanPathTo
 import { openAnalysis } from "./analysis";
 import { ANALYSIS_ICON, FILTER_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
 import { byShare, figureHtml, lineShares, setFigure } from "@web/lineShares";
-import { practiceKnowledge, practiceQueue, recordAttempt, study as loadStudy } from "./api";
+import { loadFailure, practiceKnowledge, practiceQueue, recordAttempt, study as loadStudy } from "./api";
 import { isAtOrAfter, studyStart, subtree, variationLabel } from "./variation";
 
 const CORRECT_PAUSE_MS = 700;
@@ -281,8 +281,8 @@ export async function renderSession(
     let round: "started" | "optional" | "empty";
     try {
       round = await run.nextRound();
-    } catch {
-      return prompt("Can't load the next round", "bad");
+    } catch (err) {
+      return prompt(`Can't load the next round. ${loadFailure(err)}`, "bad");
     }
     if (left) return;
     if (round !== "started") return end(`${round === "optional" ? "Nothing due" : "Nothing left to practise"}${tally}`, round === "optional");

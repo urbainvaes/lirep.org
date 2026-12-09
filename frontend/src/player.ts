@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, checked, failure } from "./api";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { ratedCount, ratingGridHtml, type Ratings } from "./ratings";
 
@@ -105,12 +105,12 @@ async function init(): Promise<void> {
       main.innerHTML = `<div class="empty-state"><p>${escapeHtml(username)} is not on Lirep.</p><a class="btn btn-secondary" href="https://lichess.org/@/${encodeURIComponent(username)}" target="_blank" rel="noopener noreferrer">View on Lichess</a></div>`;
       return;
     }
-    if (!res.ok) throw new Error("request failed");
+    checked(res);
     const data: PlayerResponse = await res.json();
     document.title = `${data.username} · lirep.org`;
     render(main, data);
-  } catch {
-    main.innerHTML = `<div class="empty-state"><p>Could not load this player. Please try again in a moment.</p></div>`;
+  } catch (err) {
+    main.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load this player.", err))}</p></div>`;
   }
 }
 

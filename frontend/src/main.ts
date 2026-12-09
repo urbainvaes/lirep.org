@@ -1,4 +1,4 @@
-import { api, sendJson } from "./api";
+import { api, sendJson, checked, failure } from "./api";
 import { bindZoom, renderLanding } from "./landing";
 import { escapeHtml, fetchMe, renderAuthArea } from "./layout";
 import { studyFromFile } from "./studyFile";
@@ -113,11 +113,14 @@ async function init(): Promise<void> {
   }
 
   let studies: StudyCardData[] = [];
+  // Why the studies couldn't be loaded, if they couldn't: said above the
+  // (then empty) lists, which keep the new-study action available.
+  let loadFailure = "";
   try {
-    const res = await api("/api/studies");
-    if (res.ok) studies = await res.json();
-  } catch {
-    // Keep the new-study action available if loading fails.
+    const [res] = checked(await api("/api/studies"));
+    studies = await res.json();
+  } catch (err) {
+    loadFailure = failure("Could not load your studies.", err);
   }
 
   const showArchived = { white: savedShowArchived("white"), black: savedShowArchived("black") };
@@ -128,6 +131,7 @@ async function init(): Promise<void> {
     const archived = (side: "white" | "black") => studies.filter((study) => study.archived && study.side === side);
     grid.innerHTML =
       homeTipsHtml() +
+      (loadFailure ? `<div class="empty-state" role="alert"><p>${escapeHtml(loadFailure)}</p></div>` : "") +
       renderStudyGroups(
         active,
         renderStudyCardWithActions,
@@ -162,7 +166,12 @@ async function init(): Promise<void> {
     note.innerHTML = `Archived “${escapeHtml(study.name)}”. <button class="archive-note__undo" type="button">Undo</button>`;
     note.hidden = false;
     (note.querySelector("button") as HTMLButtonElement).addEventListener("click", async () => {
-      if (await setArchived(study, false)) render();
+      try {
+        await setArchived(study, false);
+        render();
+      } catch (err) {
+        window.alert(failure("Could not restore the study.", err));
+      }
     });
     if (noteTimer !== null) window.clearTimeout(noteTimer);
     noteTimer = window.setTimeout(() => {

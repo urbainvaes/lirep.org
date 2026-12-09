@@ -1,4 +1,4 @@
-import { api, type PracticeSummary } from "./api";
+import { api, type PracticeSummary, checked, failure } from "./api";
 import { statsLine, type BulletStats } from "./bulletStats";
 import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
 import { bindTip, tipFooterHtml } from "./tips";
@@ -108,6 +108,8 @@ async function init(): Promise<void> {
   let studies: StudyCardData[] = [];
   let summaries: Record<string, PracticeSummary> = {};
   let activity: PracticeActivity | null = null;
+  // Why the studies couldn't be loaded, if they couldn't.
+  let loadFailure = "";
   try {
     const [studiesRes, summaryRes, activityRes] = await Promise.all([
       api("/api/studies"),
@@ -115,13 +117,18 @@ async function init(): Promise<void> {
       api(`/api/practice/activity?tzOffset=${activityTzOffset()}`),
     ]);
     // Archived studies are off the Practice page (see main.ts).
-    if (studiesRes.ok) studies = ((await studiesRes.json()) as StudyCardData[]).filter((study) => !study.archived);
+    checked(studiesRes);
+    studies = ((await studiesRes.json()) as StudyCardData[]).filter((study) => !study.archived);
     if (summaryRes.ok) summaries = await summaryRes.json();
     if (activityRes.ok) activity = await activityRes.json();
-  } catch {
-    // Network error / backend not running: show the empty state below.
+  } catch (err) {
+    loadFailure = failure("Could not load your studies.", err);
   }
 
+  if (loadFailure) {
+    grid.innerHTML = `<div class="empty-state" role="alert"><p>${escapeHtml(loadFailure)}</p></div>`;
+    return;
+  }
   if (studies.length === 0) {
     grid.innerHTML = `
       <div class="empty-state">
