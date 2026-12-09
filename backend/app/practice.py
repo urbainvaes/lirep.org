@@ -8,6 +8,8 @@ effective starting point, since drilling is about enumerating and grading
 individual decisions, not aggregating values.
 """
 
+import hashlib
+import json
 import math
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
@@ -42,6 +44,14 @@ def _require_owner(request: Request) -> str:
     return username
 
 
+# The drill items of the trees last asked about, by the tree's content, its
+# starting point and its side: finding them plays every move of the tree,
+# which the summary of all of an account's studies would otherwise do again
+# at each call. A changed tree is another key, so nothing here goes stale.
+_ITEMS_CACHE_SIZE = 2000
+_items_cache: dict[tuple[bytes, int, str], tuple[int, ...]] = {}
+
+
 def _drill_item_nodes(tree: dict, start_node_id: int, side: Literal["white", "black"]) -> list[int]:
     """Every node reachable from start_node_id whose move was played by the
     studied side — i.e. every position you'd need to recall the answer to.
@@ -49,6 +59,17 @@ def _drill_item_nodes(tree: dict, start_node_id: int, side: Literal["white", "bl
     highest-probability line — unlike stats.py's walks, there's no
     probability weighting here, just enumeration), in the same main-line-
     first, depth-first order the Study editor's move list renders in."""
+    content = json.dumps(tree, sort_keys=True, separators=(",", ":")).encode()
+    key = (hashlib.blake2b(content, digest_size=16).digest(), start_node_id, side)
+    items = _items_cache.get(key)
+    if items is None:
+        if len(_items_cache) >= _ITEMS_CACHE_SIZE:
+            _items_cache.clear()
+        items = _items_cache[key] = tuple(_walk_drill_items(tree, start_node_id, side))
+    return list(items)
+
+
+def _walk_drill_items(tree: dict, start_node_id: int, side: Literal["white", "black"]) -> list[int]:
     items: list[int] = []
 
     def walk(node_id: int, board: chess.Board) -> None:

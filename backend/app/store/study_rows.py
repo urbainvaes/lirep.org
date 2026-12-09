@@ -62,6 +62,12 @@ def moves_fingerprint(tree: dict[str, Any], start_node_id: int | None) -> str:
     return hashlib.sha256(payload.encode()).hexdigest()[:16]
 
 
+# The stored trees whose moves were played and found legal (see
+# _row_to_study), by their text and side.
+_REPLAYED_SIZE = 5000
+_replayed: set[bytes] = set()
+
+
 def _row_to_study(row: sqlite3.Row, *, replay: bool = True) -> dict[str, Any]:
     """`replay`: check the moves are legal too, by playing them (practice
     and the stats play them); without, only the tree's shape, which is
@@ -76,7 +82,18 @@ def _row_to_study(row: sqlite3.Row, *, replay: bool = True) -> dict[str, Any]:
     if explorer_settings["source"] == "lirep" and explorer_settings["database"] == "masters":
         explorer_settings["database"] = "lichess"
     tree = json.loads(row["tree"])
-    validate_tree(tree, (row["side"] or DEFAULT_SIDE) if replay else None)
+    side = row["side"] or DEFAULT_SIDE
+    # Playing every move is the slow part of reading a study: once the
+    # stored moves have passed, the same text for the same side isn't
+    # played again (the tree's shape is still checked each time).
+    played = hashlib.blake2b(f"{side}|{row['tree']}".encode(), digest_size=16).digest()
+    if replay and played not in _replayed:
+        validate_tree(tree, side)
+        if len(_replayed) >= _REPLAYED_SIZE:
+            _replayed.clear()
+        _replayed.add(played)
+    else:
+        validate_tree(tree)
     return {
         "id": row["id"],
         "name": row["name"],

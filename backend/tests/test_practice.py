@@ -100,6 +100,26 @@ class PracticeAttemptTests(unittest.TestCase):
             practice.practice_queue(started["id"], request, from_node_id=2)
         self.assertEqual(practice.practice_queue(started["id"], request, from_node_id=4)["items"], [5])
 
+    def test_drill_items_are_found_once_per_tree(self):
+        # 1.e4 e5 2.Nf3: White's moves 1 and 3.
+        tree = store._tree_from_moves(["e4", "e5", "Nf3"])
+        study = store.create_study("alice", "Cached", tree, {}, "white")
+        request = Request({"type": "http", "session": {"username": "alice"}})
+        with patch.object(practice, "_walk_drill_items", wraps=practice._walk_drill_items) as walk:
+            for _ in range(3):
+                self.assertEqual(practice.practice_queue(study["id"], request)["items"], [1, 3])
+                practice.practice_summary_all(request)
+            self.assertEqual(sum(call.args[0] == study["tree"] for call in walk.call_args_list), 1)
+            # A changed tree is found again: 2...Nc6 3.Bb5 adds White's move 5.
+            tree["nodes"][3]["children"] = [4]
+            tree["nodes"][4] = {"id": 4, "san": "Nc6", "parentId": 3, "children": [5]}
+            tree["nodes"][5] = {"id": 5, "san": "Bb5", "parentId": 4, "children": []}
+            tree["nextId"] = 6
+            store.update_study("alice", study["id"], "Cached", tree, {}, "white")
+            self.assertEqual(practice.practice_queue(study["id"], request)["items"], [1, 3, 5])
+            # ...and from the reply on, the line's own.
+            self.assertEqual(practice.practice_queue(study["id"], request, from_node_id=4)["items"], [5])
+
     def test_concurrent_answers_grade_latest_committed_state(self):
         self.record()
         self.record()
