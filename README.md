@@ -119,6 +119,18 @@ is set. For tests, from `backend/` run:
 .venv/bin/python -m unittest discover -s tests
 ```
 
+The website's and the mobile app's own tests and type-checks, from `frontend/`
+and from `mobile/`:
+
+```sh
+npm test
+npm run check
+```
+
+The website's tests (`frontend/tests/`) cover its modules that work without a
+page: the study tree, the practice session, the expected score, study files,
+and the requests to the server and to Lichess's Explorer.
+
 Build the static frontend with `cd frontend && npm run build`; Vite writes the
 result to `frontend/dist/`.
 
