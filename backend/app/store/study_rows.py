@@ -110,6 +110,8 @@ def _row_to_study(row: sqlite3.Row, *, replay: bool = True) -> dict[str, Any]:
         "archived": row["archived_at"] is not None,
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
+        # One more at each save of what the editor saves (see update_study).
+        "revision": row["revision"],
     }
 
 
@@ -134,6 +136,8 @@ def _broken_study(row: sqlite3.Row, reason: str) -> dict[str, Any]:
         "archived": row["archived_at"] is not None,
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
+        # One more at each save of what the editor saves (see update_study).
+        "revision": row["revision"],
         "broken": reason,
     }
 
@@ -151,4 +155,4 @@ def _read_study(row: sqlite3.Row | None, *, keep_broken: bool = False, replay: b
         return _broken_study(row, str(exc) or type(exc).__name__) if keep_broken else None
 
 
-_COLUMNS = "id, name, tree, explorer_settings, side, stats, evals, start_node_id, shared, archived_at, created_at, updated_at"
+_COLUMNS = "id, name, tree, explorer_settings, side, stats, evals, start_node_id, shared, archived_at, created_at, updated_at, revision"

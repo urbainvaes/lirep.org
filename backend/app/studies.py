@@ -59,6 +59,9 @@ class StudyIn(BaseModel):
     # None (the default) means "no override — calculations start at the
     # tree's real root". See doc/starting-point.md.
     startNodeId: int | None = None
+    # The revision this save was edited from (see store.update_study); a
+    # page that sends none saves whatever happened since.
+    revision: int | None = None
 
 
 def _require_owner(request: Request) -> str:
@@ -208,9 +211,13 @@ def update_study(study_id: int, payload: StudyIn, request: Request) -> dict:
 
     _validate_tree(payload.tree, existing["side"])
     start_node_id = _valid_start_node_id(payload.startNodeId, payload.tree)
-    study = store.update_study(
-        owner, study_id, name, payload.tree, payload.explorerSettings.model_dump(), existing["side"], start_node_id
-    )
+    try:
+        study = store.update_study(
+            owner, study_id, name, payload.tree, payload.explorerSettings.model_dump(), existing["side"], start_node_id,
+            payload.revision,
+        )
+    except store.StudyChangedElsewhere:
+        raise HTTPException(status_code=409, detail="the study was changed elsewhere since this page loaded it") from None
     assert study is not None
     return study
 

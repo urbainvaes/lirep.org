@@ -279,7 +279,15 @@ def _event_ids(conn: sqlite3.Connection) -> None:
         conn.execute(f"CREATE UNIQUE INDEX {table}_event ON {table} (owner, event_id) WHERE event_id IS NOT NULL")
 
 
-MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_baseline, _event_ids]
+def _study_revision(conn: sqlite3.Connection) -> None:
+    """Step 3: a study's revision, one more at each save of its moves, name,
+    settings or starting point: a page that saves says which revision it
+    edited, and is refused if the study has changed since (another tab,
+    another device), rather than overwriting that change unseen."""
+    conn.execute("ALTER TABLE studies ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
+
+
+MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_baseline, _event_ids, _study_revision]
 
 
 def init_db() -> None:

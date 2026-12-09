@@ -185,6 +185,10 @@ def duplicate_study(owner: str, study_id: int, name: str) -> dict[str, Any] | No
     return _row_to_study(row)
 
 
+class StudyChangedElsewhere(Exception):
+    """The study was saved since the revision a save was made from."""
+
+
 def update_study(
     owner: str,
     study_id: int,
@@ -193,20 +197,41 @@ def update_study(
     explorer_settings: dict[str, Any],
     side: str,
     start_node_id: int | None = None,
+    revision: int | None = None,
 ) -> dict[str, Any] | None:
+    """`revision`: the study's revision the caller edited, if it says; the
+    save is then refused (StudyChangedElsewhere) when the study has been
+    saved since, instead of replacing what that save changed. None if the
+    study isn't the owner's."""
     tree_json = json.dumps(tree)
     validate_tree(json.loads(tree_json), side)
+    settings_json = json.dumps(explorer_settings)
     with _connect() as conn:
-        cur = conn.execute(
-            """
-            UPDATE studies
-            SET name = ?, tree = ?, explorer_settings = ?, side = ?, start_node_id = ?, updated_at = datetime('now')
-            WHERE owner = ? AND id = ?
-            """,
-            (name, tree_json, json.dumps(explorer_settings), side, start_node_id, owner, study_id),
-        )
-        if cur.rowcount == 0:
+        conn.execute("BEGIN IMMEDIATE")
+        current = conn.execute(
+            "SELECT name, tree, explorer_settings, side, start_node_id, revision FROM studies WHERE owner = ? AND id = ?",
+            (owner, study_id),
+        ).fetchone()
+        if current is None:
             return None
+        # A save that changes nothing (the editor also saves when a move
+        # already there is played) is no new revision, and is never refused:
+        # other pages open on the study stay up to date.
+        unchanged = (current["name"], current["tree"], current["explorer_settings"], current["side"], current["start_node_id"]) == (
+            name, tree_json, settings_json, side, start_node_id,
+        )
+        if not unchanged:
+            if revision is not None and revision != current["revision"]:
+                raise StudyChangedElsewhere
+            conn.execute(
+                """
+                UPDATE studies
+                SET name = ?, tree = ?, explorer_settings = ?, side = ?, start_node_id = ?, updated_at = datetime('now'),
+                    revision = revision + 1
+                WHERE id = ?
+                """,
+                (name, tree_json, settings_json, side, start_node_id, study_id),
+            )
         row = conn.execute(f"SELECT {_COLUMNS} FROM studies WHERE id = ?", (study_id,)).fetchone()
     assert row is not None
     return _row_to_study(row)
@@ -215,7 +240,10 @@ def update_study(
 def update_explorer_settings(owner: str, study_id: int, explorer_settings: dict[str, Any]) -> dict[str, Any] | None:
     with _connect() as conn:
         cur = conn.execute(
-            "UPDATE studies SET explorer_settings = ?, updated_at = datetime('now') WHERE owner = ? AND id = ?",
+            # (A new revision: an editor open on the study would otherwise
+            # save its older settings over these.)
+            "UPDATE studies SET explorer_settings = ?, updated_at = datetime('now'), revision = revision + 1"
+            " WHERE owner = ? AND id = ?",
             (json.dumps(explorer_settings), owner, study_id),
         )
         if cur.rowcount == 0:

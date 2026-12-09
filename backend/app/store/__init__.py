@@ -45,6 +45,7 @@ from .caches import (
     explorer_cache_put,
 )
 from .studies import (
+    StudyChangedElsewhere,
     StudyStatsConflict,
     community_counts,
     create_study,
@@ -119,6 +120,7 @@ __all__ = [
     "eval_cache_put",
     "explorer_cache_get",
     "explorer_cache_put",
+    "StudyChangedElsewhere",
     "StudyStatsConflict",
     "community_counts",
     "create_study",

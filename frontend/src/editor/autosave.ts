@@ -2,6 +2,10 @@
 // time, and again if more was edited meanwhile; leaving the page waits for
 // what is still unsaved.
 
+/** Thrown by `save` when the study must not be saved, with what to tell
+ * the user instead of the usual "Could not save". */
+export class SaveRefused extends Error {}
+
 export interface AutosaveDeps<Saved> {
   /** The field a new study's name is typed in. */
   nameInput: HTMLInputElement;
@@ -86,8 +90,10 @@ export function createAutosave<Saved>(deps: AutosaveDeps<Saved>) {
           deps.status(editVersion === savingVersion && !saveAgain ? "Saved" : "Saving…");
         }
       }
-    } catch {
-      if (!deleting) deps.status("Could not save. Your edits are still here; change something or reconnect to retry.", true);
+    } catch (err) {
+      if (!deleting) {
+        deps.status(err instanceof SaveRefused ? err.message : "Could not save. Your edits are still here; change something or reconnect to retry.", true);
+      }
     } finally {
       saveInProgress = false;
       if (saveAgain) {

@@ -29,7 +29,7 @@ import {
 import {
   EVAL_DEPTH_STORAGE_KEY,
 } from "./evalCache";
-import { createAutosave } from "./editor/autosave";
+import { createAutosave, SaveRefused } from "./editor/autosave";
 import { createEnginePanel } from "./editor/enginePanel";
 import { createLiveFigures } from "./editor/figures";
 import { setupSuggestions } from "./editor/suggestions";
@@ -77,6 +77,8 @@ interface Study {
   side: "white" | "black";
   stats: StudyStats | null;
   shared?: boolean;
+  /** One more at each save: see saveStudy. */
+  revision?: number;
   // null (the default) means calculations start at the tree's real root —
   // see doc/starting-point.md.
   startNodeId: number | null;
@@ -106,8 +108,13 @@ async function saveStudy(
   explorerSettings: ExplorerSettings,
   side: "white" | "black",
   startNodeId: number | null,
-): Promise<Study | null> {
-  const res = await sendJson(id ? `/api/studies/${id}` : "/api/studies", id ? "PUT" : "POST", { name, tree, explorerSettings, side, startNodeId });
+  // The revision the page has of the study: the server refuses the save
+  // ("changed") if the study was saved since, from another tab or device.
+  // Without it, it saves over whatever happened.
+  revision?: number,
+): Promise<Study | "changed" | null> {
+  const res = await sendJson(id ? `/api/studies/${id}` : "/api/studies", id ? "PUT" : "POST", { name, tree, explorerSettings, side, startNodeId, revision });
+  if (res.status === 409) return "changed";
   return res.ok ? res.json() : null;
 }
 
@@ -303,6 +310,13 @@ function renderEditor(
     nameInput.focus();
   }
 
+  // The study's revision as this page has it, sent with each save: a study
+  // changed elsewhere meanwhile isn't overwritten unseen. `abandoned`: it
+  // was, and the other version was kept; this page saves no more.
+  let revision = existing?.revision;
+  let abandoned = false;
+  const CHANGED_ELSEWHERE = "Not saved: the study was changed elsewhere. Reload the page to see it as it is now.";
+
   // Saving, a moment after each edit (editor/autosave.ts).
   const autosave = createAutosave<Study>({
     nameInput,
@@ -310,8 +324,26 @@ function renderEditor(
     // Once the study exists, its name changes only when a rename is
     // committed (see finishRename), not with every keystroke in the field.
     name: () => (studyId === null ? nameInput.value.trim() : titleEl.textContent?.trim()) || savedName,
-    save: (name) => saveStudy(studyId, name, tree, settings, currentSide(), startNodeId),
+    save: async (name) => {
+      if (abandoned) throw new SaveRefused(CHANGED_ELSEWHERE);
+      const saved = await saveStudy(studyId, name, tree, settings, currentSide(), startNodeId, revision);
+      if (saved !== "changed") return saved;
+      // Asked once: this page's version over the other, or the other kept
+      // (and nothing more saved from this page).
+      const mine = window.confirm(
+        "This study was changed in another tab or on another device since this page loaded it.\n\n" +
+          "OK: save this page's version over those changes.\n" +
+          "Cancel: keep those changes. This page's edits are not saved; reload the page to see the study as it is now.",
+      );
+      if (!mine) {
+        abandoned = true;
+        throw new SaveRefused(CHANGED_ELSEWHERE);
+      }
+      const over = await saveStudy(studyId, name, tree, settings, currentSide(), startNodeId);
+      return over === "changed" ? null : over;
+    },
     saved: (saved, creating) => {
+      revision = saved.revision;
       studyId = saved.id;
       savedName = saved.name;
       if (creating) {
@@ -1152,7 +1184,7 @@ function renderEditor(
   commentInputEl.addEventListener("blur", () => scheduleAutoSave(0));
 
   window.addEventListener("beforeunload", (event) => {
-    if (autosave.deleting() || !autosave.pending()) return;
+    if (abandoned || autosave.deleting() || !autosave.pending()) return;
     event.preventDefault();
     event.returnValue = "";
   });
@@ -1160,7 +1192,7 @@ function renderEditor(
   document.addEventListener("click", async (event) => {
     if (!(event.target instanceof Element) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest<HTMLAnchorElement>("a[href]");
-    if (!link || link.target === "_blank" || link.hasAttribute("download") || !autosave.pending()) return;
+    if (!link || link.target === "_blank" || link.hasAttribute("download") || abandoned || !autosave.pending()) return;
     event.preventDefault();
     if (navigating || autosave.deleting()) return;
     navigating = true;

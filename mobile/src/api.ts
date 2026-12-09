@@ -41,6 +41,8 @@ export interface Study {
   tree: StudyTree;
   startNodeId: number | null;
   movesFingerprint?: string;
+  /** One more at each save of its moves, name or settings. */
+  revision?: number;
   stats?: StudyStats | null;
   archived?: boolean;
   explorerSettings?: ExplorerSettings | null;
@@ -162,12 +164,14 @@ async function changePrep(id: number, line: string[], how: "replace" | "add"): P
       method: "PUT",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: study.name, tree, explorerSettings: study.explorerSettings ?? undefined, side: study.side, startNodeId }),
+      // (With the revision just read: refused if the study is saved again meanwhile.)
+      body: JSON.stringify({ name: study.name, tree, explorerSettings: study.explorerSettings ?? undefined, side: study.side, startNodeId, revision: study.revision }),
     });
   } catch {
     throw new Error("No connection: nothing was saved.");
   }
   if (res.status === 401) throw new Error("Signed out: sign in again to save.");
+  if (res.status === 409) throw new Error("The study has changed meanwhile. Nothing was saved: try again.");
   if (!res.ok) throw new Error("The study couldn't be saved.");
   kept.delete(`/api/studies/${id}`);
   kept.delete("/api/studies");
