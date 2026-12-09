@@ -2,6 +2,31 @@
 
 Reviewed **2026-10-26**, against the current working tree, including uncommitted changes. Findings and suggestions are ordered from high to low priority. This replaces the older review, which referenced removed code such as `jobs.py`.
 
+## Status, 2026-12-10
+
+Every finding below has since been fixed; the text is kept as the record of
+what was found. The file locations it gives are those of the time
+(`store.py` is now the package `backend/app/store/`, and the study editor's
+parts are under `frontend/src/editor/`).
+
+| Finding | Fixed by |
+| --- | --- |
+| 1. Private data and tokens in the mobile cache | The worker keeps an allowlist of answers, none marked `no-store`, and drops them on sign-out. |
+| 2. Empty startup flush | The outbox's drain is scheduled after its promise is assigned. |
+| 3. Tree validation | `validate_tree` walks the tree from the root: cycles, unreachable nodes, illegal moves and two prepared moves are refused. |
+| 5. Cached identity after anonymity | The top players' cache holds Lichess's raw data; privacy is applied at each request. |
+| 6. Bullet history after account deletion | `delete_account` deletes `bullet_runs`; a test scans every table for the deleted name. |
+| 8. Autosave overwriting another tab | A study has a revision; a save from an older one is refused, and the editor asks. |
+| 9. Retried offline events counted twice | Each answer and run carries an id; the server counts it once. One tab at a time empties the outbox. |
+| 11. Delayed answers | An answer older than the position's last one is only logged. |
+| 12. Another account's pending events | What waits is kept for the account that made it. |
+| 13. Storage failures | What can't be stored is kept while the page lives, and the app says so. |
+| 14. Overlapping mobile routes | Each navigation is numbered; an overtaken screen doesn't draw. |
+| 15. Underpromotions | The board asks which piece. |
+| 16. Failing type checks | Both pass; `make check` runs them with the tests. |
+| 18. Practice feedback not announced | Status regions on the website's session (not yet checked with a screen reader). |
+| 19. Legacy evaluations migrated at every visit | Once per study and browser. |
+
 Scope: first-party backend routes and persistence; desktop editing, imports, statistics and practice; mobile routing, API access, offline storage and service worker; selected build/deployment configuration. Generated bundles, bundled Stockfish and the vendored Explorer were not audited internally. This was a source review with targeted reproductions, not exhaustive browser/device or security testing.
 
 **Evidence:** “Reproduced” means exercised locally with temporary SQLite databases or JavaScript harnesses running the actual source with mocked browser/network interfaces. “Source inspection” means traced in code without an end-to-end reproduction.
