@@ -3,7 +3,7 @@ import type { Api } from "@lichess-org/chessground/api";
 import type { Key } from "@lichess-org/chessground/types";
 import { Chess, type Move } from "chess.js";
 
-import { applyBoardTheme, computeDests, createBoard, formatMoves, playMoveSound, playTreeMoveSound, toColor } from "./board";
+import { applyBoardTheme, computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor } from "./board";
 import {
   describeStartPoint,
   engineMovesView,
@@ -26,7 +26,6 @@ import {
   DEFAULT_EXPLORER_SETTINGS,
   explorerSummary,
   fetchExplorerDefaults,
-  LEAF_VALUE_LABELS,
   bindExplorerSettingsForm,
   renderExplorer,
   renderExplorerError,
@@ -38,12 +37,11 @@ import {
 } from "./explorer";
 import {
   EVAL_DEPTH_STORAGE_KEY,
-  evaluatePosition,
 } from "./evalCache";
 import { createLiveFigures } from "./editor/figures";
+import { setupSuggestions } from "./editor/suggestions";
 import { editorHtml, sideLabel } from "./editor/template";
 import { renderEditorTips } from "./editorTips";
-import { Suggester, type Suggestion } from "./suggest";
 import { errorMessage, fetchExplorerData } from "./explorerClient";
 import { materialBalance, materialHtml } from "./material";
 import { downloadStudyFile } from "./studyFile";
@@ -56,6 +54,7 @@ import {
   getSavedFolding,
   lastMoveAt,
   lichessAnalysisUrl,
+  numberedMove,
   pathTo,
   positionAt,
   renderTree,
@@ -782,7 +781,7 @@ function renderEditor(
     const size = (id: number): number => 1 + tree.nodes[id].children.reduce((n, child) => n + size(child), 0);
     const after = replaced.reduce((n, id) => n + size(id) - 1, 0);
     const old = replaced.map((id) => tree.nodes[id].san).join(", ");
-    const what = `${numbered(sanPathTo(tree, from).length, old)}${after ? ` and the ${after} move${after === 1 ? "" : "s"} after it` : ""}`;
+    const what = `${numberedMove(sanPathTo(tree, from).length, old)}${after ? ` and the ${after} move${after === 1 ? "" : "s"} after it` : ""}`;
     if (!window.confirm(`Are you sure? This replaces ${what} with this line.`)) return;
     for (const id of replaced) deleteSubtree(tree, id);
     forgetDeleted();
@@ -1041,7 +1040,7 @@ function renderEditor(
   for (const name of ["settings", "suggest"] as const) {
     windowTabs[name].addEventListener("click", () => {
       shownWindow = shownWindow === name ? null : name;
-      if (name === "suggest") updateSuggestValued();
+      if (name === "suggest") suggestionsPanel.updateValued();
       applyToolsUI();
     });
   }
@@ -1086,219 +1085,18 @@ function renderEditor(
     void figures.check();
   });
 
-  // The bulb's suggested moves (see suggest.ts). They are worked out on a
-  // copy of the study, which holds the earlier suggestions not added yet,
-  // and go into the study only when added.
-  const suggestValuedEl = document.getElementById("suggest-valued") as HTMLElement;
-  const suggestStatusEl = document.getElementById("suggest-status") as HTMLElement;
-  const suggestListEl = document.getElementById("suggest-list") as HTMLOListElement;
-  const suggestOneBtn = document.getElementById("suggest-one-btn") as HTMLButtonElement;
-  const suggestRunBtn = document.getElementById("suggest-run-btn") as HTMLButtonElement;
-  const suggestStopBtn = document.getElementById("suggest-stop-btn") as HTMLButtonElement;
-  const suggestAddAllBtn = document.getElementById("suggest-add-all-btn") as HTMLButtonElement;
-  const suggestClearBtn = document.getElementById("suggest-clear-btn") as HTMLButtonElement;
-  const suggestNumber = (id: string) => Number((document.getElementById(id) as HTMLInputElement).value);
-  let suggestions: Suggestion[] = [];
-  let suggestRunning = false;
-  let suggestStop = false;
-
-  function updateSuggestValued(): void {
-    const leaf = settings.leafValue ?? "explorer";
-    suggestValuedEl.textContent = leaf === "explorer" ? LEAF_VALUE_LABELS[leaf] : `${LEAF_VALUE_LABELS[leaf]}, depth ${figures.depth()}`;
-  }
-
-  /** Adds `line` (SAN from the initial position) to `target`, move by move;
-   * the id of its last move, or null if one of your moves conflicts with
-   * another you already have there. */
-  function addLine(target: StudyTree, line: string[]): number | null {
-    let nodeId = target.rootId;
-    const chess = new Chess();
-    for (const san of line) {
-      const yours = (chess.turn() === "w") === (currentSide() === "white");
-      const children = target.nodes[nodeId].children;
-      const existing = children.find((id) => target.nodes[id].san === san);
-      if (existing === undefined && yours && children.length) return null;
-      nodeId = existing ?? addMove(target, nodeId, san);
-      chess.move(san);
-    }
-    return nodeId;
-  }
-
-  /** The node at the end of `line` in the study, if it's there. */
-  function nodeOfLine(line: string[]): number | undefined {
-    let nodeId = tree.rootId;
-    for (const san of line) {
-      const next = tree.nodes[nodeId].children.find((id) => tree.nodes[id].san === san);
-      if (next === undefined) return undefined;
-      nodeId = next;
-    }
-    return nodeId;
-  }
-
-  // A move with its number, from its ply (0: White's first move).
-  const numbered = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}.${ply % 2 ? ".." : ""} ${san}`;
-
-  function renderSuggestions(): void {
-    const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
-    suggestListEl.innerHTML = suggestions
-      .map((s, i) => {
-        const added = nodeOfLine(s.line) !== undefined;
-        // "after 2... d5: 3. d3": the reply, then your move, numbered.
-        const reply = s.line.length > 1 ? `after ${numbered(s.line.length - 2, s.reply)}: ` : "";
-        const own = numbered(s.line.length - 1, s.move);
-        return `<li class="suggest-row${added ? " suggest-row--added" : ""}">
-          <button class="suggest-row__line" type="button" data-index="${i}" title="${escapeHtml(formatMoves(s.line))}">${escapeHtml(reply)}<strong>${escapeHtml(own)}</strong></button>
-          <span class="suggest-row__score" title="The expected score with this move and the ones above">${pct(s.score)} (+${(s.gain * 100).toFixed(2)})</span>
-          ${added ? `<span class="suggest-row__score">added</span>` : `<button class="btn btn-secondary btn-small" type="button" data-add="${i}" title="Add this line to the study, with the moves above it leads through">Add</button>`}
-        </li>`;
-      })
-      .join("");
-    const pending = suggestions.some((s) => nodeOfLine(s.line) === undefined);
-    suggestAddAllBtn.hidden = suggestRunning || !pending;
-    suggestClearBtn.hidden = suggestRunning || !suggestions.length;
-    suggestOneBtn.disabled = suggestRunBtn.disabled = suggestRunning;
-    suggestStopBtn.hidden = !suggestRunning;
-  }
-
-  async function suggest(oneOnly: boolean): Promise<void> {
-    if (suggestRunning) return;
-    const side = currentSide();
-    const scope = (document.querySelector('input[name="suggest-scope"]:checked') as HTMLInputElement).value;
-    const goal = (document.querySelector('input[name="suggest-goal"]:checked') as HTMLInputElement).value;
-    // The score is always the whole study's; "here" only restricts where
-    // moves are added.
-    const start = figures.start();
-    const within = scope === "here" ? currentId : null;
-    const leaf = settings.leafValue ?? "explorer";
-    const depth = figures.depth();
-    const level = (document.getElementById("suggest-level") as HTMLSelectElement).value;
-    const maxLoss = level === "custom" ? (document.getElementById("suggest-max-loss") as HTMLInputElement).value : level;
-    let engine: Engine | null = null;
-    const status = (text: string) => (suggestStatusEl.textContent = text);
-    const suggester = new Suggester(tree, {
-      side,
-      startNodeId: start,
-      within,
-      leafValue: leaf,
-      candidates: Math.max(1, suggestNumber("suggest-candidates") || 6),
-      minGames: Math.max(1, suggestNumber("suggest-min-games") || 1),
-      minReach: Math.max(0, suggestNumber("suggest-min-reach") || 0) / 100,
-      maxLoss: maxLoss ? Number(maxLoss) : null,
-      explorer: (fen) =>
-        fetchExplorerData(fen, settings, side, {
-          priority: "background",
-          onRateLimited: (resumeAt) =>
-            status(`Lichess asked to wait; resuming at ${new Date(resumeAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}…`),
-        }),
-      evaluate: async (fen) => {
-        const evaluations = await figures.evaluationCache();
-        const saved = await evaluations.get(fen, depth);
-        if (saved !== undefined) return saved;
-        engine ??= new Engine();
-        const cp = await evaluatePosition(engine, new Chess(fen), depth);
-        if (cp !== null) await evaluations.set(fen, depth, cp);
-        return cp;
-      },
-      onStatus: status,
-    });
-    // The earlier suggestions not added yet stay in the copy, so the next
-    // ones build on them.
-    for (const s of suggestions) if (nodeOfLine(s.line) === undefined) addLine(suggester.tree, s.line);
-    suggestRunning = true;
-    suggestStop = false;
-    renderSuggestions();
-    const target = suggestNumber("suggest-target") / 100;
-    const limit = oneOnly ? 1 : goal === "moves" ? Math.max(1, suggestNumber("suggest-moves") || 1) : 200;
-    let added = 0;
-    let message = "";
-    try {
-      let score = (await suggester.total()).score;
-      if (!oneOnly && goal === "target" && score >= target) {
-        message = `The expected score is already ${(score * 100).toFixed(2)}%.`;
-      }
-      while (!message && added < limit && !suggestStop) {
-        const next = await suggester.next(() => suggestStop);
-        if (!next) {
-          if (!suggestStop) message = "No move raises the expected score any more (within the limits under Advanced).";
-          break;
-        }
-        suggestions.push(next);
-        added += 1;
-        score = next.score;
-        renderSuggestions();
-        if (!oneOnly && goal === "target" && score >= target) message = `Reached ${(score * 100).toFixed(2)}%.`;
-      }
-      status(message || (suggestStop ? "Stopped." : `${added} move${added === 1 ? "" : "s"} suggested: expected score ${(score * 100).toFixed(2)}%.`));
-    } catch (err) {
-      status(errorMessage(err) ?? "Couldn't read the Explorer data.");
-    } finally {
-      (engine as Engine | null)?.terminate();
-      suggestRunning = false;
-      renderSuggestions();
-    }
-  }
-
-  function addSuggestion(index: number): boolean {
-    const nodeId = addLine(tree, suggestions[index].line);
-    if (nodeId === null) {
-      suggestStatusEl.textContent = "That line passes through a position where you already have another move.";
-      return false;
-    }
-    return true;
-  }
-
-  const suggestLevel = document.getElementById("suggest-level") as HTMLSelectElement;
-  suggestLevel.addEventListener("change", () => {
-    (document.getElementById("suggest-max-loss-field") as HTMLElement).hidden = suggestLevel.value !== "custom";
-  });
-  suggestOneBtn.addEventListener("click", () => void suggest(true));
-  suggestRunBtn.addEventListener("click", () => void suggest(false));
-  suggestStopBtn.addEventListener("click", () => {
-    suggestStop = true;
-    suggestStatusEl.textContent = "Stopping…";
-  });
-  suggestClearBtn.addEventListener("click", () => {
-    suggestions = [];
-    suggestStatusEl.textContent = "";
-    renderSuggestions();
-  });
-  suggestAddAllBtn.addEventListener("click", () => {
-    let last: number | undefined;
-    suggestions.forEach((s, i) => {
-      if (nodeOfLine(s.line) === undefined && addSuggestion(i)) last = nodeOfLine(s.line);
-    });
-    if (last !== undefined) {
-      goTo(last);
-      scheduleAutoSave();
-    }
-    renderSuggestions();
-  });
-  suggestListEl.addEventListener("click", (e) => {
-    const target = e.target as HTMLElement;
-    const add = target.closest<HTMLElement>("[data-add]");
-    if (add) {
-      const index = Number(add.dataset.add);
-      if (addSuggestion(index)) {
-        goTo(nodeOfLine(suggestions[index].line)!);
-        scheduleAutoSave();
-      }
-      renderSuggestions();
-      return;
-    }
-    const row = target.closest<HTMLElement>("[data-index]");
-    if (!row) return;
-    const line = suggestions[Number(row.dataset.index)].line;
-    const nodeId = nodeOfLine(line);
-    if (nodeId !== undefined) return goTo(nodeId);
-    // Not in the study: shown on the board until you move on, with no
-    // moves possible there.
-    const chess = new Chess();
-    let lastMove: Key[] = [];
-    for (const san of line) {
-      const move = chess.move(san);
-      lastMove = [move.from as Key, move.to as Key];
-    }
-    board.set({ fen: chess.fen(), turnColor: toColor(chess), check: chess.isCheck(), lastMove, movable: { color: undefined, dests: new Map() } });
+  // The bulb's suggested moves (editor/suggestions.ts).
+  const suggestionsPanel = setupSuggestions({
+    tree,
+    settings,
+    side: currentSide,
+    currentId: () => currentId,
+    figures,
+    goTo: (nodeId) => goTo(nodeId),
+    edited: () => scheduleAutoSave(),
+    // Shown until you move on.
+    preview: (chess, lastMove) =>
+      board.set({ fen: chess.fen(), turnColor: toColor(chess), check: chess.isCheck(), lastMove, movable: { color: undefined, dests: new Map() } }),
   });
 
   board = createBoard(boardEl, onMove, boardOrientation);

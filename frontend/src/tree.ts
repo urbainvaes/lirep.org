@@ -107,6 +107,10 @@ export function numberedLine(sans: string[]): string {
   return sans.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}.${san}` : san)).join(" ");
 }
 
+/** A move with its number, from its ply (0: White's first move):
+ * "2. Nf3", "2... Nc6". */
+export const numberedMove = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}.${ply % 2 ? ".." : ""} ${san}`;
+
 /** A line's last move, numbered: "1...c5"; "" for none. */
 export function lastMoveLabel(sans: string[]): string {
   const ply = sans.length;
