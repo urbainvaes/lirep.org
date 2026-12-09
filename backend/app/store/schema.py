@@ -287,7 +287,25 @@ def _study_revision(conn: sqlite3.Connection) -> None:
     conn.execute("ALTER TABLE studies ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
 
 
-MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_baseline, _event_ids, _study_revision]
+def _retired_backgrounds(conn: sqlite3.Connection) -> None:
+    """Step 4: ten background pictures were taken out of the site's (and
+    twenty added). An account that had chosen one of them gets the default
+    picture, as a new account has, rather than none."""
+    retired = {
+        "andromeda", "earthset", "aurora", "sand-sea", "monument-valley",
+        "bamboo", "hoh-rainforest", "great-wave", "tropical-beach", "ripples",
+    }  # fmt: skip
+    for row in conn.execute("SELECT id, preferences FROM users WHERE preferences IS NOT NULL").fetchall():
+        try:
+            preferences = json.loads(row["preferences"])
+        except ValueError:
+            continue
+        if isinstance(preferences, dict) and preferences.get("background") in retired:
+            preferences["background"] = "tetons"
+            conn.execute("UPDATE users SET preferences = ? WHERE id = ?", (json.dumps(preferences), row["id"]))
+
+
+MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_baseline, _event_ids, _study_revision, _retired_backgrounds]
 
 
 def init_db() -> None:

@@ -41,6 +41,17 @@ class SchemaTests(unittest.TestCase):
             conn.execute("SELECT COUNT(*) FROM studies").fetchone()
             store.create_study("alice", "Test", store._tree_from_moves(["e4"]), {}, "white")
 
+    def test_a_background_taken_out_of_the_site_gives_way_to_the_default(self):
+        store.init_db()
+        for user, background in (("alice", "great-wave"), ("bob", "carina"), ("carol", "https://example.com/a.jpg")):
+            store.register_user(user)
+            store.set_user_preferences(user, {"background": background, "palette": "green"})
+        with store._connect() as conn:
+            schema._retired_backgrounds(conn)
+        self.assertEqual(store.user_preferences("alice"), {"background": "tetons", "palette": "green"})
+        self.assertEqual(store.user_preferences("bob")["background"], "carina")
+        self.assertEqual(store.user_preferences("carol")["background"], "https://example.com/a.jpg")
+
     def test_a_database_from_before_the_numbering_keeps_its_data(self):
         # As the first versions made it: the moves as a list, no users table.
         conn = sqlite3.connect(self.path)

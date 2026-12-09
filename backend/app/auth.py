@@ -361,11 +361,11 @@ def set_anonymous(payload: AnonymousIn, request: Request) -> dict:
 BACKGROUNDS = (
     "none",
     "daytime",  # Day and night: a photo by the time of the day
-    *("carina", "andromeda", "earthset", "aurora"),  # space
-    *("dunes", "sand-sea", "monument-valley", "valley-from-space"),  # desert
-    *("tetons", "rainier", "fuji"),  # mountains
-    *("forest-sunbeams", "autumn-forest", "bamboo", "hoh-rainforest"),  # forest
-    *("rialto-sunset", "rialto-waves", "horizon", "great-wave", "tropical-beach", "ripples"),  # sea
+    *("carina", "rosette", "chamaeleon", "milky-way-centre", "milky-way-infrared"),  # space
+    *("dunes", "valley-from-space", "sea-of-dunes", "utah-dunes", "grand-canyon", "hazy-dunes", "white-sands", "bryce-snow"),  # desert
+    *("tetons", "rainier", "fuji", "swiss-alps", "lake-reflection", "matterhorn"),  # mountains
+    *("forest-sunbeams", "autumn-forest", "ivy-woods", "misty-conifers", "beech-ferns"),  # forest
+    *("rialto-sunset", "rialto-waves", "horizon", "breaking-wave", "seaside-cliffs", "green-cliff", "lighthouse"),  # sea
 )
 BACKGROUND_URL = re.compile(r"https://[^\s\"'()\\<>]+")
 

@@ -22,26 +22,36 @@ export interface BackgroundPicture {
 
 export const PICTURES: BackgroundPicture[] = [
   { value: "carina", label: "Cosmic Cliffs", theme: "Space", credit: "NASA, ESA, CSA, STScI", source: "https://images.nasa.gov/details/carina_nebula" },
-  { value: "andromeda", label: "Andromeda", theme: "Space", credit: "NASA/JPL-Caltech", source: "https://images.nasa.gov/details/PIA04921" },
-  { value: "earthset", label: "Earthset", theme: "Space", credit: "NASA", source: "https://images.nasa.gov/details/art002e021278" },
-  { value: "aurora", label: "Aurora", theme: "Space", credit: "NASA", source: "https://images.nasa.gov/details/iss072e159172" },
+  { value: "rosette", label: "Rosette Nebula", theme: "Space", credit: "Nick Wright, IPHAS", source: "https://commons.wikimedia.org/wiki/File:Redrosedust_wright_f2000.jpg" },
+  { value: "chamaeleon", label: "Chamaeleon I cloud", theme: "Space", credit: "NASA, ESA, CSA", source: "https://commons.wikimedia.org/wiki/File:Chamaeleon_I_Molecular_Cloud_(NIRCam_Image)_01.jpg" },
+  { value: "milky-way-centre", label: "Centre of the Milky Way", theme: "Space", credit: "NASA/JPL-Caltech/ESA/CXC/STScI", source: "https://commons.wikimedia.org/wiki/File:Center_of_the_Milky_Way_Galaxy_IV_%E2%80%93_Composite.jpg" },
+  { value: "milky-way-infrared", label: "Milky Way in infrared", theme: "Space", credit: "NASA/JPL-Caltech", source: "https://commons.wikimedia.org/wiki/File:Milky_Way_IR_Spitzer.jpg" },
   { value: "dunes", label: "Death Valley", theme: "Desert", credit: "Lisa Ann Yount, CC0", source: "https://commons.wikimedia.org/wiki/File:Death_Valley_dunes_(23802298723).jpg" },
-  { value: "sand-sea", label: "Great Sand Sea", theme: "Desert", credit: "NASA", source: "https://commons.wikimedia.org/wiki/File:ISS-31_Linear_dunes_in_the_Great_Sand_Sea_in_southwest_Egypt.jpg" },
-  { value: "monument-valley", label: "Monument Valley", theme: "Desert", credit: "Dawn Armfield, CC0", source: "https://commons.wikimedia.org/wiki/File:Oljato-Monument_Valley,_United_States_(Unsplash_R9S19dOFlcs).jpg" },
   { value: "valley-from-space", label: "Monument Valley from space", theme: "Desert", credit: "NASA Earth Observatory (Landsat 8)", source: "https://commons.wikimedia.org/wiki/File:Monument_Valley_Landsat_8.jpg" },
+  { value: "sea-of-dunes", label: "Sea of dunes", theme: "Desert", credit: "Chiara Ferroni, CC0", source: "https://commons.wikimedia.org/wiki/File:Sea_of_dunes_(Unsplash).jpg" },
+  { value: "utah-dunes", label: "Utah dunes", theme: "Desert", credit: "Bureau of Land Management", source: "https://commons.wikimedia.org/wiki/File:Utah_Dunes_Landscape_-_West_Desert_District.jpg" },
+  { value: "grand-canyon", label: "Grand Canyon at sunset", theme: "Desert", credit: "Ashley St. John, CC0", source: "https://commons.wikimedia.org/wiki/File:Sunset_Over_The_Grand_Canyon_(Unsplash).jpg" },
+  { value: "hazy-dunes", label: "Dunes in the haze", theme: "Desert", credit: "Joe Mania, CC0", source: "https://commons.wikimedia.org/wiki/File:Desert_Dunes_(Unsplash).jpg" },
+  { value: "white-sands", label: "White Sands at sunset", theme: "Desert", credit: "Doug Gates, CC0", source: "https://commons.wikimedia.org/wiki/File:Sunset_in_White_Sands_National_Monument_(Unsplash).jpg" },
+  { value: "bryce-snow", label: "Bryce Canyon in snow", theme: "Desert", credit: "Emanuel Hahn, CC0", source: "https://commons.wikimedia.org/wiki/File:Bryce_Canyon_After_Snow_(Unsplash).jpg" },
   { value: "tetons", label: "Grand Teton", theme: "Mountains", credit: "The People's Internet, CC0", source: "https://commons.wikimedia.org/wiki/File:Grand_Teton_National_Park_Mountains.jpg" },
   { value: "rainier", label: "Mount Rainier", theme: "Mountains", credit: "Caleb Riston, CC0", source: "https://commons.wikimedia.org/wiki/File:Rainier20200906.jpg" },
   { value: "fuji", label: "Mount Fuji", theme: "Mountains", credit: "Romain Guy, CC0", source: "https://commons.wikimedia.org/wiki/File:Mount_Fuji_at_sunset,_March_2025.jpg" },
+  { value: "swiss-alps", label: "Swiss Alps", theme: "Mountains", credit: "René Reichelt, CC0", source: "https://commons.wikimedia.org/wiki/File:Great_view_over_the_swiss_alps_(Unsplash).jpg" },
+  { value: "lake-reflection", label: "Mountain lake", theme: "Mountains", credit: "Sergei Akulich, CC0", source: "https://commons.wikimedia.org/wiki/File:Mountains_reflected_in_a_lake_(Unsplash).jpg" },
+  { value: "matterhorn", label: "Matterhorn", theme: "Mountains", credit: "narya, CC0", source: "https://commons.wikimedia.org/wiki/File:Matterhorn_suisse.jpg" },
   { value: "forest-sunbeams", label: "Sunbeams", theme: "Forest", credit: "Mount Rainier National Park", source: "https://commons.wikimedia.org/wiki/File:Sunbeam_through_forest,_Nov_2009._(40971ffd2f2046aea4121cc40616f9b3).JPG" },
   { value: "autumn-forest", label: "Autumn forest", theme: "Forest", credit: "Martin Vorel, CC0", source: "https://commons.wikimedia.org/wiki/File:Autumn_Forest_Wet_Bark.jpg" },
-  { value: "bamboo", label: "Bamboo grove", theme: "Forest", credit: "Erol Ahmed, CC0", source: "https://commons.wikimedia.org/wiki/File:Arashiyama_Bamboo_Grove_(Unsplash).jpg" },
-  { value: "hoh-rainforest", label: "Hoh Rainforest", theme: "Forest", credit: "Olympic National Park", source: "https://commons.wikimedia.org/wiki/File:Hanging_mossy_branch_hoh_rainforest_c_bubar_march_05-2015_(22656700368).jpg" },
+  { value: "ivy-woods", label: "Ivy woods", theme: "Forest", credit: "Melinda Pack, CC0", source: "https://commons.wikimedia.org/wiki/File:Ivy_woods_(Unsplash).jpg" },
+  { value: "misty-conifers", label: "Misty conifers", theme: "Forest", credit: "Jon Flobrant, CC0", source: "https://commons.wikimedia.org/wiki/File:Misty_coniferous_forest_on_a_slope_(Unsplash).jpg" },
+  { value: "beech-ferns", label: "Beech and ferns", theme: "Forest", credit: "W.carter, CC0", source: "https://commons.wikimedia.org/wiki/File:Beech_and_ferns_in_Gullmarsskogen.jpg" },
   { value: "rialto-sunset", label: "Rialto sunset", theme: "Sea", credit: "Olympic National Park", source: "https://commons.wikimedia.org/wiki/File:Orange_sunset_sea_stack_rialto_beach_d_archuleta_2015_(23130458035).jpg" },
   { value: "rialto-waves", label: "Rialto waves", theme: "Sea", credit: "Olympic National Park", source: "https://commons.wikimedia.org/wiki/File:Waves_breaking_tides_sea_stack_ocean_rialto_beach_d_archuleta_march_06_2015_(17287769136).jpg" },
   { value: "horizon", label: "Horizon", theme: "Sea", credit: "Colin Maynard, CC0", source: "https://commons.wikimedia.org/wiki/File:Ocean_view_towards_the_pale_yellow_horizon_(Unsplash).jpg" },
-  { value: "great-wave", label: "The Great Wave", theme: "Sea", credit: "Katsushika Hokusai", source: "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg" },
-  { value: "tropical-beach", label: "Tropical beach", theme: "Sea", credit: "Government of the US Virgin Islands", source: "https://commons.wikimedia.org/wiki/File:USVI_IMG_5420_-_Serene_tropical_beach_with_palm_trees_swaying_gently_on_a_sandy_shore_turquoise_waters_lapping_at_the_coast_under_an_overcast_sky.jpg" },
-  { value: "ripples", label: "Ripples", theme: "Sea", credit: "Tim Marshall, CC0", source: "https://commons.wikimedia.org/wiki/File:Ocean_waves_rippling_(Unsplash).jpg" },
+  { value: "breaking-wave", label: "Breaking wave", theme: "Sea", credit: "Jeremy Bishop, CC0", source: "https://commons.wikimedia.org/wiki/File:Sea_spray_and_waves_(Unsplash).jpg" },
+  { value: "seaside-cliffs", label: "Seaside cliffs", theme: "Sea", credit: "Josh Aarons, CC0", source: "https://commons.wikimedia.org/wiki/File:Seaside_Cliffs_(Unsplash).jpg" },
+  { value: "green-cliff", label: "Green cliff", theme: "Sea", credit: "Blair Fraser, CC0", source: "https://commons.wikimedia.org/wiki/File:Green_Cliff_Calm_Sea_(Unsplash).jpg" },
+  { value: "lighthouse", label: "Lighthouse under the Milky Way", theme: "Sea", credit: "Robert Wiedemann, CC0", source: "https://commons.wikimedia.org/wiki/File:LIGHTHOUSE_between_Milkyway_(Unsplash).jpg" },
 ];
 
 
@@ -143,7 +153,17 @@ export function setBackground(value: string): Promise<boolean> {
   return sendJson("/api/profile/preferences", "PUT", { background: value }).then((res) => res.ok, () => false);
 }
 
-apply(background());
+// A choice kept here that isn't offered any more (a picture since taken out
+// of the site's) gives way to the default, in this browser's copy too: the
+// <head> script would otherwise go on asking for a file that is gone.
+const atStart = background();
+try {
+  const kept = localStorage.getItem(KEY);
+  if (kept !== null && kept !== atStart) localStorage.setItem(KEY, atStart);
+} catch {
+  // Blocked storage: nothing kept to put right.
+}
+apply(atStart);
 
 // Day and night: the next time of the day's photo, when it comes (checked
 // every few minutes, so a page left open follows the day).
