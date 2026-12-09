@@ -18,8 +18,8 @@ import { syncBadgePrefs } from "@web/badgePrefs";
 import "@web/styles/badges.css";
 import "./style.css";
 
-import { applyBoardTheme } from "@web/board";
 
+import { applyBoardLook } from "./boardLook";
 import { SignedOut, keepForOffline, loadFailure, me, prefetch, signInUrl } from "./api";
 import { flush, onWaiting, setUser } from "./outbox";
 import { renderBullet } from "./bullet";
@@ -123,7 +123,7 @@ async function start(): Promise<void> {
   showNetwork();
   // Every screen's board: the theme kept from last time at once, then the
   // current one.
-  void applyBoardTheme();
+  void applyBoardLook();
   try {
     const account = await me();
     // What waited offline goes out, once it is known whose session this is

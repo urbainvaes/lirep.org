@@ -252,6 +252,29 @@ const BOARD_THEME_FILES: Record<string, string> = {
   pink: "pink-pyramid.png",
 };
 
+/** The boards Lichess has (its 2D ones), by their Lichess names. */
+export const BOARD_THEMES = Object.keys(BOARD_THEME_FILES);
+
+/** Its piece sets, likewise (lila's PieceSet.scala). */
+export const PIECE_SETS = [
+  "cburnett", "merida", "alpha", "pirouetti", "chessnut", "chess7", "reillycraig", "companion", "riohacha", "kosal",
+  "leipzig", "fantasy", "spatial", "celtic", "california", "caliente", "pixel", "firi", "rhosgfx", "maestro", "fresca",
+  "cardinal", "gioco", "tatiana", "staunty", "cooke", "governor", "dubrovny", "shahi-ivory-brown", "icpieces", "mpchess",
+  "kiwen-suwi", "horsey", "anarcandy", "xkcd", "shapes", "letter", "disguised",
+];
+
+/** A board's small picture, for a choice of boards (Lichess's own
+ * thumbnails; the one drawn as SVG is small as it is). */
+export function boardThumbnailUrl(theme: string): string {
+  const file = BOARD_THEME_FILES[theme] ?? BOARD_THEME_FILES.brown;
+  return `${LICHESS_CDN}/images/board/${file.endsWith(".svg") ? file : file.replace(/\.(\w+)$/, ".thumbnail.$1")}`;
+}
+
+/** A piece of a set: "wN" is its white knight. */
+export function pieceUrl(pieceSet: string, piece = "wN"): string {
+  return `${LICHESS_CDN}/piece/${pieceSet}/${piece}.svg`;
+}
+
 const PIECE_LETTERS: { cssClass: string; letter: string }[] = [
   { cssClass: "pawn", letter: "P" },
   { cssClass: "knight", letter: "N" },
@@ -273,7 +296,7 @@ export function applyLichessBoardTheme(theme: string, pieceSet: string): void {
   for (const color of ["white", "black"] as const) {
     const prefix = color === "white" ? "w" : "b";
     for (const { cssClass, letter } of PIECE_LETTERS) {
-      const url = `${LICHESS_CDN}/piece/${pieceSet}/${prefix}${letter}.svg`;
+      const url = pieceUrl(pieceSet, `${prefix}${letter}`);
       rules.push(`.cg-wrap piece.${cssClass}.${color} { background-image: url("${url}"); }`);
     }
   }
@@ -292,24 +315,44 @@ export function applyLichessBoardTheme(theme: string, pieceSet: string): void {
 // (which takes a moment, and would show chessground's default meanwhile).
 const BOARD_THEME_STORAGE_KEY = "lirep-board-theme";
 
-export async function applyBoardTheme(): Promise<void> {
+/** A board and a piece set, by their Lichess names. */
+export interface BoardTheme {
+  theme: string;
+  pieceSet: string;
+}
+
+/** Gives the boards the player's Lichess board and pieces. `choose`: what
+ * to show instead, given Lichess's (the mobile app's own choice of board
+ * or pieces: mobile/src/boardLook.ts). */
+const DEFAULT_BOARD_THEME: BoardTheme = { theme: "brown", pieceSet: "cburnett" };
+const followLichess = (lichess: BoardTheme) => lichess;
+
+export async function applyBoardTheme(choose: (lichess: BoardTheme) => BoardTheme = followLichess): Promise<void> {
+  const apply = (lichess: BoardTheme) => {
+    const { theme, pieceSet } = choose(lichess);
+    applyLichessBoardTheme(theme, pieceSet);
+  };
   let kept: string | null = null;
   try {
     kept = localStorage.getItem(BOARD_THEME_STORAGE_KEY);
     if (kept) {
       const { theme, pieceSet } = JSON.parse(kept);
-      applyLichessBoardTheme(theme, pieceSet);
+      apply({ theme, pieceSet });
     }
   } catch {
     // Blocked storage or a bad entry: wait for the server's.
+    kept = null;
   }
+  // Lichess's not known yet (or not to be had: offline, signed out): a
+  // choice is made over chessground's own look, which is Lichess's default.
+  if (!kept && choose !== followLichess) apply(DEFAULT_BOARD_THEME);
   try {
     const res = await api("/api/board-theme");
     if (!res.ok) return;
     const { theme, pieceSet } = await res.json();
     const current = JSON.stringify({ theme, pieceSet });
     if (current === kept) return;
-    applyLichessBoardTheme(theme, pieceSet);
+    apply({ theme, pieceSet });
     try {
       localStorage.setItem(BOARD_THEME_STORAGE_KEY, current);
     } catch {

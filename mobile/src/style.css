@@ -458,6 +458,87 @@ a {
   gap: 6px;
 }
 
+/* The boards' look (boardLook.ts): a small board as it will be, then the
+   boards and the piece sets, each a row of pictures that scrolls sideways. */
+/* (The rows are far wider than the card: it must not grow to hold them.) */
+.profile__prefs {
+  min-width: 0;
+}
+
+.look__preview {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 4px;
+}
+
+.look__board {
+  width: min(62vw, 240px);
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.look__name {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.look__strip {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 3px 16px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.look__strip::-webkit-scrollbar {
+  display: none;
+}
+
+.look__choice {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.look__choice img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A set's knight, on a square of neither colour. */
+.look__choice--piece {
+  background: #b9b9b0;
+}
+
+.look__choice--lichess {
+  width: auto;
+  padding: 0 12px;
+}
+
+.look__choice[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.look__choice--lichess[aria-pressed="true"] {
+  color: var(--primary);
+}
+
 .chip.chip--on {
   border-color: var(--primary);
   color: var(--primary);
