@@ -1001,6 +1001,42 @@ function renderPage(
   }
 }
 
+/** The evaluations the server once calculated and kept with the study
+ * (`evals.byNode`, at the previous default depth) go into this browser's
+ * evaluation cache, where the calculations look. Once per study and
+ * browser: a mark in localStorage remembers which evaluations went, so the
+ * later visits don't replay every position and ask the cache for each
+ * before showing the page. Cleared site data clears the mark with the
+ * cache, and they go again. */
+async function migrateLegacyEvals(study: Study, cache: EvaluationCache, username: string): Promise<void> {
+  const entries = Object.entries(study.evals?.byNode ?? {});
+  if (!entries.length) return;
+  // (A short hash of the evaluations: other ones, or a cache that isn't
+  // kept, and they go again.)
+  let hash = 5381;
+  for (const char of JSON.stringify(entries)) hash = (Math.imul(hash, 33) ^ char.charCodeAt(0)) >>> 0;
+  const key = `lirep-evals-migrated:${username}:${study.id}`;
+  const mark = `${entries.length}:${hash.toString(36)}`;
+  try {
+    if (cache.persistent && localStorage.getItem(key) === mark) return;
+  } catch {
+    // Blocked storage: migrated at each visit, as before.
+  }
+  for (const [nodeId, cp] of entries) {
+    if (cp === null || !Number.isFinite(cp) || Math.abs(cp) > MATE_SCORE_CP || !(Number(nodeId) in study.tree.nodes)) continue;
+    const chess = new Chess();
+    for (const san of sanPathTo(study.tree, Number(nodeId))) chess.move(san);
+    if (await cache.get(chess.fen(), DEFAULT_SEARCH_DEPTH) === undefined) {
+      await cache.set(chess.fen(), DEFAULT_SEARCH_DEPTH, cp);
+    }
+  }
+  try {
+    if (cache.persistent) localStorage.setItem(key, mark);
+  } catch {
+    // Not remembered: migrated again next time.
+  }
+}
+
 async function init(): Promise<void> {
   const me = await fetchMe();
   renderAuthArea(me);
@@ -1030,15 +1066,7 @@ async function init(): Promise<void> {
   }
 
   const cache = await openEvaluationCache(me.username);
-  // Legacy server-side evaluations were produced at the previous default depth.
-  for (const [nodeId, cp] of Object.entries(study.evals?.byNode ?? {})) {
-    if (cp === null || !Number.isFinite(cp) || Math.abs(cp) > MATE_SCORE_CP || !(Number(nodeId) in study.tree.nodes)) continue;
-    const chess = new Chess();
-    for (const san of sanPathTo(study.tree, Number(nodeId))) chess.move(san);
-    if (await cache.get(chess.fen(), DEFAULT_SEARCH_DEPTH) === undefined) {
-      await cache.set(chess.fen(), DEFAULT_SEARCH_DEPTH, cp);
-    }
-  }
+  await migrateLegacyEvals(study, cache, me.username);
   renderPage(main, study, explorerDefaults, knowledge, cache);
 }
 
