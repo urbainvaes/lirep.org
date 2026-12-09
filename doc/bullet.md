@@ -11,10 +11,10 @@ the website's page (`frontend/src/bullet.ts`, opened by
 
 - **The page** (the website's): laid out as a practice session's, with the
   same styles (`practice-session.css`): the tools above the board, the
-  options a menu under their gear; beside the board a panel with the clock,
-  the start button, how the run ended and the Explorer data's note. All of
-  it on cards: with a background picture, text set on the picture itself
-  can't be read.
+  options a menu under their gear; under the board the start button and
+  the clock; beside it a panel with how the run ended and the Explorer
+  data's note (hidden while it has nothing to say). Its text is on cards:
+  with a background picture, text set on the picture itself can't be read.
 - **Clock:** 1 minute, plus 2 seconds per correct move. It runs only on the
   player's moves; the computer's replies (after a 250 ms pause) don't use it.
 - **The computer's moves:** only the replies the study has, chosen by the

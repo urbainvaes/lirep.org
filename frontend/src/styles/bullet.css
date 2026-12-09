@@ -1,8 +1,8 @@
 /* Bullet practice (bullet.ts), laid out as a practice session
    (practice-session.css): above the board its tools, with the options'
-   menu; beside it a panel with the clock, the start button, how the run
-   ended and the Explorer data's note; a popup celebrates a run that
-   reaches the end. */
+   menu; under it the start button and the clock; beside it a panel with
+   how the run ended and the Explorer data's note; a popup celebrates a
+   run that reaches the end. */
 .bullet-title-tag {
   margin-left: 6px;
   padding: 2px 9px;
@@ -18,6 +18,7 @@
    along its bottom. */
 .bullet-clock {
   position: relative;
+  margin-left: auto;
   overflow: hidden;
   padding: 1px 12px 5px;
   background: var(--card-nested-bg);
@@ -108,17 +109,25 @@
   align-self: flex-start;
 }
 
-/* First in the panel: the clock, at the board's side, and the start
-   button at the other end. */
-.bullet-controls {
+/* The board's column: the board, and under it the start button and, at
+   the other end, the clock. */
+.bullet-board-col {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.bullet-start {
-  margin-left: auto;
+.bullet-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* The panel shows once it has something to say: before the first run, and
+   during one, it has nothing (unless the Explorer data's note is there). */
+.bullet-panel:not(:has(> :not([hidden]))) {
+  display: none;
 }
 
 .bullet-analysis-link {

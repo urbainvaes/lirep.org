@@ -2,9 +2,9 @@
 // the game itself (the clock, the computer's replies, the options, the
 // runs' recording) is bulletRun.ts, shared with the mobile app; this is
 // its page, laid out as a practice session's (practice-session.ts): the
-// tools above the board, with the options; beside the board a panel with
-// the clock, the start button, how the run ended and the Explorer data's
-// note; and the keys.
+// tools above the board, with the options; under the board the start
+// button and the clock; beside it a panel with how the run ended and the
+// Explorer data's note; and the keys.
 
 import type { Api } from "@lichess-org/chessground/api";
 
@@ -100,17 +100,19 @@ export function renderBullet(
         </div>
       </div>
       <div class="practice-layout">
-        <div class="study-card study-card--board">
-          <div id="board" class="study-board"></div>
-        </div>
-        <div class="study-card practice-panel bullet-panel">
+        <div class="bullet-board-col">
+          <div class="study-card study-card--board">
+            <div id="board" class="study-board"></div>
+          </div>
           <div class="bullet-controls">
+            <button id="bullet-start" class="btn btn-primary bullet-start" type="button">Start <kbd>Enter</kbd></button>
             <div id="bullet-clock" class="bullet-clock" role="timer" aria-live="off" aria-label="Your clock">
               <span id="bullet-clock-time" class="bullet-clock__time">${clockHtml(BASE_MS)}</span>
               <div class="bullet-clock__bar"><div id="bullet-clock-fill" class="bullet-clock__fill"></div></div>
             </div>
-            <button id="bullet-start" class="btn btn-primary bullet-start" type="button">Start <kbd>Enter</kbd></button>
           </div>
+        </div>
+        <div class="study-card practice-panel bullet-panel">
           <p id="bullet-status" class="practice-prompt bullet-status" hidden></p>
           <div id="bullet-end-info" class="bullet-end-info" hidden></div>
           <a id="bullet-analysis" class="bullet-analysis-link" target="_blank" rel="noopener noreferrer" hidden>Analyse this run on Lichess</a>

@@ -302,11 +302,15 @@
   .focus-mode .practice-layout {
     grid-template-columns: minmax(0, min(calc(100vh - 70px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
   }
+
+  /* Bullet: less the start button and the clock's row under the board. */
+  .focus-mode .bullet .practice-layout {
+    grid-template-columns: minmax(0, min(calc(100vh - 118px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
+  }
 }
 
 /* A session's layout, Practice's and Bullet's alike: the board, and beside
-   it a panel (Practice's prompt and history; Bullet's clock and how the
-   run ended). Wider than a plain .study-grid — the board is the point
+   it a panel (Practice's prompt and history; how a Bullet run ended). Wider than a plain .study-grid — the board is the point
    here, the panel only needs room for a short prompt and a list. */
 .practice-layout {
   display: grid;
@@ -318,18 +322,24 @@
 /* Outside focus mode too, the board fits the window's height on a laptop:
    its column is at most the window's height less what is above it (the
    site's header, the page's padding, the study's title and the tools: the
-   board's card starts 207px down) and a 16px margin below. Measured in
-   Chromium; a study name long enough to wrap pushes the board down by a
-   line. */
+   board's card starts 207px down) and a 16px margin below. Bullet's column
+   also holds the start button and the clock, 54px under the board, down to
+   the page's padding. Measured in Chromium; a study name long enough to
+   wrap pushes the board down by a line. */
 @media (min-width: 1001px) {
   .practice-layout {
     grid-template-columns: minmax(0, min(calc(100vh - 225px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
   }
 
+  .bullet .practice-layout {
+    grid-template-columns: minmax(0, min(calc(100vh - 273px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
+  }
+
   /* While Bullet's tip shows above it, the board leaves it room (the tip
-     is about 220px with its margin), so that it stays in the window. */
+     is about 220px with its margin), so that the clock stays in the
+     window. */
   :root.tips-on:not(.focus-mode) .bullet:has(> .bullet-tip:not([hidden])) .practice-layout {
-    grid-template-columns: minmax(0, min(calc(100vh - 445px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
+    grid-template-columns: minmax(0, min(calc(100vh - 493px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
   }
 
   /* No page scroll for the padding under it. */
