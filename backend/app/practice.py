@@ -371,14 +371,10 @@ def record_attempt(study_id: int, payload: AttemptIn, request: Request) -> dict:
         raise HTTPException(status_code=400, detail="not a drill item for this study")
 
     now = _when(payload.answeredAt)
-    streak, tau_days = store.record_practice_attempt(
-        owner, study_id, payload.nodeId, payload.correct, now, apply_answer
-    )
-
-    # Retention is exp(0) = 1.0 immediately after an attempt, so knowledge
-    # right now is exactly streak/3 — no need to round-trip through
-    # _retention for a "days since last_seen_at" that's ~0.
-    return {"streak": streak, "tauDays": tau_days, "knowledge": streak / 3}
+    state = store.record_practice_attempt(owner, study_id, payload.nodeId, payload.correct, now, apply_answer)
+    # The position's knowledge now: streak/3 right after an answer made now,
+    # less for one made a while ago and only sent now.
+    return {"streak": state["streak"], "tauDays": state["tau_days"], "knowledge": knowledge(state)}
 
 
 class BulletRunIn(BaseModel):

@@ -34,9 +34,32 @@ class PracticeAttemptTests(unittest.TestCase):
         result = practice.record_attempt(
             self.study["id"], practice.AttemptIn(nodeId=1, correct=True), request
         )
-        self.assertEqual(result, {"streak": 1, "tauDays": 1.0, "knowledge": 1 / 3})
+        self.assertEqual((result["streak"], result["tauDays"]), (1, 1.0))
+        self.assertAlmostEqual(result["knowledge"], 1 / 3, places=4)
         self.assertEqual(store.get_practice_states("alice", self.study["id"])[1]["streak"], 1)
         self.assertEqual(store.practice_totals("alice"), {self.study["id"]: {"answers": 1}})
+
+    def test_an_answer_sent_late_does_not_undo_a_later_one(self):
+        request = Request({"type": "http", "session": {"username": "alice"}})
+        now = datetime.now(UTC)
+        answer = lambda correct, at: practice.record_attempt(  # noqa: E731
+            self.study["id"], practice.AttemptIn(nodeId=1, correct=correct, answeredAt=at), request
+        )
+        # Yesterday on the laptop, and an hour ago: right both times.
+        answer(True, now - timedelta(days=1))
+        recent = answer(True, now - timedelta(hours=1))
+        self.assertEqual(recent["streak"], 2)
+        # An answer made later counts from when it was made, not from now.
+        self.assertLess(recent["knowledge"], 2 / 3)
+        self.assertGreater(recent["knowledge"], 0.6)
+        # The phone, back online, sends a wrong answer from two days ago.
+        late = answer(False, now - timedelta(days=2))
+        self.assertEqual((late["streak"], late["tauDays"]), (2, 2.0))
+        state = store.get_practice_states("alice", self.study["id"])[1]
+        self.assertEqual(state["streak"], 2)
+        self.assertEqual(datetime.fromisoformat(state["last_seen_at"]), now - timedelta(hours=1))
+        # It still counts as practice done that day.
+        self.assertEqual(store.practice_totals("alice"), {self.study["id"]: {"answers": 3}})
 
     def test_queue_says_when_it_is_only_optional_review(self):
         request = Request({"type": "http", "session": {"username": "alice"}})
@@ -138,7 +161,7 @@ class PracticeAttemptTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(lambda _: answer(), range(2)))
 
-        self.assertEqual(sorted(results), [(3, 4.0), (3, 8.0)])
+        self.assertEqual(sorted((r["streak"], r["tau_days"]) for r in results), [(3, 4.0), (3, 8.0)])
         state = store.get_practice_states("alice", self.study["id"])[1]
         self.assertEqual(state["tau_days"], 8.0)
         self.assertEqual(store.practice_totals("alice"), {self.study["id"]: {"answers": 4}})

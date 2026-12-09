@@ -1,6 +1,7 @@
 """Practice: each position's state, the answers' log, the Bullet runs."""
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from .db import _connect
@@ -31,11 +32,19 @@ def record_practice_attempt(
     correct: bool,
     answered_at: str,
     grade: Callable[[dict[str, Any] | None, bool], tuple[int, float]],
-) -> tuple[int, float]:
-    """Read, grade and log one answer atomically, serializing concurrent answers.
+) -> dict[str, Any]:
+    """Read, grade and log one answer atomically, serializing concurrent
+    answers; returns the position's state after it (streak, tau_days,
+    last_seen_at).
 
     Acquire the write lock before reading so grading always sees the previous
     committed answer. Any failure rolls back both state and activity logging.
+
+    An answer older than the position's last recorded one (sent late, from a
+    phone that was offline) is logged, for the activity calendar, but leaves
+    the state as it is: the later answer already says what is known now, and
+    applying the old one after it would undo it and move the position's
+    last-seen time backwards.
     """
     with _connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -43,21 +52,26 @@ def record_practice_attempt(
             "SELECT streak, tau_days, last_seen_at FROM practice_state WHERE owner = ? AND study_id = ? AND node_id = ?",
             (owner, study_id, node_id),
         ).fetchone()
-        streak, tau_days = grade(dict(row) if row is not None else None, correct)
-        conn.execute(
-            """
-            INSERT INTO practice_state (owner, study_id, node_id, streak, tau_days, last_seen_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            ON CONFLICT(owner, study_id, node_id) DO UPDATE SET
-                streak = excluded.streak, tau_days = excluded.tau_days, last_seen_at = excluded.last_seen_at
-            """,
-            (owner, study_id, node_id, streak, tau_days, answered_at),
-        )
+        state = dict(row) if row is not None else None
+        late = state is not None and datetime.fromisoformat(answered_at) < datetime.fromisoformat(state["last_seen_at"])
+        if not late:
+            streak, tau_days = grade(state, correct)
+            state = {"streak": streak, "tau_days": tau_days, "last_seen_at": answered_at}
+            conn.execute(
+                """
+                INSERT INTO practice_state (owner, study_id, node_id, streak, tau_days, last_seen_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(owner, study_id, node_id) DO UPDATE SET
+                    streak = excluded.streak, tau_days = excluded.tau_days, last_seen_at = excluded.last_seen_at
+                """,
+                (owner, study_id, node_id, streak, tau_days, answered_at),
+            )
         conn.execute(
             "INSERT INTO practice_log (owner, study_id, node_id, correct, answered_at) VALUES (?, ?, ?, ?, ?)",
             (owner, study_id, node_id, int(correct), answered_at),
         )
-    return streak, tau_days
+    assert state is not None
+    return state
 
 
 def practice_totals(owner: str) -> dict[int, dict[str, int]]:
