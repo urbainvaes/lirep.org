@@ -6,21 +6,12 @@ import { Chess, type Move } from "chess.js";
 import { applyBoardTheme, computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor } from "./board";
 import {
   describeStartPoint,
-  engineMovesView,
-  ENGINE_DEPTH_MAX,
-  ENGINE_DEPTH_MIN,
-  ENGINE_DEPTH_STEP,
-  getSavedEngineDepth,
   getSavedTools,
-  missingPopularMoves,
-  moveShares,
   QUALITY_BRUSHES,
-  saveEngineDepth,
   saveTools,
   toolToggleTitle,
   type Tool,
 } from "./analysisTools";
-import { Engine, whiteGaugeShare, type EngineAnalysis } from "./engine";
 import { setupFocusMode } from "./focusMode";
 import {
   DEFAULT_EXPLORER_SETTINGS,
@@ -38,6 +29,7 @@ import {
 import {
   EVAL_DEPTH_STORAGE_KEY,
 } from "./evalCache";
+import { createEnginePanel } from "./editor/enginePanel";
 import { createLiveFigures } from "./editor/figures";
 import { setupSuggestions } from "./editor/suggestions";
 import { editorHtml, sideLabel } from "./editor/template";
@@ -206,12 +198,7 @@ function renderEditor(
   const keyboardHelpButton = document.getElementById("keyboard-help-btn") as HTMLButtonElement;
   const keyboardHelpPanel = document.getElementById("keyboard-help") as HTMLElement;
   const explorerPanelEl = document.getElementById("explorer-panel") as HTMLElement;
-  const engineStatusEl = document.getElementById("engine-status") as HTMLElement;
   const engineDepthEl = document.getElementById("engine-depth") as HTMLElement;
-  const depthDownBtn = document.getElementById("depth-down") as HTMLButtonElement;
-  const depthUpBtn = document.getElementById("depth-up") as HTMLButtonElement;
-  let engineDepth = getSavedEngineDepth();
-  const enginePanelEl = document.getElementById("engine-panel") as HTMLElement;
   const nameInput = document.getElementById("study-name") as HTMLInputElement;
   const titleEl = document.getElementById("study-title") as HTMLElement;
   const renameBtn = document.getElementById("rename-btn") as HTMLButtonElement;
@@ -230,7 +217,6 @@ function renderEditor(
   const gaugeEl = document.getElementById("eval-gauge") as HTMLElement;
   const materialTopEl = document.getElementById("material-top") as HTMLElement;
   const materialBottomEl = document.getElementById("material-bottom") as HTMLElement;
-  const gaugeBlackEl = document.getElementById("eval-gauge-black") as HTMLElement;
   const navBackBtn = document.getElementById("nav-back") as HTMLButtonElement;
   const navForwardBtn = document.getElementById("nav-forward") as HTMLButtonElement;
   const navNextLineBtn = document.getElementById("nav-next-line") as HTMLButtonElement;
@@ -274,8 +260,6 @@ function renderEditor(
   let startNodeId: number | null = existing?.startNodeId ?? null;
   let board: Api;
   let explorerRequestId = 0;
-  let engine: Engine | null = null;
-  let engineAnalysisId = 0;
   let boardOrientation = currentSide();
   let boardOrientationManuallySet = false;
   // The Explorer and Stockfish can each be on or off; only those on run.
@@ -537,13 +521,6 @@ function renderEditor(
     if (move) playMove(move);
   }
 
-  // Lichess's evaluation gauge, beside the board while Stockfish is on:
-  // White's share fills from White's side of the board, so it flips with it.
-  function setGauge(whiteShare: number): void {
-    gaugeBlackEl.style.height = `${(1 - whiteShare) * 100}%`;
-    gaugeEl.setAttribute("aria-label", `Evaluation: White ${Math.round(whiteShare * 100)}%`);
-  }
-
   // The material balance above and below the board, as during a Lichess
   // game: the row nearest each side's pieces shows what that side is up.
   function renderMaterial(): void {
@@ -561,79 +538,15 @@ function renderEditor(
     setLichessOrientation(lichessAnalysisLink, boardOrientation);
   }
 
-  // Stockfish's top lines for the last position analysed, reused when only
-  // the Explorer side changes (turned on or off, other settings).
-  let topLines: { fen: string; depth: number; analysis: EngineAnalysis } | null = null;
-  // The position the arrows and chips on show are for.
-  let shownFen: string | null = null;
-
-  async function updateEngine(chess: Chess): Promise<void> {
-    const analysisId = ++engineAnalysisId;
-    if (!shownTools.has("engine")) return;
-    const stale = () => analysisId !== engineAnalysisId || !shownTools.has("engine");
-
-    if (chess.isGameOver()) {
-      board.set({ drawable: { autoShapes: [] } });
-      setGauge(chess.isCheckmate() ? (chess.turn() === "w" ? 0 : 1) : 0.5);
-      engineStatusEl.textContent = "Game over";
-      engineStatusEl.classList.remove("engine-eval--busy");
-      enginePanelEl.innerHTML = "";
-      return;
-    }
-
-    if (!engine) engine = new Engine();
-    const fen = chess.fen();
-    // Another position's arrows would point at the wrong squares while this
-    // one is analysed: they go, and only come back for this position.
-    if (shownFen !== fen) {
-      shownFen = null;
-      board.set({ drawable: { autoShapes: [] } });
-      enginePanelEl.innerHTML = "";
-    }
-    const sideToMoveIsWhite = chess.turn() === "w";
-    // Fetched alongside the analysis; deduplicated with the Explorer panel's
-    // own request and served from the browser cache when it can be.
-    const explorerRequest = shownTools.has("explorer")
-      ? fetchExplorerData(fen, settings, currentSide(), { priority: "interactive" }).catch(() => null)
-      : Promise.resolve(null);
-
-    const depth = engineDepth;
-    let analysis = topLines?.fen === fen && topLines.depth === depth ? topLines.analysis : null;
-    if (!analysis) {
-      engineStatusEl.textContent = `depth ${depth}`;
-      engineStatusEl.classList.add("engine-eval--busy");
-      analysis = await engine.analyze(fen, depth);
-      if (stale()) return;
-      topLines = { fen, depth, analysis };
-    }
-    setGauge(whiteGaugeShare(analysis.lines[0], sideToMoveIsWhite));
-
-    const explorer = await explorerRequest;
-    if (stale()) return;
-    const shares = moveShares(chess, explorer);
-    const lines = [...analysis.lines];
-    const extra = missingPopularMoves(lines, shares);
-    if (extra.length) {
-      engineStatusEl.textContent = `depth ${depth}`;
-      engineStatusEl.classList.add("engine-eval--busy");
-      engineStatusEl.title = "Evaluating popular Explorer moves";
-      const more = await engine.analyze(fen, depth, extra);
-      if (stale()) return;
-      lines.push(...more.lines.filter((l) => !lines.some((known) => known.move === l.move)));
-    }
-
-    const { shapes, chipsHtml } = engineMovesView(chess, lines, shares, "Play");
-    board.set({ drawable: { autoShapes: shapes } });
-    shownFen = fen;
-    engineStatusEl.textContent = `depth ${depth}`;
-    engineStatusEl.classList.remove("engine-eval--busy");
-    engineStatusEl.title = "Stockfish's search depth, in this browser";
-    enginePanelEl.innerHTML = chipsHtml;
-
-    enginePanelEl.querySelectorAll<HTMLButtonElement>("[data-move]").forEach((btn) => {
-      btn.addEventListener("click", () => playUci(btn.dataset.move as string));
-    });
-  }
+  // Stockfish's lines, gauge and depth (editor/enginePanel.ts).
+  const enginePanel = createEnginePanel({
+    settings,
+    side: currentSide,
+    board: () => board,
+    on: (tool) => shownTools.has(tool),
+    position: () => currentChess(),
+    play: (uci) => playUci(uci),
+  });
 
   // The expected score, live, in the move list (editor/figures.ts).
   const figures = createLiveFigures({
@@ -765,7 +678,7 @@ function renderEditor(
     // Out of prep, ↑ and ↓ don't change lines either.
     navPrevLineBtn.disabled = navNextLineBtn.disabled = true;
     void updateExplorer(chess.fen());
-    void updateEngine(chess);
+    void enginePanel.update(chess);
   }
 
   function backToPrep(): void {
@@ -883,7 +796,7 @@ function renderEditor(
     navNextLineBtn.disabled = siblingVariation(tree, currentId, 1) === undefined;
     updateStartPointUI();
     void updateExplorer(chess.fen());
-    void updateEngine(chess);
+    void enginePanel.update(chess);
   }
 
   function stepBack(): void {
@@ -976,7 +889,7 @@ function renderEditor(
   function refreshExplorerViews(): void {
     const chess = currentChess();
     void updateExplorer(chess.fen());
-    if (shownTools.has("engine")) void updateEngine(chess);
+    if (shownTools.has("engine")) void enginePanel.update(chess);
   }
 
   function toggleTool(tool: Tool): void {
@@ -993,16 +906,10 @@ function renderEditor(
     const on = shownTools.has(tool);
     if (tool === "engine") {
       if (on) {
-        void updateEngine(currentChess());
+        void enginePanel.update(currentChess());
       } else {
         // Stockfish stops when turned off: it is the expensive one.
-        engineAnalysisId++;
-        board.set({ drawable: { autoShapes: [] } });
-        engineStatusEl.textContent = "";
-        enginePanelEl.innerHTML = "";
-        setGauge(0.5);
-        engine?.terminate();
-        engine = null;
+        enginePanel.stop();
       }
     } else {
       if (!on) {
@@ -1012,25 +919,6 @@ function renderEditor(
       refreshExplorerViews();
     }
   }
-
-  function setEngineDepth(depth: number): void {
-    engineDepth = Math.min(ENGINE_DEPTH_MAX, Math.max(ENGINE_DEPTH_MIN, depth));
-    depthDownBtn.disabled = engineDepth <= ENGINE_DEPTH_MIN;
-    depthUpBtn.disabled = engineDepth >= ENGINE_DEPTH_MAX;
-    depthDownBtn.title = `Depth ${Math.max(ENGINE_DEPTH_MIN, engineDepth - ENGINE_DEPTH_STEP)}`;
-    depthUpBtn.title = `Depth ${Math.min(ENGINE_DEPTH_MAX, engineDepth + ENGINE_DEPTH_STEP)}`;
-    saveEngineDepth(engineDepth);
-  }
-
-  depthDownBtn.addEventListener("click", () => {
-    setEngineDepth(engineDepth - ENGINE_DEPTH_STEP);
-    void updateEngine(currentChess());
-  });
-  depthUpBtn.addEventListener("click", () => {
-    setEngineDepth(engineDepth + ENGINE_DEPTH_STEP);
-    void updateEngine(currentChess());
-  });
-  setEngineDepth(engineDepth);
 
   tabButtons.explorer.addEventListener("click", () => toggleTool("explorer"));
   tabButtons.engine.addEventListener("click", () => toggleTool("engine"));
