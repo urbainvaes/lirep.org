@@ -57,6 +57,9 @@ export interface Attempt {
   knowledge?: number;
   /** It waits in the outbox (offline). */
   later?: boolean;
+  /** ...which the browser wouldn't store: it is sent only if the app stays
+   * open until the connection is back. */
+  unstored?: boolean;
 }
 
 /** Thrown when the session has ended: the app then asks to sign in. */
@@ -331,7 +334,7 @@ export async function recordAttempt(id: number, nodeId: number, correct: boolean
   }
   const result = await send(`/api/studies/${id}/practice/attempt`, { nodeId, correct, answeredAt: at });
   kept.delete("/api/practice/summary");
-  if (result.status === "offline") return { streak, later: true };
+  if (result.status === "offline") return { streak, later: true, unstored: !result.stored };
   if (result.status === "sent") return result.data as Attempt;
   const local = readLocal();
   delete local[String(id)]?.[String(nodeId)];

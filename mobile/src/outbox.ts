@@ -65,7 +65,13 @@ const isOf = (item: Item, user: string | undefined) => item.user === undefined |
 /** What waits for the account using the app (as far as is known). */
 const mine = (items: Item[]) => items.filter((item) => isOf(item, verified ?? lastUser()));
 
+// What waits when the browser wouldn't store it (storage full or blocked):
+// kept here, so it is still sent if the connection comes back while the
+// page is open, and lost with the page. Null while storage works.
+let unstored: Item[] | null = null;
+
 function read(): Item[] {
+  if (unstored) return unstored;
   try {
     const items = JSON.parse(localStorage.getItem(KEY) ?? "[]");
     return Array.isArray(items) ? items : [];
@@ -74,34 +80,42 @@ function read(): Item[] {
   }
 }
 
-function write(items: Item[]): void {
+/** Whether the browser stored them (else they are only kept in the page). */
+function write(items: Item[]): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
+    unstored = null;
   } catch {
-    // Storage blocked: what's waiting is lost with the page.
+    unstored = items;
   }
   notify();
+  return unstored === null;
 }
 
-const listeners = new Set<(waiting: number) => void>();
+const listeners = new Set<(waiting: number, stored: boolean) => void>();
 
 function notify(): void {
   const waiting = mine(read()).length;
-  listeners.forEach((listener) => listener(waiting));
+  listeners.forEach((listener) => listener(waiting, unstored === null));
 }
 
-/** Told how many of the account's items wait, whenever that changes. */
-export function onWaiting(listener: (waiting: number) => void): () => void {
+/** Told how many of the account's items wait, and whether the browser has
+ * stored them (else they last only as long as the page), whenever that
+ * changes. */
+export function onWaiting(listener: (waiting: number, stored: boolean) => void): () => void {
   listeners.add(listener);
-  listener(mine(read()).length);
+  listener(mine(read()).length, unstored === null);
   return () => listeners.delete(listener);
 }
 
 /** "sent", with the server's answer; "refused" (it won't take it, e.g. a
- * study since deleted); or "offline", and it waits here. */
-type Result = { status: "sent"; data: unknown } | { status: "refused" } | { status: "offline" };
+ * study since deleted); or "offline", and it waits here: `stored` by the
+ * browser, or, if it wouldn't, only for as long as the page stays open. */
+type Result = { status: "sent"; data: unknown } | { status: "refused" } | { status: "offline"; stored: boolean };
 
-async function post(item: Item): Promise<Result> {
+type Posted = { status: "sent"; data: unknown } | { status: "refused" } | { status: "offline" };
+
+async function post(item: Item): Promise<Posted> {
   let res: Response;
   try {
     res = await fetch(item.url, {
@@ -174,13 +188,10 @@ export async function send(url: string, body: object): Promise<Result> {
   const item: Item = { url, body: { ...body, eventId: newEventId() }, user: verified ?? lastUser() };
   if (mine(read()).length) {
     await flush();
-    if (mine(read()).length) {
-      write([...read(), item]);
-      return { status: "offline" };
-    }
+    if (mine(read()).length) return { status: "offline", stored: write([...read(), item]) };
   }
   const result = await post(item);
-  if (result.status === "offline") write([...read(), item]);
+  if (result.status === "offline") return { status: "offline", stored: write([...read(), item]) };
   return result;
 }
 

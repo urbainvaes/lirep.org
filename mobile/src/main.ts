@@ -86,13 +86,17 @@ function showNetwork(): void {
   note.setAttribute("role", "status");
   document.body.append(note);
   let waiting = 0;
+  let stored = true;
   const show = () => {
-    const parts = [navigator.onLine ? "" : "Offline", waiting ? `${waiting} to send` : ""].filter(Boolean);
+    // (Not stored: the phone's storage is full or blocked; see outbox.ts.)
+    const toSend = waiting ? `${waiting} to send${stored ? "" : " (not stored: keep the app open)"}` : "";
+    const parts = [navigator.onLine ? "" : "Offline", toSend].filter(Boolean);
     note.textContent = parts.join(" · ");
     note.hidden = !parts.length;
   };
-  onWaiting((count) => {
+  onWaiting((count, kept) => {
     waiting = count;
+    stored = kept;
     show();
   });
   window.addEventListener("online", show);

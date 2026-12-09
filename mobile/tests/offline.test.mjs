@@ -147,6 +147,31 @@ function worker() {
   return { context, caches, stores, listeners, request };
 }
 
+test("when the browser won't store what waits, it says so, and still sends it while the page lives", async () => {
+  const box = outbox();
+  box.context.localStorage.setItem = () => { throw new Error("QuotaExceededError"); };
+  box.context.fetch = async () => { throw new Error("offline"); };
+  let seen;
+  box.onWaiting((waiting, stored) => (seen = { waiting, stored }));
+  const result = await box.send("/attempt", { nodeId: 1 });
+  assert.deepEqual({ ...result }, { status: "offline", stored: false });
+  assert.deepEqual(seen, { waiting: 1, stored: false });
+  // A second one waits behind it, in order.
+  await box.send("/attempt", { nodeId: 2 });
+  assert.equal(seen.waiting, 2);
+  // Back online: both go, from the page's memory.
+  const sent = [];
+  box.context.fetch = async (url, init) => { sent.push(JSON.parse(init.body).nodeId); return Response.json({}); };
+  await box.flush();
+  assert.deepEqual(sent, [1, 2]);
+  assert.equal(seen.waiting, 0);
+
+  // Stored normally, it says so.
+  const fine = outbox();
+  fine.context.fetch = async () => { throw new Error("offline"); };
+  assert.deepEqual({ ...(await fine.send("/attempt", {})) }, { status: "offline", stored: true });
+});
+
 test("what one account left waiting is kept for it, not sent as another", async () => {
   const storage = new Map();
   // Alice answers offline, then closes the app.

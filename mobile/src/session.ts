@@ -301,8 +301,10 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     board.set({ movable: { color: undefined, dests: new Map() } });
     const result = await run.recordFirst(nodeId, correct);
     if (left) return;
-    // Offline, it waits to be sent: no warning, only the bar's count.
-    el("warning").hidden = result !== null;
+    // Offline, it waits to be sent: no warning, only the bar's count;
+    // unless the phone wouldn't store it.
+    el("warning").textContent = result?.unstored ? "Not stored on this phone: sent only if the app stays open" : "Not saved";
+    el("warning").hidden = result !== null && !result.unstored;
     answerDot = dot(correct, result?.streak);
     void showKnowledge();
   }
