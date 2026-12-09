@@ -29,6 +29,7 @@ import {
 import {
   EVAL_DEPTH_STORAGE_KEY,
 } from "./evalCache";
+import { createAutosave } from "./editor/autosave";
 import { createEnginePanel } from "./editor/enginePanel";
 import { createLiveFigures } from "./editor/figures";
 import { setupSuggestions } from "./editor/suggestions";
@@ -247,12 +248,6 @@ function renderEditor(
   const tree: StudyTree = existing?.tree ?? createEmptyTree();
   let studyId = existing?.id ?? null;
   let savedName = existing?.name ?? "";
-  let saveTimer: number | null = null;
-  let saveInProgress = false;
-  let saveAgain = false;
-  let deleting = false;
-  let editVersion = 0;
-  let savedVersion = 0;
   let navigating = false;
   let currentId = tree.rootId;
   // null means "no override — calculations start at the tree's real root",
@@ -308,57 +303,17 @@ function renderEditor(
     nameInput.focus();
   }
 
-  function scheduleAutoSave(delay = 250): void {
-    if (deleting) return;
-    editVersion++;
-    // Moves, the starting point and the Explorer settings change which
-    // lines' data is already in this browser.
-    figures.schedule();
-    if (saveTimer !== null) window.clearTimeout(saveTimer);
-    if (!nameInput.value.trim()) {
-      setSaveStatus(
-        studyId === null
-          ? "Enter a name to start auto-saving."
-          : "A name is required; other edits will save with the current name.",
-      );
-      if (studyId === null) return;
-    }
-    if (nameInput.value.trim()) {
-      nameInput.classList.remove("study-name-input--attention");
-      setSaveStatus("Unsaved changes");
-    }
-    saveTimer = window.setTimeout(() => {
-      saveTimer = null;
-      void persistStudy();
-    }, delay);
-  }
-
-  async function persistStudy(): Promise<void> {
-    if (deleting) return;
-    if (saveInProgress) {
-      saveAgain = true;
-      return;
-    }
+  // Saving, a moment after each edit (editor/autosave.ts).
+  const autosave = createAutosave<Study>({
+    nameInput,
+    exists: () => studyId !== null,
     // Once the study exists, its name changes only when a rename is
     // committed (see finishRename), not with every keystroke in the field.
-    const name = (studyId === null ? nameInput.value.trim() : titleEl.textContent?.trim()) || savedName;
-    if (!name) {
-      setSaveStatus("Enter a name to start auto-saving.");
-      return;
-    }
-
-    saveInProgress = true;
-    saveAgain = false;
-    const savingVersion = editVersion;
-    const creating = studyId === null;
-    setSaveStatus("Saving…");
-    try {
-      const saved = await saveStudy(studyId, name, tree, settings, currentSide(), startNodeId);
-      if (!saved) throw new Error("Save failed");
-
+    name: () => (studyId === null ? nameInput.value.trim() : titleEl.textContent?.trim()) || savedName,
+    save: (name) => saveStudy(studyId, name, tree, settings, currentSide(), startNodeId),
+    saved: (saved, creating) => {
       studyId = saved.id;
       savedName = saved.name;
-      savedVersion = savingVersion;
       if (creating) {
         const url = new URL(window.location.href);
         url.searchParams.set("id", String(saved.id));
@@ -385,48 +340,28 @@ function renderEditor(
         (document.getElementById("study-games-link") as HTMLAnchorElement).href = `/games.html?id=${saved.id}`;
         sharedInput.checked = saved.shared ?? true;
       }
-      if (!deleting) {
-        if (!nameInput.value.trim()) {
-          setSaveStatus("Saved with the current name; enter a name to rename this study.");
-        } else {
-          setSaveStatus(editVersion === savingVersion && !saveAgain ? "Saved" : "Saving…");
-        }
-      }
-    } catch {
-      if (!deleting) setSaveStatus("Could not save. Your edits are still here; change something or reconnect to retry.", true);
-    } finally {
-      saveInProgress = false;
-      if (saveAgain) {
-        saveAgain = false;
-        if (!deleting) {
-          if (saveTimer !== null) window.clearTimeout(saveTimer);
-          saveTimer = null;
-          void persistStudy();
-        }
-      }
-    }
-  }
+    },
+    status: setSaveStatus,
+    // Moves, the starting point and the Explorer settings change which
+    // lines' data is already in this browser.
+    edited: () => figures.schedule(),
+  });
+  const scheduleAutoSave = autosave.schedule;
 
   async function deleteStudy(): Promise<void> {
     if (studyId === null || !window.confirm(`Delete "${savedName}"? This cannot be undone.`)) return;
-    deleting = true;
-    if (saveTimer !== null) window.clearTimeout(saveTimer);
-    saveTimer = null;
-    saveAgain = false;
     deleteStudyBtn.disabled = true;
     setSaveStatus("Deleting study…");
-
-    while (saveInProgress) await new Promise((resolve) => window.setTimeout(resolve, 20));
+    await autosave.stopForDelete();
 
     try {
       const res = await api(`/api/studies/${studyId}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Delete failed");
       window.location.href = "/";
     } catch {
-      deleting = false;
       deleteStudyBtn.disabled = false;
       setSaveStatus("Could not delete the study. Please try again.", true);
-      scheduleAutoSave(0);
+      autosave.resume();
     }
   }
 
@@ -562,7 +497,7 @@ function renderEditor(
   // an edit (or a change of side).
   let mismatchCache: { key: string; mismatches: Map<number, string> } | null = null;
   function mismatches(): Map<number, string> {
-    const key = `${editVersion}:${currentSide()}`;
+    const key = `${autosave.version()}:${currentSide()}`;
     if (mismatchCache?.key !== key) mismatchCache = { key, mismatches: transpositionMismatches(tree, currentSide()) };
     return mismatchCache.mismatches;
   }
@@ -1217,7 +1152,7 @@ function renderEditor(
   commentInputEl.addEventListener("blur", () => scheduleAutoSave(0));
 
   window.addEventListener("beforeunload", (event) => {
-    if (deleting || (editVersion === savedVersion && !saveInProgress)) return;
+    if (autosave.deleting() || !autosave.pending()) return;
     event.preventDefault();
     event.returnValue = "";
   });
@@ -1225,24 +1160,14 @@ function renderEditor(
   document.addEventListener("click", async (event) => {
     if (!(event.target instanceof Element) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest<HTMLAnchorElement>("a[href]");
-    if (!link || link.target === "_blank" || link.hasAttribute("download") || (editVersion === savedVersion && !saveInProgress)) return;
+    if (!link || link.target === "_blank" || link.hasAttribute("download") || !autosave.pending()) return;
     event.preventDefault();
-    if (navigating || deleting) return;
+    if (navigating || autosave.deleting()) return;
     navigating = true;
     try {
-      while (editVersion !== savedVersion || saveInProgress) {
-        if (saveTimer !== null) window.clearTimeout(saveTimer);
-        saveTimer = null;
-        if (saveInProgress) {
-          await new Promise((resolve) => window.setTimeout(resolve, 20));
-          continue;
-        }
-        const previousVersion = savedVersion;
-        await persistStudy();
-        if (savedVersion === previousVersion && !saveInProgress) {
-          if (!nameInput.value.trim()) flagMissingName();
-          return;
-        }
+      if (!(await autosave.flush())) {
+        if (!nameInput.value.trim()) flagMissingName();
+        return;
       }
       window.location.href = link.href;
     } finally {
