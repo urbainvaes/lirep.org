@@ -32,6 +32,15 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(ran, ["next"])
         self.assertEqual(self.version(), len(schema.MIGRATIONS) + 1)
 
+    def test_the_database_is_in_write_ahead_mode(self):
+        store.init_db()
+        with store._connect() as conn:
+            self.assertEqual(conn.execute("PRAGMA journal_mode").fetchone()[0], "wal")
+            # A read in progress doesn't keep another connection from writing.
+            conn.execute("BEGIN")
+            conn.execute("SELECT COUNT(*) FROM studies").fetchone()
+            store.create_study("alice", "Test", store._tree_from_moves(["e4"]), {}, "white")
+
     def test_a_database_from_before_the_numbering_keeps_its_data(self):
         # As the first versions made it: the moves as a list, no users table.
         conn = sqlite3.connect(self.path)

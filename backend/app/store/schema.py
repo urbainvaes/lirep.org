@@ -273,6 +273,12 @@ MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_baseline]
 
 def init_db() -> None:
     with _connect() as conn:
+        # Write-ahead logging: reads no longer wait for a write nor block
+        # one, so requests at the same time don't end in "database is
+        # locked". The database file keeps the mode once set; its pages
+        # are then spread over lirep.db and lirep.db-wal, so copy it with
+        # SQLite's backup (deploy/backup-db.sh), not with cp.
+        conn.execute("PRAGMA journal_mode = WAL")
         version = conn.execute("PRAGMA user_version").fetchone()[0]
         for number, migrate in enumerate(MIGRATIONS[version:], start=version + 1):
             migrate(conn)
