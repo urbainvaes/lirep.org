@@ -2,7 +2,8 @@
 // doc/practice.md §3 and §5): a position's knowledge, when it's due, what
 // an answer does to it, and the queue. The app builds the next rounds with
 // them while the server can't: offline, from the states it last sent and
-// the answers made since. Keep the two in step.
+// the answers made since. Keep the two in step: both are tested on the
+// same cases (backend/tests/practice_cases.json).
 
 export const TAU0_DAYS = 1;
 export const RETENTION_FLOOR = 0.8;

@@ -70,6 +70,42 @@ test("optional review: the soonest due first, not the last seen longest ago", ()
   assert.deepEqual([...buildQueue([1, 2], states, now).nodeIds], [2, 1]);
 });
 
+// The cases the server's rules are held to as well
+// (backend/tests/test_practice_cases.py), so that the two can't drift apart.
+const shared = JSON.parse(readFileSync(new URL("../../backend/tests/practice_cases.json", import.meta.url), "utf8"));
+const close = (got, expected, what) => assert.ok(Math.abs(got - expected) < 1e-9, `${what}: ${got}, expected ${expected}`);
+
+for (const c of shared.cases) {
+  test(`shared case: ${c.name}`, () => {
+    const { knowledge, isDue, studyKnowledge, summarize, buildQueue } = rules();
+    const now = Date.parse(shared.now);
+    for (const nodeId of c.items) {
+      const expected = c.knowledge[nodeId];
+      const got = knowledge(c.states[nodeId], now);
+      if (expected === null) assert.equal(got, null);
+      else close(got, expected, `knowledge of ${nodeId}`);
+    }
+    assert.deepEqual(c.items.filter((nodeId) => isDue(c.states[nodeId], now)), c.due);
+    const summary = summarize(c.items, c.states, now);
+    assert.equal(summary.dueCount, c.due.length);
+    assert.equal(summary.newCount, c.new.length);
+    const aggregate = studyKnowledge(c.items, c.states, now);
+    if (c.studyKnowledge === null) assert.equal(aggregate, null);
+    else close(aggregate, c.studyKnowledge, "the study's knowledge");
+    const queue = buildQueue(c.items, c.states, now);
+    assert.deepEqual([...queue.nodeIds], c.queue);
+    assert.equal(queue.optional, c.optional);
+  });
+}
+
+test("shared cases: the streak and stability after an answer", () => {
+  const { applyAnswer } = rules();
+  for (const answer of shared.answers) {
+    const prev = answer.prev ? { ...answer.prev, lastSeenAt: shared.now } : undefined;
+    assert.deepEqual({ ...applyAnswer(prev, answer.correct) }, answer.after);
+  }
+});
+
 function api() {
   const storage = new Map();
   const context = {

@@ -87,6 +87,13 @@ def knowledge(state: dict | None) -> float | None:
     return (state["streak"] / 3) * _retention(state["tau_days"], state["last_seen_at"])
 
 
+def study_knowledge(items: list[int], states: dict[int, dict]) -> float | None:
+    """The knowledge of a set of positions: the average over them, those
+    never practised counting 0; None without any."""
+    scores = [knowledge(states.get(node_id)) or 0.0 for node_id in items]
+    return sum(scores) / len(scores) if scores else None
+
+
 def _due_at(state: dict) -> datetime:
     """When a practised position becomes due: its retention falls to the
     floor tau·ln(1/RETENTION_FLOOR) days after it was last seen (about a
@@ -142,8 +149,7 @@ def _study_summary(owner: str, study: dict, bullet: list[tuple[bool, str]] | Non
     # the average) — an aggregate that ignored them would overstate how
     # ready the study actually is by hiding how much of it hasn't been
     # touched yet.
-    scores = [knowledge(states.get(node_id)) or 0.0 for node_id in items]
-    aggregate = (sum(scores) / len(scores)) if scores else None
+    aggregate = study_knowledge(items, states)
 
     return {
         "totalItems": len(items),
@@ -222,31 +228,15 @@ def practice_knowledge(
     owner = _require_owner(request)
     items = _practice_items(owner, study_id, from_node_id)
     states = store.get_practice_states(owner, study_id)
-    scores = [knowledge(states.get(node_id)) or 0.0 for node_id in items]
-    return {"knowledge": sum(scores) / len(scores) if scores else None, "positions": len(items)}
+    return {"knowledge": study_knowledge(items, states), "positions": len(items)}
 
 
-@router.get("/api/studies/{study_id}/practice/queue")
-def practice_queue(study_id: int, request: Request, from_node_id: Annotated[int | None, Query(alias="from")] = None) -> dict:
-    """Node ids to drill this session: due items first (staler retention
-    first), then never-attempted items, capped at SESSION_SIZE. If neither
-    exists, falls back to whatever isn't already at 100% knowledge yet (or,
-    failing that, everything) — see doc/practice.md §5. The frontend walks the
-    tree itself (it already has the full tree from GET /api/studies/{id})
-    and prompts only at the nodes in this list, auto-playing the rest — so
-    this list isn't just *which* nodes to ask about, it's also what decides
-    *where the session starts feeling like it's actually testing you*.
-    `optional` says the queue is that voluntary review: nothing is due or new.
-    `items` (every drill item, in tree order) and `states` (theirs, by node
-    id) let the mobile app build the next rounds itself while offline, the
-    same way (mobile/src/practiceQueue.ts).
-    `from` (a node id) practises only the variation after that move, which
-    must be the study's starting point or a move after it: its positions are
-    the study's own, so their answers count as usual."""
-    owner = _require_owner(request)
-    items = _practice_items(owner, study_id, from_node_id)
-    states = store.get_practice_states(owner, study_id)
-
+def build_queue(items: list[int], states: dict[int, dict]) -> tuple[list[int], bool]:
+    """The next round among `items` (drill items, in tree order) given
+    their `states`: the node ids to ask, and whether that is only optional
+    review. The mobile app builds its rounds the same way while offline
+    (mobile/src/practiceQueue.ts): tests/practice_cases.json holds both to
+    the same answers."""
     due = [node_id for node_id in items if is_due(states.get(node_id))]
     due.sort(key=lambda node_id: states[node_id]["last_seen_at"])
     new = [node_id for node_id in items if node_id not in states]
@@ -282,8 +272,34 @@ def practice_queue(study_id: int, request: Request, from_node_id: Annotated[int 
         # the one last seen longest ago, which may be far from due).
         queue = sorted(pool, key=lambda node_id: _due_at(states[node_id]))
 
+    return queue[:SESSION_SIZE], optional
+
+
+@router.get("/api/studies/{study_id}/practice/queue")
+def practice_queue(study_id: int, request: Request, from_node_id: Annotated[int | None, Query(alias="from")] = None) -> dict:
+    """Node ids to drill this session: due items first (staler retention
+    first), then never-attempted items, capped at SESSION_SIZE. If neither
+    exists, falls back to whatever isn't already at 100% knowledge yet (or,
+    failing that, everything) — see doc/practice.md §5. The frontend walks the
+    tree itself (it already has the full tree from GET /api/studies/{id})
+    and prompts only at the nodes in this list, auto-playing the rest — so
+    this list isn't just *which* nodes to ask about, it's also what decides
+    *where the session starts feeling like it's actually testing you*.
+    `optional` says the queue is that voluntary review: nothing is due or new.
+    `items` (every drill item, in tree order) and `states` (theirs, by node
+    id) let the mobile app build the next rounds itself while offline, the
+    same way (mobile/src/practiceQueue.ts).
+    `from` (a node id) practises only the variation after that move, which
+    must be the study's starting point or a move after it: its positions are
+    the study's own, so their answers count as usual."""
+    owner = _require_owner(request)
+    items = _practice_items(owner, study_id, from_node_id)
+    states = store.get_practice_states(owner, study_id)
+
+    queue, optional = build_queue(items, states)
+
     return {
-        "nodeIds": queue[:SESSION_SIZE],
+        "nodeIds": queue,
         "optional": optional,
         "items": items,
         "states": {
