@@ -1,0 +1,447 @@
+/* A side's title, then its Show archived switch. */
+.opening-group h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.opening-group h2 .opening-group__archived-switch {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.opening-group__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--text-dim);
+  background: var(--panel-bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.study-create-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin-top: 16px;
+}
+
+.study-card {
+  display: block;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.15s ease-in-out;
+}
+
+.study-card:hover {
+  border-color: var(--primary);
+}
+
+.study-card h3 {
+  margin: 0 0 8px;
+  color: var(--text-strong);
+  font-size: 1.05rem;
+}
+
+.study-card__line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  font-family: "Courier New", monospace;
+  font-size: 0.85rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.study-card--summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The home page's cards can be dragged to reorder them. */
+.studies-grid--sortable [data-study-id] {
+  cursor: grab;
+}
+
+/* Cards in a row stretch to the tallest: the opening moves take the extra
+   height, so the space falls after them and what follows (the tree's size
+   or the Explorer settings, then the buttons) stays evenly spaced. */
+.study-card--summary .study-card__line {
+  flex-grow: 1;
+  justify-content: flex-start;
+}
+
+.study-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* The title on one line, a little smaller than a plain h3 so that most
+   names fit; a longer one is cut with an ellipsis (its full name in the
+   tooltip) and scrolls to its end while the card is hovered (see
+   bindTitleScroll). */
+.study-card__header h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.1em;
+}
+
+.study-card__title-text {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-indent: 0;
+  transition: text-indent var(--title-time, 0.4s) linear;
+}
+
+.study-card__title-text--scrolled {
+  text-overflow: clip;
+  text-indent: var(--title-shift, 0);
+}
+
+/* The variation, if the name has one, small on a line of its own. */
+.study-card__variation {
+  display: block;
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 0.78em;
+  font-style: italic;
+  font-weight: 400;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* An archived study's card (shown at the end of its side, with Show
+   archived): dashed, faded, and striped, so it reads as put away. (Doubled
+   class: over .study-card's own background and border, further down.) */
+.study-card.study-card--archived {
+  border-style: dashed;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--panel-bg) 0 10px,
+    color-mix(in srgb, var(--panel-bg) 78%, var(--text-dim)) 10px 20px
+  );
+  opacity: 0.8;
+  transition: opacity 0.15s;
+}
+
+.study-card--archived:hover,
+.study-card--archived:focus-within {
+  opacity: 1;
+}
+
+.study-card--archived .piece-badge {
+  --piece-c1: #8a8a8a;
+  --piece-c2: #55555a;
+  --metal-edge: #8a8a8a;
+  --metal-body: #77777c;
+  --metal-light: #a0a0a4;
+  --metal-line: transparent;
+  animation: none;
+  filter: none;
+}
+
+.study-card--archived .piece-badge::before,
+.study-card--archived .piece-badge::after {
+  display: none;
+}
+
+/* "Archived …, Undo", for a few seconds after archiving: at the bottom of
+   the window, wherever the card was. */
+.archive-note {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 20;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-bg);
+  box-shadow: 0 4px 16px var(--shadow);
+  color: var(--text);
+  font-size: 0.88rem;
+  transform: translateX(-50%);
+}
+
+.archive-note__undo {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The duplicate and bin icons, at the right end of the card's buttons. */
+.study-card__icons {
+  display: inline-flex;
+  justify-self: end;
+  gap: 2px;
+}
+
+.study-card__icon-btn,
+.study-card__delete {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: center;
+  padding: 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  /* Quiet like the other icon controls (the card's own dim text colour), and
+     only turning red, in the theme's own red, when you reach for it. */
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+}
+
+.study-card__icon-btn:hover {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.study-card__delete:hover {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+}
+
+.study-card__delete:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.study-card__score {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+/* The opening moves' line close under it. */
+.study-card__score + .study-card__line {
+  margin-top: 2px;
+}
+
+/* A study whose moves can't be read (studyCard.ts). */
+.study-card__broken {
+  margin: 8px 0 0;
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+
+/* The expected result: score / evaluation. On a leaderboard, the one it
+   ranks by is bold and the other is not. */
+.study-card__results {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--primary);
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.study-card__result {
+  font-weight: 600;
+}
+
+.study-card__result--ranked {
+  font-weight: 700;
+}
+
+.study-card__result--unranked {
+  font-weight: 400;
+}
+
+.study-card__result--missing {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.study-card__results-sep {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+/* After the tree's size, when the study has games: a link to its Games
+   page, in the link colour only. */
+.study-card__games {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.study-card__actions {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 4px;
+  /* Grid rows stretch every .study-card in a row to the tallest one's
+     height; pushing this to the bottom of that stretched space (rather than
+     right after whatever content came before it) is what keeps the action
+     buttons aligned between cards with different-length names/lines. */
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* In place of the buttons while duplicating: the copy's name, and the
+   buttons to make it or not. */
+.study-card__duplicate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* Their own display would otherwise win over `hidden`. */
+.study-card__duplicate[hidden],
+.study-card__actions[hidden] {
+  display: none;
+}
+
+.study-card__duplicate-name {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card-nested-bg);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.study-card__duplicate .btn {
+  font-size: 0.82rem;
+  padding-inline: 8px;
+}
+
+.study-card__actions .btn {
+  font-size: 0.82rem;
+  padding-inline: 8px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.study-card__move-line {
+  display: block;
+  min-height: 1.4em;
+  white-space: nowrap;
+}
+
+.study-card__line .tree-move {
+  padding: 0;
+  cursor: inherit;
+}
+
+.study-card__line .study-card__start {
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.78rem;
+}
+
+.study-card__meta {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+/* A leaderboard card (community.ts): its rank before the name, and its
+   author at the bottom. */
+.study-card__rank {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--card-nested-bg);
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  text-align: center;
+  vertical-align: 0.1em;
+}
+
+.study-card__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.study-card__title-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* A section of its own under the opening line, past a line: the tree's
+   size on the home page, the Explorer settings on a leaderboard. */
+.study-card__section {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* At the bottom, under a line: the author, then Import (or "Yours") at
+   the right. Pushed to the bottom of the stretched card, like the home
+   cards' buttons. */
+.study-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.study-card__footer .btn {
+  font-size: 0.82rem;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
+/* "Yours" as tall as Import, so the cards in a row line up. */
+.study-card__footer .community-yours {
+  padding-block: 7px;
+  font-size: 0.82rem;
+  line-height: normal;
+}
+
+/* A leaderboard card's board (miniBoard.ts), at the starting position,
+   with the moves to it under it on one line. */
+.study-card__line--board {
+  font-family: inherit;
+}
+
+.study-card__board {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+}
+
+.study-card__caption {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-family: "Courier New", monospace;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

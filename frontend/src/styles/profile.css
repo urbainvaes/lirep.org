@@ -1,0 +1,367 @@
+/* Each part of your profile (colours, badges, privacy, storage, account):
+   a card of its own. Only there: the player and community pages share
+   these sections, as they were. */
+#profile-main .profile-section {
+  padding: 20px 24px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+#profile-main .profile-section + .profile-section {
+  margin-top: 16px;
+}
+
+/* Cards inside a card: a step lighter, as elsewhere. */
+#profile-main .profile-section .palette-choice {
+  background: var(--card-nested-bg);
+}
+
+@media (max-width: 600px) {
+  #profile-main .profile-section {
+    padding: 16px;
+  }
+}
+
+/* The ratings, at the top: on the page itself, no card around them. */
+.profile-ratings .rating-grid {
+  margin-bottom: 24px;
+}
+
+.profile-section__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.profile-section__heading h2 {
+  margin: 0 0 4px;
+  color: var(--text-strong);
+  font-size: 1.2rem;
+}
+
+.profile-section__aside,
+.profile-section__link {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}
+
+.profile-section__link {
+  color: var(--primary-hover);
+  text-decoration: none;
+}
+
+.profile-section__link:hover {
+  color: var(--text-strong);
+}
+
+.profile-prefs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 32px;
+}
+
+.profile-pref {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.profile-pref legend {
+  margin-bottom: 4px;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.profile-pref label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Profile → Colours: one choice per palette, its colour as a dot. */
+.palette-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.palette-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.palette-choice:has(input:checked) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.palette-choice:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.palette-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.palette-choice__dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.palette-choice__name {
+  color: var(--text-strong);
+}
+
+.palette-choice__default {
+  color: var(--text-dim);
+  font-size: 0.85em;
+  font-weight: 400;
+}
+
+/* Profile → Background: a card per picture, by theme. */
+.background-choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.background-choices__theme {
+  margin: 14px 0 6px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.background-choices__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.background-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.background-choice:has(input:checked) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.background-choice:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.background-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.background-choice__thumb {
+  height: 72px;
+  border-radius: 5px;
+  background: var(--page-bg) center / cover no-repeat;
+}
+
+.background-choice__name {
+  padding: 0 2px 2px;
+  color: var(--text-strong);
+  font-size: 0.9rem;
+}
+
+.background-own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.background-own input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card-nested-bg);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.background-own input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.background-credits {
+  margin-top: 10px;
+}
+
+/* Every badge, as the choices make them look: tiers by pieces. */
+.badge-matrix {
+  margin-top: 18px;
+  overflow-x: auto;
+}
+
+.badge-matrix table {
+  border-collapse: collapse;
+}
+
+.badge-matrix th,
+.badge-matrix td {
+  padding: 8px 12px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.badge-matrix thead th {
+  color: var(--text-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.badge-matrix tbody th {
+  color: var(--text-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.badge-matrix__corner {
+  text-align: left !important;
+  font-weight: 400 !important;
+  color: var(--text-dim) !important;
+}
+
+.badge-matrix__corner-sep {
+  margin: 0 2px;
+}
+
+.badge-matrix__range {
+  display: block;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badge-matrix__corner .badge-matrix__range {
+  display: inline;
+}
+
+.profile-empty {
+  padding: 34px 18px;
+}
+
+.rating-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.rating-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+}
+
+.rating-card__icon:before {
+  font-size: 1.7rem;
+  color: var(--primary);
+}
+
+.rating-card__label {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.rating-card__value {
+  color: var(--text-strong);
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.rating-card__detail {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+.profile-section h2 {
+  color: var(--text-strong);
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+
+.profile-section .empty-state {
+  padding: 40px 0;
+}
+
+.page-title {
+  color: var(--text-strong);
+  font-size: 1.6rem;
+  margin: 0 0 24px;
+}
+
+.studies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.opening-groups {
+  display: grid;
+  gap: 44px;
+}
+
+.opening-group h2,
+.opening-group h4 {
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--primary-hover);
+  color: var(--primary-hover);
+  font-size: 1.15rem;
+  font-weight: 700;
+}

@@ -1,0 +1,127 @@
+/* Focus mode (focusMode.ts): only the board and what goes with it, without
+   the site's header or the page's heading. In the editor and the viewer,
+   the study's line hides; the editor's save status moves to the end of the
+   move list's toolbar. */
+.focus-mode .site-header,
+.focus-mode .study-head {
+  display: none;
+}
+
+.focus-mode .site-main--board {
+  --main-pad-top: 12px;
+  padding-top: var(--main-pad-top);
+}
+
+.focus-save-status {
+  display: none;
+}
+
+.focus-mode .focus-save-status {
+  display: inline;
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.focus-mode .focus-save-status.study-save-status--error {
+  color: var(--bad);
+}
+
+/* Its button, under the board: corners pointing out to enter, in to leave. */
+.board-nav .board-focus-btn {
+  flex: 0 0 44px;
+  width: auto;
+  height: 36px;
+}
+
+.board-focus-btn .focus-leave,
+.board-focus-btn[aria-pressed="true"] .focus-enter {
+  display: none;
+}
+
+.board-focus-btn[aria-pressed="true"] .focus-leave {
+  display: inline;
+}
+
+@media (min-width: 981px) {
+  .site-main--board {
+    --board-size: max(360px, min(calc(100vh - var(--editor-top, 12px) - 144px), calc(100vw - 700px)));
+    max-width: calc(var(--board-size) + 700px);
+    padding-bottom: 12px;
+  }
+
+  .site-main--board .study-editor--edit {
+    max-width: none;
+  }
+
+  /* The board's column: the board, the card's border, its left padding
+     (where the evaluation gauge sits) and a narrower right padding; with
+     a narrower gap, the moves and tools get the space saved. */
+  .site-main--board .study-editor--edit .study-grid {
+    grid-template-columns: calc(var(--board-size) + 24px) minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 0;
+    /* As tall as the window allows, even when the board is held back by
+       the window's width (a tall window, as in full screen): the moves and
+       tools then take that whole height, the board column stays on top. */
+    min-height: calc(100vh - var(--editor-top, 12px) - 12px);
+  }
+
+  .site-main--board .study-editor--edit .study-board-col {
+    align-self: start;
+  }
+
+  .site-main--board .study-editor--edit .study-card--board {
+    padding-right: 6px;
+  }
+}
+
+.study-board {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.study-card--moves {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+  aspect-ratio: 45 / 55;
+}
+
+.tree-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-family: "Courier New", monospace;
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.7;
+}
+
+.tree-move {
+  cursor: pointer;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+.tree-move:hover {
+  background: var(--border);
+}
+
+.tree-move-comment-marker {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--primary-hover);
+  vertical-align: 2px;
+}
+
+.tree-move-comment-marker[hidden] {
+  display: none;
+}

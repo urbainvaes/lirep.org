@@ -1,0 +1,48 @@
+/* Account (deleting it): spaced like the other cards, but tinted red, a
+   danger zone. */
+#profile-main .profile-section.profile-delete {
+  background: color-mix(in srgb, var(--bad) 8%, var(--panel-bg));
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--border));
+}
+
+.profile-delete .btn {
+  margin-right: 12px;
+}
+
+.btn-danger {
+  background: #7e2424;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: #a02d2d;
+}
+
+.error-page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 28px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--bad);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.error-page__title {
+  margin: 0 0 12px;
+  color: var(--text-strong);
+  font-size: 1.4rem;
+}
+
+.error-page__message {
+  margin: 0 0 24px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.error-page__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}

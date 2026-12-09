@@ -1,0 +1,21 @@
+/* Home: importing a study file, under the studies. */
+.study-import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 24px;
+}
+
+.study-import__btn {
+  cursor: pointer;
+}
+
+.study-import__status {
+  color: var(--text-dim);
+  font-size: 0.88rem;
+}
+
+.study-import__status--error {
+  color: var(--bad);
+}

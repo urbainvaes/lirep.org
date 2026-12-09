@@ -1,0 +1,435 @@
+/* A leaderboard card's settings, folded under "Calculation settings" just
+   under the expected result (closer to it than the card's gap), one per
+   line when open. */
+.study-card__settings {
+  margin-top: -4px;
+}
+
+.study-card__settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.study-card__settings summary {
+  cursor: pointer;
+}
+
+.study-card__settings summary:hover {
+  color: var(--text);
+}
+
+.study-card__settings[open] summary {
+  margin-bottom: 4px;
+}
+
+.study-card__setting {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.study-card__setting strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.study-card__author {
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.study-card--new {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-style: dashed;
+  color: var(--text-dim);
+  min-height: 96px;
+}
+
+.study-card--new:hover {
+  color: var(--text-strong);
+}
+
+.study-card__plus {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.stat-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.stat-card[role="button"] {
+  cursor: pointer;
+  transition: border-color 0.15s ease-in-out;
+}
+
+.stat-card[role="button"]:hover,
+.stat-card[role="button"]:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.stat-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.stat-card__header h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1.05rem;
+}
+
+.stat-card__side {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.side-pawn {
+  display: inline-block;
+  margin-right: 5px;
+  font-size: 1.1rem;
+  line-height: 1;
+  vertical-align: -1px;
+}
+
+.side-pawn--white {
+  color: var(--pawn-white);
+  -webkit-text-stroke: 0.5px var(--text-dim);
+}
+
+.side-pawn--black {
+  color: var(--pawn-black);
+  -webkit-text-stroke: 0.5px var(--text-dim);
+}
+
+.stat-card__score {
+  color: var(--primary);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat-card__score--empty {
+  color: var(--text-dim);
+}
+
+.stat-card__label {
+  margin: 2px 0 10px;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+}
+
+.stat-card__meta {
+  margin: 0 0 12px;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.stat-card__recalc {
+  width: 100%;
+}
+
+.stat-page {
+  max-width: 900px;
+  margin-top: 16px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.stat-page__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.stat-page__header h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1.4rem;
+}
+
+.stat-detail__score {
+  color: var(--primary);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 16px;
+}
+
+/* The legend, the settings body and the progress bars set their own display,
+   which would otherwise override the hidden attribute. */
+.stat-page [hidden] {
+  display: none !important;
+}
+
+.stat-page a:not(.btn) {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.stat-page a:not(.btn):hover {
+  text-decoration: underline;
+}
+
+.stat-page__sub {
+  margin: 4px 0 20px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+/* The inputs of both calculations, in one panel above the results. */
+.calc-settings {
+  margin: 0 0 24px;
+  padding: 16px 18px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.calc-settings__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.calc-settings h2 {
+  margin: 0 0 4px;
+  color: var(--text-strong);
+  font-size: 1.05rem;
+}
+
+.calc-settings__summary {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.calc-settings__body {
+  display: grid;
+  gap: 18px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.calc-settings__group h3 {
+  margin: 0 0 2px;
+  color: var(--text-strong);
+  font-size: 0.92rem;
+}
+
+.calc-settings__group .stat-card__meta {
+  margin: 0 0 10px;
+}
+
+.calc-settings__group .explorer-settings-panel {
+  margin: 0;
+}
+
+.calc-settings__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.calc-settings__actions .stat-card__meta {
+  margin: 0;
+}
+
+.btn-small {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+/* One block per result: what it means, the number, what it was calculated
+   with, whether it is out of date and where it ranks. */
+.stat-result {
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.stat-result__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stat-result__head h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1.15rem;
+}
+
+.stat-result__what {
+  margin: 4px 0 12px;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}
+
+/* The expected score's title, which opens its caveat: it looks like a
+   heading, with a chevron that turns when open. */
+.stat-result__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stat-result__toggle:hover {
+  color: var(--primary);
+}
+
+.stat-result__chevron {
+  color: var(--text-dim);
+  transition: transform 0.15s;
+}
+
+.stat-result__toggle[aria-expanded="true"] .stat-result__chevron {
+  transform: rotate(90deg);
+}
+
+.stat-result__explain {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, var(--card-nested-bg));
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.stat-result__explain p {
+  margin: 0 0 6px;
+}
+
+.stat-result .stat-detail__score {
+  margin-top: 0;
+}
+
+.stat-result .stat-card__meta {
+  margin: 0 0 8px;
+}
+
+.stat-outcomes {
+  margin: 4px 0 8px;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+}
+
+.stat-outcomes strong {
+  color: var(--text-strong);
+}
+
+.stat-stale {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.stat-rank {
+  margin: 0 0 8px;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}
+
+.stat-rank:empty {
+  display: none;
+}
+
+/* A ranked result stands out: its place as a medal-coloured badge. */
+.stat-rank:has(.stat-rank__badge) {
+  margin: 4px 0 12px;
+  color: var(--text-strong);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.stat-rank__badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.stat-rank__badge--gold {
+  background: #b8860b;
+}
+
+.stat-rank__badge--silver {
+  background: #7d8790;
+}
+
+.stat-rank__badge--bronze {
+  background: #a0612b;
+}
+
+.stat-knowledge {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 12px 20px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+}
+
+.stat-knowledge strong {
+  color: var(--text-strong);
+  font-size: 1.1rem;
+}
+
+.stat-knowledge .stat-card__meta {
+  margin: 0;
+  flex: 1 1 200px;
+}

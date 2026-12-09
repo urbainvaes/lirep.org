@@ -1,0 +1,227 @@
+/* Palette pulled from lichess.org's own site.css / lib.theme.all.css
+   (their default dark theme): --c-bg-page, --c-bg, --c-font, --c-primary. */
+
+/* Lichess's own icon font. Glyphs are picked via the data-icon attribute,
+   same scheme lichess.org itself uses (see [data-icon]:before below). */
+@font-face {
+  font-family: "lichess";
+  font-display: block;
+  src: url("/fonts/lichess.woff2") format("woff2");
+}
+
+/* On phones, two quick taps on a button (stepping through moves, say) would
+   zoom the page: "manipulation" turns double-tap zoom off on what can be
+   tapped, while pinch zoom still works. */
+button,
+a,
+summary,
+label,
+select,
+input,
+[role="button"],
+[data-node-id] {
+  touch-action: manipulation;
+}
+
+[data-icon]:before {
+  font-family: "lichess";
+  content: attr(data-icon);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+}
+
+:root {
+  --page-bg: #12151a;
+  --panel-bg: #1f242c;
+  --header-bg: #262c35;
+  /* Boxes nested inside a panel, on every page (the Stats page's cards, the
+     editor's Explorer settings and shortcuts, the docs' callouts): a step
+     lighter than --panel-bg, in the same slate-blue palette, so that --text-dim
+     still reads at over 5:1 on it. Borders are a step lighter again, so
+     their edges show. */
+  --card-nested-bg: #2b323c;
+  --border: #3a424e;
+  --text: #b8c0cc;
+  --text-dim: #9ea8b6;
+  --text-strong: #f4f7fb;
+  --primary: #3692e7;
+  --primary-hover: #4aa0f0;
+  --good: #3fbf60;
+  --warn: #e0a53f;
+  --lirep: #ef8a3c;
+  --info: #8dbbd8;
+  --bad: #d62929;
+  --bad-soft: #e05252;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --pawn-white: #f0f0f0;
+  --pawn-black: #4a4a4a;
+  --pct-white: #e8e8e8;
+  --pct-black: #9a9a9a;
+  color-scheme: dark;
+}
+
+
+/* Light theme — slate-blue tinted neutrals, matching the dark theme. */
+:root[data-theme="light"] {
+  --page-bg: #e6eaf0;
+  --panel-bg: #f8fafc;
+  --header-bg: #dce2ea;
+  --card-nested-bg: #eef2f6;
+  --border: #cdd5df;
+  --text: #434b57;
+  --text-dim: #5f6977;
+  --text-strong: #161b22;
+  --primary: #1f78d1;
+  --primary-hover: #1565b3;
+  --good: #1d8a3a;
+  --warn: #a5680f;
+  --lirep: #c0570f;
+  --info: #2a6f99;
+  --bad: #c42323;
+  --bad-soft: #c93a3a;
+  --shadow: rgba(0, 0, 0, 0.18);
+  --pawn-white: #ffffff;
+  --pawn-black: #3a3a3a;
+  --pct-white: #4d4d4d;
+  --pct-black: #4d4d4d;
+  color-scheme: light;
+}
+
+/* The other palettes (Profile → Colours; palette.ts): the same tokens,
+   tinted another way, for each theme; the default, blue, is above. Grey
+   is lichess.org's own warm greys, as the site first had. */
+
+:root[data-palette="grey"]:not([data-theme="light"]) {
+  --page-bg: #161512;
+  --panel-bg: #262421;
+  --header-bg: #2e2a24;
+  --card-nested-bg: #33302c;
+  --border: #403d39;
+  --text: #bababa;
+  --text-dim: #a3a3a3;
+  --text-strong: #ffffff;
+}
+
+:root[data-palette="grey"][data-theme="light"] {
+  --page-bg: #edebe9;
+  --panel-bg: #ffffff;
+  --header-bg: #e4e1dd;
+  --card-nested-bg: #f3f1ee;
+  --border: #d4d1cc;
+  --text: #4d4d4d;
+  --text-dim: #6f6f6f;
+  --text-strong: #1a1a1a;
+}
+
+:root[data-palette="green"]:not([data-theme="light"]) {
+  --page-bg: #121613;
+  --panel-bg: #1f2621;
+  --header-bg: #262e28;
+  --card-nested-bg: #2c352e;
+  --border: #3b463e;
+  --text: #b9c4bb;
+  --text-dim: #9faca2;
+  --text-strong: #f4f8f4;
+}
+
+:root[data-palette="green"][data-theme="light"] {
+  --page-bg: #e7ece7;
+  --panel-bg: #f9fbf8;
+  --header-bg: #dce4dc;
+  --card-nested-bg: #eef3ee;
+  --border: #ccd7cd;
+  --text: #444d46;
+  --text-dim: #5d695f;
+  --text-strong: #171d18;
+}
+
+:root[data-palette="teal"]:not([data-theme="light"]) {
+  --page-bg: #101718;
+  --panel-bg: #1c2627;
+  --header-bg: #232e30;
+  --card-nested-bg: #293436;
+  --border: #374547;
+  --text: #b5c5c6;
+  --text-dim: #9aadae;
+  --text-strong: #f2f8f8;
+}
+
+:root[data-palette="teal"][data-theme="light"] {
+  --page-bg: #e4eded;
+  --panel-bg: #f7fbfb;
+  --header-bg: #d8e4e4;
+  --card-nested-bg: #ecf3f3;
+  --border: #c9d8d8;
+  --text: #404d4e;
+  --text-dim: #5a696a;
+  --text-strong: #142021;
+}
+
+:root[data-palette="red"]:not([data-theme="light"]) {
+  --page-bg: #181213;
+  --panel-bg: #281f20;
+  --header-bg: #312527;
+  --card-nested-bg: #372a2c;
+  --border: #48383a;
+  --text: #cbbcbd;
+  --text-dim: #b2a1a3;
+  --text-strong: #fbf3f3;
+}
+
+:root[data-palette="red"][data-theme="light"] {
+  --page-bg: #f0e7e7;
+  --panel-bg: #fcf8f8;
+  --header-bg: #e8dbdb;
+  --card-nested-bg: #f6eeee;
+  --border: #dccbcb;
+  --text: #554446;
+  --text-dim: #6c595b;
+  --text-strong: #211617;
+}
+
+:root[data-palette="purple"]:not([data-theme="light"]) {
+  --page-bg: #151219;
+  --panel-bg: #241f2b;
+  --header-bg: #2b2534;
+  --card-nested-bg: #312a3a;
+  --border: #403849;
+  --text: #c1bacb;
+  --text-dim: #a89fb4;
+  --text-strong: #f7f4fb;
+}
+
+:root[data-palette="purple"][data-theme="light"] {
+  --page-bg: #ebe7f0;
+  --panel-bg: #faf8fc;
+  --header-bg: #e1dbea;
+  --card-nested-bg: #f2eef6;
+  --border: #d3cbdf;
+  --text: #4a4356;
+  --text-dim: #635b70;
+  --text-strong: #1b1622;
+}
+
+.theme-toggle {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--primary);
+  color: var(--text-strong);
+}
+
+.theme-toggle + .site-auth {
+  margin-left: 0;
+}

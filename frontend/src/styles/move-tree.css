@@ -1,0 +1,318 @@
+/* The expected score needs the Explorer's data for the position after this
+   move, not loaded yet: a hollow ring, unlike the comment marker's dot. */
+.tree-move-unfetched {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 5px;
+  border: 1.5px solid var(--warn);
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+/* Experimental: how likely the position after a move is to be reached, and
+   its expected score, once the Explorer data for the whole study is loaded. */
+/* A closed fold's number of moves, after the figures. */
+.tree-fold__count {
+  margin-left: 6px;
+  color: var(--text-dim);
+  font-size: 0.8em;
+}
+
+.tree-fold[open] > .tree-fold__head > .tree-fold__count {
+  display: none;
+}
+
+.tree-move-stat {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--card-nested-bg);
+  color: var(--text-dim);
+  font-family: system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.live-score {
+  margin: 0 0 6px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+/* The toolbar's starting-point button: the flag, with a cross over it when
+   the current move is the starting point (clicking then clears it). */
+.study-start-btn {
+  position: relative;
+  font-size: 0.95rem;
+}
+
+.study-start-btn__cross {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--bad);
+  font-size: 1.3rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.study-start-btn--clear .study-start-btn__cross {
+  display: flex;
+}
+
+/* After the starting point's move: clicking the flag clears it. */
+.tree-start-flag {
+  margin-left: 4px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tree-start-flag:hover {
+  background: var(--border);
+}
+
+/* An on/off switch, for the move list's folding. */
+.study-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.study-switch[aria-checked="true"] {
+  color: var(--text);
+}
+
+.study-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.study-switch__track {
+  position: relative;
+  width: 26px;
+  height: 14px;
+  flex: none;
+  border-radius: 7px;
+  background: var(--border);
+  transition: background 0.15s;
+}
+
+.study-switch__track::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--panel-bg);
+  content: "";
+  transition: transform 0.15s;
+}
+
+.study-switch[aria-checked="true"] .study-switch__track {
+  background: var(--primary);
+}
+
+.study-switch[aria-checked="true"] .study-switch__track::after {
+  transform: translateX(12px);
+}
+
+/* Experimental: Calculate, where figures lack Explorer data. */
+.tree-calc {
+  border: 0;
+  color: var(--primary-hover);
+  cursor: pointer;
+}
+
+button.tree-calc:hover {
+  text-decoration: underline;
+}
+
+.tree-move-stat .tree-calc {
+  margin-left: 4px;
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+
+.tree-calc--busy {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.tree-start-stat {
+  margin-bottom: 2px;
+}
+
+.tree-start-stat .tree-move-stat {
+  margin-left: 0;
+}
+
+.tree-move--mine {
+  color: var(--primary-hover);
+}
+
+/* A move of yours that another line, reaching the same position, doesn't
+   play (see transpositionMismatches in tree.ts). The wavy underline stays
+   on the selected move's blue. */
+.tree-move--mismatch {
+  color: var(--bad-soft);
+  text-decoration: underline wavy var(--bad-soft);
+  text-underline-offset: 3px;
+}
+
+.tree-move-number {
+  color: var(--good);
+}
+
+.tree-move--current {
+  background: var(--primary);
+  /* White on the blue in both themes: --text-strong is near-black in light mode. */
+  color: #fff;
+}
+
+/* The study's starting point (see doc/starting-point.md). */
+.tree-move--start-point {
+  color: var(--info);
+}
+
+/* Selected wins over starting point; otherwise the text is blue on blue. */
+.tree-move--current.tree-move--start-point {
+  color: #fff;
+}
+
+.tree-variation {
+  position: relative;
+  color: var(--text-dim);
+}
+
+.tree-variations {
+  margin: 2px 0 4px 8px;
+  padding-left: 7px;
+  border-left: 1px solid var(--border);
+}
+
+.tree-variation::before {
+  position: absolute;
+  top: 15px;
+  left: -8px;
+  width: 5px;
+  border-top: 1px solid var(--border);
+  content: "";
+}
+
+/* Experimental: the moves at a branching in folds, each with what follows
+   it, indented like a variation; the chevron opens and closes a fold. */
+.tree-folds {
+  margin: 2px 0 4px 2px;
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+}
+
+/* The fold is indented, and its chevron hangs in that indent: the head's
+   moves line up with the rows below it. */
+.tree-fold {
+  padding-left: 10px;
+}
+
+.tree-fold__head {
+  display: block;
+  list-style: none;
+}
+
+summary.tree-fold__head {
+  cursor: pointer;
+}
+
+summary.tree-fold__head::-webkit-details-marker {
+  display: none;
+}
+
+.tree-fold__head::before {
+  display: inline-block;
+  width: 10px;
+  margin-left: -10px;
+  color: var(--text-dim);
+  content: "";
+}
+
+summary.tree-fold__head::before {
+  content: "▸";
+}
+
+details[open] > summary.tree-fold__head::before {
+  content: "▾";
+}
+
+.tree-fold__body {
+  margin-left: 0;
+}
+
+.tree-fold--others .tree-fold__head {
+  color: var(--text-dim);
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+}
+
+.tree-empty {
+  color: var(--text-dim);
+}
+
+.tree-hint {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.study-comment-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.study-comment-editor textarea {
+  width: 100%;
+  min-height: 64px;
+  padding: 7px 9px;
+  resize: vertical;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.study-comment-editor textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.study-keyboard-help-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+}

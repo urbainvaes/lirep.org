@@ -1,0 +1,339 @@
+/* A study's badge (see scoreTiers.ts): a chess piece, its rank from the
+   expected evaluation, its colour and shine from the expected score's tier.
+   A single glyph, coloured by a gradient text-fill for a metallic look. */
+.piece-badge-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.piece-badge {
+  display: inline-block;
+  font-size: 1.9rem;
+  /* Always bold: the chess glyphs' bold forms are fuller and wider, and the
+     badge would otherwise follow its surroundings (bold in the Stats page's
+     title, normal on a card). */
+  font-weight: 700;
+  line-height: 1;
+  background-image: linear-gradient(120deg, var(--piece-c1), var(--piece-c2), var(--piece-c1));
+  background-size: 220% auto;
+  background-position: left center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  transition:
+    transform 0.15s ease,
+    background-position 0.6s ease;
+}
+
+.piece-badge-btn:hover .piece-badge {
+  transform: scale(1.35) rotate(-5deg);
+  background-position: right center;
+}
+
+.piece-badge--sm {
+  font-size: 1.15rem;
+}
+
+/* On a study's card on the home page: its tier, linking to its Stats page.
+   The king grows and tilts on hover, as the Stats page's does. */
+/* The header's right end: the games badge, if any, then the trophy. */
+.study-card__header-end {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.study-card__trophy {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  margin: -4px -2px -4px 0;
+  text-decoration: none;
+}
+
+.study-card__trophy .piece-badge {
+  font-size: 1.6rem;
+}
+
+.study-card__trophy:hover .piece-badge {
+  transform: scale(1.6) rotate(-6deg);
+  background-position: right center;
+}
+
+.piece-badge--legendary {
+  --piece-c1: #d6a8ff;
+  --piece-c2: #3fc7dd;
+}
+
+/* Legendary shines a lot: an iridescent gradient that keeps flowing, a
+   pulsing coloured halo, and two sparkles twinkling at its corners. Still
+   for those who ask for less motion. Seamless, like Brilliant's: the
+   gradient ends on the colour it starts with, and each cycle shifts it by
+   one repeat (400% wide: 133.33%). */
+@media (prefers-reduced-motion: no-preference) {
+  .piece-badge.piece-badge--legendary {
+    position: relative;
+    overflow: visible;
+    background-image: linear-gradient(
+      115deg,
+      #b57bff,
+      #3fc7dd,
+      #ff8ad8,
+      #ffd76a,
+      #ffffff,
+      #b57bff
+    );
+    background-size: 400% auto;
+    animation:
+      legendary-flow 4s linear infinite,
+      legendary-halo 2.4s ease-in-out infinite;
+  }
+
+  .piece-badge--legendary::before,
+  .piece-badge--legendary::after {
+    position: absolute;
+    color: #fff6c9;
+    font-size: 0.42em;
+    line-height: 1;
+    text-shadow: 0 0 4px rgba(255, 230, 150, 0.9);
+    content: "✦";
+    opacity: 0;
+    pointer-events: none;
+    animation: legendary-sparkle 2.6s ease-in-out infinite;
+  }
+
+  .piece-badge--legendary::before {
+    top: -0.15em;
+    right: -0.25em;
+  }
+
+  .piece-badge--legendary::after {
+    bottom: 0.05em;
+    left: -0.3em;
+    font-size: 0.32em;
+    animation-delay: 1.3s;
+  }
+
+  .piece-badge-btn:hover .piece-badge--legendary {
+    animation-duration: 1.6s, 1.2s;
+  }
+}
+
+@keyframes legendary-flow {
+  from {
+    background-position: 0% center;
+  }
+  to {
+    background-position: 133.333% center;
+  }
+}
+
+@keyframes legendary-halo {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(181, 123, 255, 0.6)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  }
+  50% {
+    filter: drop-shadow(0 0 7px rgba(63, 199, 221, 0.95)) drop-shadow(0 0 3px rgba(255, 138, 216, 0.8));
+  }
+}
+
+@keyframes legendary-sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(0.5) rotate(90deg);
+  }
+}
+
+.piece-badge--brilliant {
+  --piece-c1: #f2fdff;
+  --piece-c2: #67bfd8;
+}
+
+/* Brilliant shines: a wide white glint sweeps across it every two seconds,
+   with a glow that never quite goes out and flares as it passes, and a
+   sparkle at its corner. Still for those who ask for less motion. Seamless:
+   the gradient starts and ends on the same colour, so it repeats, and each
+   cycle shifts it by exactly one repeat (300% wide: 150%). */
+@media (prefers-reduced-motion: no-preference) {
+  .piece-badge.piece-badge--brilliant {
+    position: relative;
+    overflow: visible;
+    background-image: linear-gradient(
+      115deg,
+      var(--piece-c2) 0%,
+      var(--piece-c1) 34%,
+      #ffffff 42%,
+      #ffffff 50%,
+      var(--piece-c1) 58%,
+      var(--piece-c2) 100%
+    );
+    background-size: 300% auto;
+    animation: brilliant-glint 1.8s ease-in-out infinite;
+  }
+
+  .piece-badge--brilliant::after {
+    position: absolute;
+    top: -0.12em;
+    right: -0.22em;
+    color: #ffffff;
+    font-size: 0.36em;
+    line-height: 1;
+    text-shadow: 0 0 4px rgba(170, 235, 255, 1);
+    content: "✦";
+    opacity: 0;
+    pointer-events: none;
+    animation: legendary-sparkle 1.8s ease-in-out infinite;
+  }
+
+  .piece-badge-btn:hover .piece-badge--brilliant {
+    animation-duration: 1s;
+  }
+}
+
+@keyframes brilliant-glint {
+  0%,
+  35% {
+    background-position: 150% center;
+    filter: drop-shadow(0 0 2px rgba(170, 235, 255, 0.5)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  }
+  65% {
+    filter: drop-shadow(0 0 7px rgba(170, 235, 255, 1)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
+  }
+  100% {
+    background-position: 0% center;
+    filter: drop-shadow(0 0 2px rgba(170, 235, 255, 0.5)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  }
+}
+
+/* Gold, silver and bronze: light metal with a narrow bright band, and a
+   hairline outline in the metal's own dark for a crisp edge. */
+.piece-badge--gold,
+.piece-badge--silver,
+.piece-badge--bronze {
+  background-image: linear-gradient(
+    120deg,
+    var(--metal-edge) 0%,
+    var(--metal-body) 28%,
+    var(--metal-light) 46%,
+    var(--metal-body) 58%,
+    var(--metal-edge) 100%
+  );
+  background-size: 160% auto;
+  filter: drop-shadow(0 0 0.6px var(--metal-line)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.22));
+}
+
+.piece-badge--gold {
+  --metal-edge: #e9b22a;
+  --metal-body: #ffd95a;
+  --metal-light: #fffbe3;
+  --metal-line: #8a5d00;
+}
+
+.piece-badge--silver {
+  --metal-edge: #b9c2cc;
+  --metal-body: #e3e8ee;
+  --metal-light: #ffffff;
+  --metal-line: #4d5866;
+}
+
+.piece-badge--bronze {
+  --metal-edge: #d9894c;
+  --metal-body: #f4b47c;
+  --metal-light: #ffe9d4;
+  --metal-line: #7a3b12;
+}
+
+/* Gold shimmers: a soft light keeps flowing across it, slowly. Seamless,
+   like Brilliant's: one repeat of the gradient (300% wide) per cycle. */
+@media (prefers-reduced-motion: no-preference) {
+  .piece-badge.piece-badge--gold {
+    background-image: linear-gradient(
+      120deg,
+      var(--metal-edge) 0%,
+      var(--metal-body) 30%,
+      var(--metal-light) 50%,
+      var(--metal-body) 70%,
+      var(--metal-edge) 100%
+    );
+    background-size: 300% auto;
+    animation: gold-flow 5s linear infinite;
+  }
+}
+
+@keyframes gold-flow {
+  from {
+    background-position: 0% center;
+  }
+  to {
+    background-position: 150% center;
+  }
+}
+
+.piece-badge--none {
+  --piece-c1: #b4b4b8;
+  --piece-c2: #8c8c91;
+  filter: none;
+}
+
+.piece-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 10px 0 4px;
+}
+
+.piece-legend__title {
+  margin: 0 0 2px;
+  color: var(--text-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.piece-legend__note {
+  margin: 2px 0 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+/* The colour's legend, then the piece's. */
+.piece-legend__note + .piece-legend__title {
+  margin-top: 8px;
+}
+
+.piece-legend__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.stat-card__eval {
+  margin: 0 0 8px;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}
+
+.stat-card__eval strong {
+  color: var(--text-strong);
+}

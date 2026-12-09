@@ -1,0 +1,620 @@
+/* The session's kind, as an icon first in its title line: Practice's
+   arrows, Bullet's lightning. */
+.practice-session__mode {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--primary);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.practice-session__header {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* On a narrow screen, the score and End session go under the name. */
+.practice-session__header .page-title {
+  flex-basis: 12em;
+}
+
+.practice-session__header-right {
+  margin-left: auto;
+}
+
+.practice-session__header .page-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.practice-session__header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.practice-knowledge-badge {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.practice-knowledge-badge strong {
+  color: var(--primary);
+  font-size: 1.15rem;
+}
+
+.practice-session__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* Practice's line filter (practice-session.ts): a funnel button, in the
+   accent while practising a line, opening a menu of the main lines. */
+.line-filter {
+  position: relative;
+  display: inline-flex;
+}
+
+.line-filter__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.line-filter__btn[aria-pressed="true"] {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.line-filter__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.line-filter__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  /* Rows on one grid (subgrid), the columns lining up: name, share,
+     knowledge, and the button to filter further. */
+  display: grid;
+  grid-template-columns: minmax(4.5em, auto) auto auto 28px;
+  column-gap: 14px;
+  row-gap: 2px;
+  min-width: 150px;
+  padding: 6px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+
+.line-filter__menu[hidden] {
+  display: none;
+}
+
+.line-filter__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.line-filter__item {
+  display: grid;
+  grid-column: 1 / 4;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 6px 10px 6px 28px;
+  border-radius: 5px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.line-filter__item:hover {
+  background: var(--card-nested-bg);
+  color: var(--text-strong);
+}
+
+.line-filter__share,
+.line-filter__known {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-align: right;
+}
+
+.line-filter__menu {
+  min-width: 260px;
+}
+
+/* Filter further: a line's own lines, in the same menu; and back up. */
+.line-filter__deeper,
+.line-filter__back {
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.line-filter__deeper {
+  grid-column: 4;
+  align-self: stretch;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.line-filter__back {
+  grid-column: 1 / -1;
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.line-filter__deeper:hover,
+.line-filter__back:hover {
+  background: var(--card-nested-bg);
+  color: var(--text-strong);
+}
+
+/* A figure (lineShares.ts's setFigure): its icon, then the percentage, in
+   a tone from red (0) to green (1) through amber, on a continuum. */
+.line-figure {
+  --tone-l: 62%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 4.2em;
+}
+
+:root[data-theme="light"] .line-figure {
+  --tone-l: 36%;
+}
+
+.line-figure svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.line-figure--toned {
+  color: hsl(calc(var(--tone) * 120) 70% var(--tone-l));
+}
+
+.line-filter__item--current {
+  position: relative;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.line-filter__item--current::before {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+}
+
+/* A line's knowledge: the funnel before it, in the accent. */
+.practice-knowledge-badge--line {
+  align-items: center;
+}
+
+.practice-knowledge-badge--line svg {
+  flex: none;
+  color: var(--primary);
+}
+
+/* Nature sounds' button (natureSounds.ts): a leaf with the sound's waves
+   when on, in the accent; crossed out when off. */
+.nature-sounds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nature-sounds-btn[aria-pressed="true"] {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.nature-sounds-btn[aria-pressed="true"] .nature-sounds-btn__off,
+.nature-sounds-btn[aria-pressed="false"] .nature-sounds-btn__on {
+  display: none;
+}
+
+.practice-session__tools .board-focus-btn {
+  flex: 0 0 34px;
+  height: 34px;
+}
+
+/* On a desktop, a session's title line is a compact pill at the top, like
+   the study editor's: its name, then the badge and the buttons. */
+@media (min-width: 1001px) {
+  .site-main:has(> .practice-session) {
+    --main-pad-top: 12px;
+    padding-top: var(--main-pad-top);
+  }
+
+  .practice-session__header,
+  :root[data-background] .practice-session__header {
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 18px;
+    padding: 3px 6px 3px 16px;
+    gap: 4px 18px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  :root[data-background] .practice-session__header {
+    background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
+  }
+
+  .practice-session__header .page-title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .practice-session__header-right {
+    gap: 8px;
+  }
+
+  .practice-session__header .btn {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
+  .practice-session__header .practice-knowledge-badge strong {
+    font-size: 1rem;
+  }
+}
+
+/* Focus mode in practice and bullet: the tools stay, as the way out; the
+   board is as large as the window's height allows, beside the panel. */
+.focus-mode .practice-session__header {
+  display: none;
+}
+
+.focus-mode .site-main:has(> .practice-session) {
+  max-width: 1400px;
+  --main-pad-top: 12px;
+  padding-top: var(--main-pad-top);
+  padding-bottom: 12px;
+}
+
+@media (min-width: 1001px) {
+  .focus-mode .practice-layout {
+    grid-template-columns: minmax(0, min(calc(100vh - 70px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
+  }
+
+  /* Bullet: the tools and the clock's row are in the board's column. */
+  .focus-mode .bullet .practice-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(calc(100vh - 140px), 60%)) minmax(0, 1fr);
+  }
+}
+
+/* Wider than a plain .study-grid — the board is the point here, the side
+   panel only needs room for a short prompt and a scrolling history list. */
+.practice-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Outside focus mode too, the board fits the window's height on a laptop:
+   its column is at most the window's height less what is above it (the
+   site's header, the page's padding, the study's title and the tools: the
+   board's card starts 207px down) and a 16px margin below. Bullet's column
+   also holds the start button and the clock, 73px under the board.
+   Measured in Chromium; a study name long enough to wrap pushes the board
+   down by a line. */
+@media (min-width: 1001px) {
+  .practice-layout {
+    grid-template-columns: minmax(0, min(calc(100vh - 225px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
+  }
+
+  /* Bullet: the board in the middle, the Explorer data's note and the
+     runs on its right. */
+  .bullet .practice-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(calc(100vh - 278px), 60%)) minmax(0, 1fr);
+  }
+
+  .bullet .bullet-board-col {
+    grid-column: 2;
+  }
+
+  /* While its tip shows, the board leaves it room (the tip is about 150px
+     with its margin), so that the clock stays in the window. */
+  :root.tips-on .bullet:has(> .bullet-tip:not([hidden])) .practice-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(calc(100vh - 430px), 60%)) minmax(0, 1fr);
+  }
+
+  .bullet .bullet-side-col {
+    grid-column: 3;
+  }
+
+  /* No page scroll for the padding under it. */
+  .site-main:has(> .practice-session) {
+    padding-bottom: 12px;
+  }
+}
+
+.practice-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Buttons set their own display, which would otherwise override the
+   hidden attribute (Show answer was always visible). */
+.practice-session [hidden] {
+  display: none !important;
+}
+
+.practice-show-answer {
+  align-self: flex-start;
+}
+
+.practice-save-warning {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--bad);
+  border-radius: 6px;
+  color: var(--bad);
+  font-size: 0.85rem;
+}
+
+/* Read-only version of the Study editor's engine line rows — practice mode
+   lets you explore Stockfish's view of a position, not play into it. */
+.engine-line--readonly {
+  cursor: default;
+}
+
+.engine-line--readonly:hover {
+  border-color: var(--border);
+}
+
+.practice-progress {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.practice-prompt {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1.3rem;
+  font-weight: 600;
+  min-height: 1.6em;
+}
+
+.practice-prompt--correct {
+  color: var(--good);
+}
+
+.practice-prompt--incorrect {
+  color: var(--bad);
+}
+
+.practice-feedback {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+}
+
+.practice-feedback p {
+  margin: 0;
+}
+
+.practice-feedback--summary {
+  color: var(--text);
+}
+
+.practice-feedback--summary p {
+  margin-bottom: 8px;
+}
+
+.practice-feedback--summary .btn {
+  margin-top: 4px;
+}
+
+.practice-celebration {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  border-color: #e0c93f;
+}
+
+.practice-celebration__badge {
+  font-size: 2.4rem;
+  line-height: 1;
+  animation: practice-celebration-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.practice-celebration__title {
+  margin: 6px 0 10px !important;
+  color: var(--text-strong);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.practice-celebration__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.practice-confetti-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.practice-confetti {
+  position: absolute;
+  top: -10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  opacity: 0.9;
+  animation-name: practice-confetti-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+@keyframes practice-celebration-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes practice-confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(160px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .practice-celebration__badge {
+    animation: none;
+  }
+
+  .practice-confetti-field {
+    display: none;
+  }
+}
+
+.practice-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.practice-history__item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.practice-history__mark {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.practice-history__item--correct .practice-history__mark {
+  color: var(--good);
+}
+
+.practice-history__item--incorrect .practice-history__mark {
+  color: var(--bad);
+}
+
+.practice-history__san {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-family: "Courier New", monospace;
+}
+
+.practice-history__expected {
+  color: var(--text-strong);
+}
+
+.practice-history__analysis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.practice-history__analysis:hover {
+  color: var(--text-strong);
+}
+
+.practice-history__knowledge {
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+
+@media (max-width: 720px) {
+  .profile-study-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-study-row__practice {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .study-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .study-card--moves {
+    aspect-ratio: 1;
+    min-height: 420px;
+  }
+
+  .stat-page {
+    padding: 14px;
+  }
+
+  .calc-settings,
+  .stat-result {
+    padding: 14px;
+  }
+
+  .practice-layout {
+    grid-template-columns: 1fr;
+  }
+}

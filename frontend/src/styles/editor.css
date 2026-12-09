@@ -1,0 +1,973 @@
+/* The study editor (study.ts). The read-only viewer (opening.ts) keeps the
+   plain .study-grid layout above. */
+.study-editor--edit {
+  max-width: 1200px;
+}
+
+/* Several elements here set their own display, which would otherwise
+   override the hidden attribute. */
+.study-editor--edit [hidden] {
+  display: none !important;
+}
+
+/* One line: side, name (a title with a pencil; a field while renaming or
+   before the first save), starting point and save status on the left; the
+   study's links and menu on the right. Wraps on narrow screens. */
+.study-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 14px;
+}
+
+.study-head__title {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.study-head__side {
+  margin: 0;
+  font-size: 1.5rem;
+  cursor: default;
+}
+
+.study-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 1.35rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.study-rename-btn {
+  display: inline-flex;
+  flex: none;
+  padding: 4px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.study-rename-btn:hover {
+  color: var(--text-strong);
+  background: var(--card-nested-bg);
+}
+
+.study-head__title .study-name-input {
+  flex: 0 1 380px;
+  min-width: 0;
+  padding: 5px 10px;
+  font-size: 1.1rem;
+}
+
+.study-head__title .study-color-select {
+  height: 32px;
+}
+
+.study-head__title .study-save-status {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* An error must be read in full, even if it takes a second line. */
+.study-head__title .study-save-status--error {
+  white-space: normal;
+}
+
+/* The study's two other pages: outlined in the accent colour so they stand
+   out from the quieter "⋯" menu. */
+.study-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+button.study-head__link {
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.study-head__link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.study-head__link:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+button.study-head__link:disabled:hover {
+  background: none;
+  color: var(--primary);
+}
+
+.study-menu > summary.btn {
+  padding: 5px 10px;
+}
+
+.study-head__links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.study-menu {
+  position: relative;
+}
+
+.study-menu > summary {
+  list-style: none;
+}
+
+.study-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.study-menu__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 270px;
+  padding: 14px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.study-menu__panel .study-share {
+  margin: 0;
+}
+
+.study-menu__note {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+.study-editor--edit .study-grid {
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+}
+
+.study-board-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.board-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.board-nav__btn {
+  flex: 1;
+  height: 36px;
+  padding: 0;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.board-nav__btn:hover:not(:disabled) {
+  color: var(--text-strong);
+  border-color: var(--text-dim);
+}
+
+.board-nav__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.board-nav .board-flip-btn {
+  flex: 0 0 44px;
+  width: auto;
+  height: 36px;
+  font-size: 1.2rem;
+}
+
+/* The right column is as tall as the board column, whatever its content:
+   the tree and the tools scroll inside it instead of pushing the page down. */
+.study-side-col {
+  position: relative;
+  min-height: 0;
+}
+
+.study-side-col__inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.study-editor--edit .study-card--moves {
+  flex: 2 1 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+/* The move list's toolbar: a band across the top of its card, a step
+   lighter than the card and set off by a line, so it reads as a menu bar. */
+.study-editor--edit .study-actions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -12px -14px 0;
+  padding: 7px 14px;
+  background: var(--card-nested-bg);
+  border-bottom: 1px solid var(--border);
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.study-editor--edit .study-actions .study-icon-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+}
+
+.study-editor--edit .study-keyboard-help-btn {
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+}
+
+/* Out of prep (see study.ts): the move list's toolbar gives way to this
+   one, in the warning colour, and the line's own moves take that colour. */
+.study-editor--edit .off-prep-bar {
+  background: color-mix(in srgb, var(--warn) 22%, var(--card-nested-bg));
+  border-bottom-color: var(--warn);
+}
+
+.off-prep-bar__label {
+  margin-right: auto;
+  color: var(--warn);
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.study-editor--edit .study-card--off-prep {
+  outline: 1px solid var(--warn);
+  outline-offset: -1px;
+}
+
+.study-card--off-prep > .live-score,
+.study-card--off-prep > .study-comment-editor {
+  display: none;
+}
+
+.off-prep-line {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.tree-move--off-prep {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.tree-move--off-prep.tree-move--current {
+  background: var(--warn);
+  color: var(--panel-bg);
+}
+
+.btn--active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* The settings line above already names the source. */
+.study-editor--edit .explorer-source {
+  display: none;
+}
+
+.board-nav__btn svg {
+  vertical-align: middle;
+}
+
+.study-editor--edit .study-comment-editor {
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.study-editor--edit .study-comment-editor textarea {
+  min-height: 48px;
+}
+
+/* Collapsed to its toggles when no tool is on, one line more with Stockfish
+   alone. The toggles are at the bottom, so they stay put while the tools
+   open above. */
+.study-card--tools {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-height: 0;
+  padding: 8px 14px 4px;
+}
+
+/* With the Explorer on, the card takes what its six visible moves need
+   (shrinking if the column is short); the tree keeps the rest. */
+.study-card--tools.study-card--tools-explorer {
+  flex: 0 1 auto;
+  padding-top: 12px;
+}
+
+.tool-tabs {
+  display: flex;
+  gap: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.tool-tab {
+  display: inline-flex;
+  align-items: center;
+  margin-top: -1px;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-top: 2px solid transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.tool-tab:hover {
+  color: var(--text-strong);
+}
+
+/* The tools turn on and off independently: each has a switch, like the
+   move list's Fold branches, rather than looking like a tab. */
+.tool-tab[aria-pressed="true"] {
+  color: var(--text-strong);
+}
+
+.tool-tab__switch {
+  position: relative;
+  width: 24px;
+  height: 13px;
+  flex: none;
+  margin-right: 7px;
+  border-radius: 7px;
+  background: var(--border);
+  transition: background 0.15s;
+}
+
+.tool-tab__switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--panel-bg);
+  content: "";
+  transition: transform 0.15s;
+}
+
+.tool-tab[aria-pressed="true"] .tool-tab__switch {
+  background: var(--primary);
+}
+
+.tool-tab[aria-pressed="true"] .tool-tab__switch::after {
+  transform: translateX(11px);
+}
+
+.tool-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 10px;
+}
+
+/* With both tools on, the Explorer takes the card's height and Stockfish's
+   single row sits below it, next to its toggle. */
+.study-card--tools-both .tool-panel--engine {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.tool-panel--engine {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Up to eight chips on one line, scrolling sideways when they don't fit. */
+.engine-chips {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.engine-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-dim);
+  font: inherit;
+  font-family: "Courier New", monospace;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.engine-chip strong {
+  color: var(--text-strong);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.engine-chip:hover {
+  border-color: var(--primary);
+}
+
+/* In the read-only viewer, only the opening's own moves can be followed. */
+.engine-chip:disabled {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.engine-chip:disabled:hover {
+  border-color: var(--border);
+}
+
+.engine-chip__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Stockfish's depth control, right after its toggle. */
+.tool-tabs__status {
+  align-self: center;
+  font-size: 0.75rem;
+}
+
+.engine-depth {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.engine-depth .engine-eval {
+  min-width: 6.5em;
+  text-align: center;
+}
+
+/* While Stockfish works on the position at the depth shown: the arrows on
+   the board are still the previous analysis'. */
+.engine-eval--busy::after {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.4em;
+  vertical-align: -0.05em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: engine-eval-spin 0.7s linear infinite;
+}
+
+@keyframes engine-eval-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.engine-depth__btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.engine-depth__btn:hover:not(:disabled) {
+  border-color: var(--text-dim);
+  color: var(--text-strong);
+}
+
+.engine-depth__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.study-card--tools-none .tool-tabs {
+  border-top-color: transparent;
+}
+
+.explorer-settings-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+/* The editor's Explorer settings, in the tools card in place of the tools
+   while the gear is on: the same controls as the Stats page's. */
+.tool-settings__group + .tool-settings__group {
+  margin-top: 14px;
+}
+
+.tool-settings__radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.85rem;
+}
+
+.tool-settings__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.tool-settings__radio input {
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.tool-settings__title {
+  margin: 0 0 2px;
+  font-size: 0.9rem;
+}
+
+.tool-settings__note {
+  margin: 0 0 8px;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+.tool-settings__doc {
+  text-decoration: none;
+}
+
+/* The bulb (suggested moves) and the gear (settings) sit at the right end
+   of the tabs. They are plain icon buttons, not toggles: highlighted while
+   their window shows. */
+.tool-tab--icon {
+  padding-inline: 8px;
+}
+
+.tool-tab--suggest,
+.tool-tab--settings {
+  margin-left: auto;
+}
+
+.tool-tab--suggest + .tool-tab--settings {
+  margin-left: 0;
+}
+
+.tool-tab--icon[aria-pressed="true"] {
+  color: var(--primary);
+}
+
+.tool-tab__emoji {
+  font-size: 1rem;
+  line-height: 1;
+  filter: grayscale(1);
+  opacity: 0.75;
+}
+
+.tool-tab--suggest:hover .tool-tab__emoji,
+.tool-tab--suggest[aria-pressed="true"] .tool-tab__emoji {
+  filter: none;
+  opacity: 1;
+}
+
+/* The suggested moves' window. Its title, with a quiet link to the
+   algorithm's documentation after it. */
+.suggest-doc {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.suggest-doc a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* The suggested moves' window's controls. */
+.suggest-goal {
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.suggest-goal + .suggest-goal {
+  margin-top: 8px;
+}
+
+.suggest-goal input[type="number"],
+.suggest-advanced input[type="number"],
+.suggest-advanced select {
+  width: 4.5em;
+  margin: 0 4px;
+}
+
+.suggest-advanced {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.suggest-advanced summary {
+  cursor: pointer;
+}
+
+.suggest-advanced label {
+  display: block;
+  margin-top: 6px;
+}
+
+.suggest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.suggest-status {
+  margin: 8px 0 0;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.suggest-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.suggest-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px solid var(--border);
+}
+
+.suggest-row__line {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggest-row__line:hover {
+  color: var(--text-strong);
+}
+
+.suggest-row__score {
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.suggest-row--added .suggest-row__line {
+  color: var(--text-dim);
+}
+
+@media (max-width: 600px) {
+  /* On phones, the tools' tabs show their icons only. */
+  .tool-tab__name {
+    display: none;
+  }
+
+  .tool-tab .analysis-label::before {
+    margin-right: 0;
+  }
+}
+
+.explorer-row.explorer-row--prepared {
+  border-left: 3px solid var(--good);
+}
+
+.explorer-row.explorer-row--gap {
+  border-left: 3px solid var(--warn);
+}
+
+.explorer-row__mark {
+  margin-right: 4px;
+  color: var(--good);
+}
+
+/* In the editor, compact rows leave more room for the move list: less
+   padding, a thinner bar, the percentages tight under it. */
+.study-editor--edit .explorer-rows {
+  gap: 1px;
+}
+
+.study-editor--edit .explorer-row {
+  padding: 2px 8px;
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  background: transparent;
+  line-height: 1.2;
+}
+
+/* No frame around each move; the left mark for moves in the study, or
+   missing from it, stays. Hover shades the row instead. */
+.study-editor--edit .explorer-row:not(.explorer-row--prepared, .explorer-row--gap) {
+  border-left-color: transparent;
+}
+
+.study-editor--edit .explorer-row:hover {
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  background: var(--border);
+}
+
+.study-editor--edit .explorer-row__bar-wrap {
+  gap: 1px;
+}
+
+.study-editor--edit .explorer-row__bar {
+  height: 7px;
+}
+
+.engine-status-line {
+  margin: 0 0 8px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 980px) {
+  /* minmax(0, …): nothing below the board, like Stockfish's controls, may
+     widen the column, which would widen the board past the screen. */
+  .study-editor--edit .study-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Stockfish's depth control goes under the tabs when they don't fit. */
+  .tool-tabs {
+    flex-wrap: wrap;
+  }
+
+  .study-side-col__inner {
+    position: static;
+  }
+
+  .study-editor--edit .study-card--moves,
+  .study-card--tools {
+    flex: none;
+  }
+
+  .study-editor--edit .tree-view {
+    max-height: 320px;
+  }
+
+  .study-card--tools .tool-panel--explorer {
+    min-height: 200px;
+  }
+
+  /* Keyboard shortcuts mean little on a phone. */
+  .study-editor--edit .study-keyboard-help-btn {
+    display: none;
+  }
+
+  .study-head__links {
+    width: 100%;
+  }
+}
+
+/* The board column (card and navigation) fills the window below whatever is
+   above the editor, with a 12px margin below: the editor fits without
+   scrolling. The board is --board-size square: the window height minus
+   --editor-top (the editor's distance from the top of the page, measured
+   by study.ts; 12px by default, as in focus mode), the margin below (12px),
+   the card's padding and border (34px), the two material rows (2 × 26px)
+   and the navigation row (46px), and narrower if the window is too narrow
+   to leave about 610px for the moves and tools. The page widens to fit. */
+.study-editor--edit {
+  --material-row: 22px;
+  --material-gap: 4px;
+}
+
+/* The editor is a work surface: less space above it than on other pages.
+   Its title pill halfway between the site's header and the cards (12px
+   each side). */
+.site-main--board {
+  --main-pad-top: 12px;
+  padding-top: var(--main-pad-top);
+}
+
+/* The study's line in the editor: a compact bar of its own, centred a
+   little under the site's header, in a smaller font. */
+.study-editor--edit .study-head {
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  padding: 3px 6px 3px 14px;
+  gap: 4px 16px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.study-editor--edit .study-head__title {
+  flex: 0 1 auto;
+  gap: 7px;
+}
+
+.study-editor--edit .study-head__side {
+  font-size: 1.1rem;
+}
+
+.study-editor--edit .study-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.study-editor--edit .study-head__title .study-name-input {
+  padding: 2px 8px;
+  font-size: 0.95rem;
+}
+
+.study-editor--edit .study-head__title .study-color-select {
+  height: 26px;
+}
+
+.study-editor--edit .study-head__links {
+  gap: 6px;
+}
+
+.study-editor--edit .study-head__link {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.study-editor--edit .study-head__link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.study-editor--edit .study-menu > summary.btn {
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+/* On a narrow screen it wraps: a rounded box rather than a pill. */
+@media (max-width: 980px) {
+  .study-editor--edit .study-head {
+    width: auto;
+    border-radius: 12px;
+  }
+}
+
+/* The bottom of the moves' card, in small print: the study's side and
+   starting point (which goes there) on the left, the save status on the
+   right (in focus mode, it's in the card's toolbar instead). */
+.study-moves-footer {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: -4px 0 -4px;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+}
+
+.study-moves-footer__info {
+  display: flex;
+  gap: 0 6px;
+  min-width: 0;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.study-moves-footer__info > :not([hidden]) ~ :not([hidden])::before {
+  content: "·";
+  margin-right: 6px;
+  font-style: normal;
+}
+
+.study-moves-footer__start {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.study-moves-footer__start:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.study-moves-footer .study-save-status {
+  flex: 0 1 auto;
+  font-size: inherit;
+  text-align: right;
+}
+
+.focus-mode .study-moves-footer .study-save-status {
+  display: none;
+}

@@ -1,0 +1,100 @@
+/* Practice tab — see doc/practice.md. */
+
+.practice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* A study's knowledge, top right of its card where the home page's card
+   has its badge (same size and margins as .study-card__trophy): the share
+   of the ring in green. */
+.knowledge-ring {
+  flex: none;
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  margin: -4px -2px -4px 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--panel-bg) 70%, transparent 72%),
+    conic-gradient(var(--good) calc(var(--pct) * 1%), var(--border) 0);
+}
+
+.practice-card__counts {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.practice-badge {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.practice-badge--due {
+  color: var(--warn);
+  background: rgba(224, 165, 63, 0.12);
+}
+
+.practice-badge--new {
+  color: var(--primary-hover);
+  background: rgba(74, 160, 240, 0.12);
+}
+
+.practice-card__status {
+  margin: auto 0 0;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.practice-card--unavailable {
+  opacity: 0.72;
+}
+
+/* A practice card: the whole card starts a session (its Practice link
+   stretches over it), Bullet sits above that. */
+.practice-card {
+  position: relative;
+}
+
+.practice-card__practice::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.practice-card__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: auto;
+}
+
+/* Practice and Bullet: two identical icon buttons. */
+.practice-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card-nested-bg);
+  color: var(--text);
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.practice-card__action:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.practice-card__bullet {
+  position: relative;
+  z-index: 1;
+}

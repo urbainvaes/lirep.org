@@ -1,0 +1,318 @@
+/* A study's Games page (games.html): sections of game cards, each with a
+   small board (the final position, replaying the game on hover). A game
+   opens in the read-only tree viewer (treeViewer.ts). */
+.games-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.games-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.games-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+/* Gray, so the switch doesn't compete with the Add games button. */
+.games-page__actions .source-switch button[aria-pressed="true"] {
+  background: var(--text-dim);
+  border-color: var(--text-dim);
+  color: var(--panel-bg);
+}
+
+.games-page__header .page-title {
+  margin: 0;
+}
+
+.games-page__sub {
+  margin: 4px 0 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.games-page__sub a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.games-page__sub a:hover {
+  text-decoration: underline;
+}
+
+.games-add {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.games-page [hidden] {
+  display: none;
+}
+
+.games-add textarea,
+.games-add input,
+.games-add select,
+.games-menu__section select {
+  padding: 8px 10px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+}
+
+.games-add textarea {
+  font-family: "Courier New", monospace;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.games-add__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.games-add__row label,
+.games-menu__section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.games-status {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+}
+
+.games-status--error {
+  color: var(--bad);
+}
+
+.games-section + .games-section {
+  margin-top: 28px;
+}
+
+.games-section__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.games-section__head h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 1.1rem;
+}
+
+.games-section__count {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.games-section__empty {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.games-tools {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.games-tools button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.games-tools button:hover {
+  border-color: var(--border);
+  color: var(--text-strong);
+}
+
+/* A section's grip (SortableJS); cards are dragged by themselves. */
+.games-grip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-dim);
+  cursor: grab;
+  opacity: 0.5;
+}
+
+.games-section__head:hover .games-grip,
+.games-grip:focus-visible {
+  opacity: 1;
+}
+
+/* Where the dragged card or section will land (here, or a study's card on
+   the home page). */
+.games-ghost,
+.studies-ghost {
+  border-radius: 8px;
+  outline: 2px dashed var(--primary);
+  opacity: 0.5;
+}
+
+/* The cards: square-ish, a board above the players. An empty section's grid
+   keeps some height, so a card can be dropped in. */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+  min-height: 12px;
+}
+
+.games-card {
+  position: relative;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.games-card:hover,
+.games-card:focus-within {
+  border-color: var(--primary);
+}
+
+.games-card__link {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.games-card__board {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+}
+
+/* A player's line: name (cut with … if it doesn't fit), rating, score. */
+.games-card__player {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.games-card__name {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.games-card__elo {
+  flex: none;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+.games-card__score {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.games-card__details {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Delete: in the corner, shown on hover (or when the card has focus). */
+.games-card__delete {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.games-card:hover .games-card__delete,
+.games-card:focus-within .games-card__delete {
+  opacity: 1;
+}
+
+.games-card__delete:hover {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+/* The games without a section, above the sections: no room taken when
+   there are none, except while dragging, to take a dropped card. */
+.games-grid--loose {
+  min-height: 0;
+  margin-bottom: 28px;
+}
+
+.games-grid--loose:empty {
+  margin-bottom: 0;
+}
+
+.games-page--dragging .games-grid--loose:empty {
+  min-height: 80px;
+  margin-bottom: 28px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+/* The game view: the comment on the game, under the moves (read-only, as
+   text). */
+.games-comment-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#new-section-btn {
+  margin-top: 20px;
+}

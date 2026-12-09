@@ -1,0 +1,65 @@
+.landing {
+  display: grid;
+  gap: 40px;
+}
+
+.landing__hero {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.landing__hero h1 {
+  margin: 0 0 16px;
+  color: var(--text-strong);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  line-height: 1.2;
+}
+
+.landing__pitch {
+  margin: 0 0 28px;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.landing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.landing__cta {
+  padding: 10px 20px;
+  font-size: 1rem;
+}
+
+.landing__note {
+  margin: 16px 0 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+/* Screenshots (frontend/public/screenshots), one per theme. */
+.landing__shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+
+.landing__zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: zoom-in;
+}
+
+.landing__zoom:hover .landing__shot,
+.landing__zoom:focus-visible .landing__shot {
+  border-color: var(--primary);
+}

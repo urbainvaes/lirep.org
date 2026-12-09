@@ -1,0 +1,490 @@
+/* The tips' switch after the theme toggle (tips.ts): a "?", filled in
+   while tips show. */
+.tips-toggle {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: -16px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tips-toggle:hover {
+  border-color: var(--primary);
+  color: var(--text-strong);
+}
+
+.tips-toggle[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.tips-toggle + .site-auth {
+  margin-left: 0;
+}
+
+/* Tips show only while they're on. */
+:root:not(.tips-on) .tips {
+  display: none !important;
+}
+
+/* On a phone, under the header (mobileHint.ts): the mobile app. In the
+   site's orange, apart from the tips' blue. */
+.mobile-hint {
+  background: color-mix(in srgb, var(--lirep) 14%, var(--page-bg));
+  border-bottom: 1px solid color-mix(in srgb, var(--lirep) 45%, var(--border));
+  color: var(--text-strong);
+}
+
+.mobile-hint__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 8px 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-hint__text {
+  flex: 1;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.mobile-hint__link {
+  color: var(--lirep);
+  font-weight: 600;
+}
+
+.mobile-hint__close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.mobile-hint__close:hover {
+  color: var(--text-strong);
+}
+
+.focus-mode .mobile-hint {
+  display: none;
+}
+
+/* The home page's "Getting started". */
+.tips-card {
+  margin: 0 0 28px;
+  padding: 16px 20px;
+  background: color-mix(in srgb, var(--primary) 7%, var(--panel-bg));
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 10px;
+}
+
+.tips-card__title {
+  margin: 0 0 8px;
+  color: var(--text-strong);
+  font-size: 1.05rem;
+}
+
+.tips-card__list {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.tips-card__list li + li {
+  margin-top: 6px;
+}
+
+/* The branch icon before the theme toggle: the Changelog page, with the
+   source code and a button to open an issue. */
+.source-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.source-link:hover,
+.source-link[aria-current="page"] {
+  border-color: var(--primary);
+  color: var(--text-strong);
+}
+
+.source-link + .theme-toggle {
+  margin-left: -16px;
+}
+
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--page-bg);
+  color: var(--text);
+}
+
+/* A background picture (Profile → Background; background.ts), staying put
+   as the page scrolls. Behind the content column, a veil of the page's
+   colour, blurred, so the text stays readable: a box of its own, the
+   picture whole around it, above and below too. A page whose content is
+   all on cards (site-main--cards), or a board's with its panels (the
+   study editor's, site-main--board; a Practice or Bullet session's, whose
+   title row gets a frosted box instead), has none: the picture shows between the
+   cards, and its heading gets a frosted box of its own. The
+   header lets the picture show through a little. */
+:root[data-background] body {
+  background: var(--bg-image) center / cover no-repeat fixed, var(--page-bg);
+}
+
+:root[data-background] .site-main {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The veil: behind the content, from 20px above where it starts (whatever
+   the page's top padding) to 28px from the column's bottom, so the picture
+   shows whole above and below it; the page's own layout is untouched, so
+   the content is where it would be without a picture. */
+:root[data-background] .site-main:not(.site-main--cards, .site-main--board):not(:has(> .practice-session))::before {
+  --veil-top: max(8px, calc(var(--main-pad-top) - 20px));
+  content: "";
+  position: absolute;
+  inset: var(--veil-top) 4px 28px;
+  z-index: -1;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--page-bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+/* Wide enough to spare: a little more room on either side of the text. */
+@media (min-width: 1180px) {
+  :root[data-background] .site-main:not(.site-main--cards, .site-main--board):not(:has(> .practice-session))::before {
+    inset: var(--veil-top) -16px 28px;
+  }
+}
+
+:root[data-background] .site-main--cards .profile-header {
+  width: fit-content;
+  /* Centred over the cards; the padding taken from above and below it, so
+     the cards stay where they were. */
+  margin: -10px auto 14px;
+  padding: 10px 20px;
+  text-align: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+:root[data-background] .practice-session__header,
+:root[data-background] .practice-session__tools .btn-secondary,
+:root[data-background] .bullet-status {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* A session's title row: framed, its padding taken from around it, so
+   nothing moves. */
+:root[data-background] .practice-session__header {
+  align-items: center;
+  margin: -10px -16px 6px;
+  padding: 10px 16px;
+}
+
+:root[data-background] .bullet-status {
+  padding: 3px 10px;
+}
+
+:root[data-background] .practice-session__tools .btn-secondary {
+  border-radius: 4px;
+}
+
+/* On the pages whose content is cards side by side (a study's stats, the
+   About page, the profile), the cards let the picture show through a
+   little, blurred. */
+:root[data-background] .stat-page,
+:root[data-background] .site-main--cards .doc-section,
+:root[data-background] #profile-main .profile-section,
+:root[data-background] #profile-main .rating-card {
+  background: color-mix(in srgb, var(--panel-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+:root[data-background] #profile-main .profile-section.profile-delete {
+  background: color-mix(in srgb, color-mix(in srgb, var(--bad) 8%, var(--panel-bg)) 82%, transparent);
+}
+
+/* The stats page's inner sections: solid, in the usual cards' colour,
+   standing out on its frosted card. */
+:root[data-background] .stat-page .calc-settings,
+:root[data-background] .stat-page .stat-result,
+:root[data-background] .stat-page .stat-knowledge {
+  background: var(--panel-bg);
+}
+
+:root[data-background] .site-header {
+  background: color-mix(in srgb, var(--header-bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.site-header {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+/* The header stays at the top of the window; scrolling down slides it
+   away, scrolling up brings it back (headerAutoHide.ts). */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  transition: transform 0.2s ease;
+}
+
+.bar--hidden {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+}
+
+.site-header__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 52px;
+}
+
+.site-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-strong);
+  font-size: 1.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-title .site-icon {
+  display: inline-block;
+  height: 40px;
+  width: 40px;
+  /* Source artwork is black-on-transparent; rendered as a mask filled with
+     the current text color instead of an <img>, so the icon always matches
+     the wordmark's color (including on hover) the same way lichess.org's
+     own icon-font logo does. */
+  background-color: currentColor;
+  -webkit-mask-image: url("/logos/rook2.png");
+  mask-image: url("/logos/rook2.png");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  mask-mode: alpha;
+}
+
+.site-title .tld {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.site-title:hover,
+.site-title:hover .tld {
+  color: var(--primary-hover);
+}
+
+.site-nav {
+  display: flex;
+  gap: 18px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.site-nav a:hover {
+  color: var(--text-strong);
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.site-auth {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.username {
+  color: var(--text-strong);
+  font-size: 0.95rem;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.username__icon {
+  display: none;
+}
+
+.username:hover {
+  color: var(--primary-hover);
+}
+
+.btn {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary {
+  background: var(--primary);
+  /* White on the blue in both themes: --text-strong is near-black in light mode. */
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  color: var(--text-strong);
+  border-color: var(--text-dim);
+}
+
+/* Two buttons joined as one (a card's Practice, with Bullet as its narrow
+   right end, in the Lichess font's bullet icon). */
+.btn-split {
+  display: inline-flex;
+}
+
+.btn-split__main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.btn-split__side {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -1px;
+  padding-inline: 7px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* The hovered half's border shows whole, over its neighbour's. */
+.btn-split .btn:hover {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-warning {
+  background: #a5680f;
+  color: var(--text-strong);
+}
+
+.btn-warning:hover {
+  background: #c07a12;
+}
+
+.site-main {
+  /* Its top padding, also read by the background picture's veil. */
+  --main-pad-top: 60px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--main-pad-top) 16px 60px;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-dim);
+  padding: 80px 0;
+  background: var(--panel-bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.empty-state p {
+  margin: 0 0 16px;
+}
+
+.empty-state p:last-child {
+  margin-bottom: 0;
+}
+
+.profile-header {
+  margin-bottom: 24px;
+}
+
+.profile-header h1 {
+  margin: 0 0 4px;
+  color: var(--text-strong);
+  font-size: 1.6rem;
+}
+
+.profile-subtitle {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.profile-section + .profile-section {
+  margin-top: 34px;
+}

@@ -1,0 +1,28 @@
+/* Read-only opening viewer (opening.html), laid out like the editor */
+.opening-title {
+  cursor: default;
+}
+
+.opening-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.opening-link:hover strong {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.opening-comment {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--primary);
+  background: var(--card-nested-bg);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+}
+
+.opening-import-message {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}

@@ -1,0 +1,218 @@
+/* Scoped to the Stats detail page's explorer-settings block, deliberately
+   looser than the compact `.study-card--explorer` version of the same
+   controls, which has to fit in a narrower editor card. */
+.explorer-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 14px 0 24px;
+}
+
+.explorer-settings-panel .analysis-header__settings {
+  gap: 18px;
+}
+
+.explorer-settings-panel select {
+  padding: 7px 14px;
+}
+
+.explorer-settings-panel .speed-checkboxes {
+  gap: 22px;
+  margin-bottom: 0;
+}
+
+.explorer-settings-panel .speed-checkbox {
+  gap: 7px;
+}
+
+.stat-card__meta--warning {
+  color: var(--warn);
+}
+
+.eval-depth-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}
+
+.eval-depth-control select {
+  padding: 6px 9px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+}
+
+.status-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(63, 191, 96, 0.15);
+  color: var(--good);
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* The bar on its own line, the full width, with its text under it: on
+   the same line, the text's changing length made the bar jump. */
+.progress-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progress-bar__track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-bar__fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  border-radius: 3px;
+  transition: width 0.2s ease;
+}
+
+.progress-bar__label {
+  min-height: 1.3em;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.progress-bar__label--error {
+  color: var(--bad-soft);
+  white-space: normal;
+}
+
+.progress-bar--error .progress-bar__track {
+  display: none;
+}
+
+.progress-bar--indeterminate .progress-bar__fill {
+  width: 35%;
+  animation: progress-bar-indeterminate 1.1s ease-in-out infinite;
+}
+
+@keyframes progress-bar-indeterminate {
+  0% {
+    margin-left: 0%;
+  }
+  50% {
+    margin-left: 65%;
+  }
+  100% {
+    margin-left: 0%;
+  }
+}
+
+.coverage-chart-wrap {
+  position: relative;
+  height: 320px;
+  margin-top: 8px;
+}
+
+.study-editor {
+  max-width: 1100px;
+}
+
+.study-name-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.study-name-input {
+  flex: 1;
+  padding: 10px 12px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-strong);
+  font-size: 1rem;
+}
+
+.study-name-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.study-name-input--attention {
+  border-color: var(--bad);
+  animation: study-name-shake 0.4s ease-in-out;
+}
+
+@keyframes study-name-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-name-input--attention {
+    animation: none;
+  }
+}
+
+.study-color-select {
+  padding: 0 10px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-strong);
+  font-size: 0.9rem;
+}
+
+.study-color-badge {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.study-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.study-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.study-card--board {
+  position: relative;
+  display: block;
+}

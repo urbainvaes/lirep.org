@@ -1,0 +1,156 @@
+.doc-main {
+  --main-pad-top: 40px;
+  max-width: 900px;
+  padding-top: var(--main-pad-top);
+}
+
+.doc-intro {
+  max-width: 680px;
+  margin: -12px 0 20px;
+  color: var(--text-dim);
+  font-size: 1.05rem;
+}
+
+/* An intro that opens the page (no title above it to tuck under). */
+.site-main > .doc-intro:first-child {
+  margin-top: 0;
+}
+
+/* Browse's intro: as wide as the openings under it. */
+#browse-main .doc-intro {
+  max-width: none;
+}
+
+.doc-section {
+  padding: 22px 24px;
+  margin: 16px 0;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.doc-section h2,
+.doc-main h2 {
+  margin: 0 0 10px;
+  color: var(--text-strong);
+  font-size: 1.2rem;
+}
+
+.doc-section h3,
+.doc-main h3 {
+  margin: 18px 0 6px;
+  color: var(--text-strong);
+  font-size: 1rem;
+}
+
+.doc-section p,
+.doc-section li,
+.doc-main > section p,
+.doc-main > section li {
+  line-height: 1.65;
+}
+
+.doc-section ul,
+.doc-section ol,
+.doc-main > section ul,
+.doc-main > section ol {
+  padding-left: 22px;
+}
+
+.doc-section a,
+.doc-main a {
+  color: var(--primary-hover);
+}
+
+.doc-link {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.doc-link:hover,
+.doc-main nav a:hover {
+  color: var(--text-strong);
+}
+
+.doc-code {
+  overflow-x: auto;
+  padding: 12px 14px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.doc-callout,
+.doc-main .callout {
+  padding: 12px 14px;
+  border-left: 3px solid var(--primary);
+  background: var(--card-nested-bg);
+}
+
+.doc-main > nav[aria-label="Documentation"] {
+  display: flex;
+  gap: 18px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.doc-main > nav a {
+  color: var(--text-dim);
+  text-decoration: none;
+}
+
+.doc-main > nav a[aria-current="page"] {
+  color: var(--text-strong);
+}
+
+.doc-main > section {
+  padding: 22px 24px;
+  margin: 16px 0;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.doc-main > section h2 {
+  margin-bottom: 8px;
+  color: var(--text-strong);
+}
+
+.doc-main code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--header-bg);
+  color: var(--text-strong);
+  font-size: 0.9em;
+}
+
+.doc-main footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .doc-main {
+    padding: 28px 16px;
+  }
+
+  .doc-section {
+    padding: 18px 16px;
+  }
+
+  .doc-main > section {
+    padding: 18px 16px;
+  }
+}
