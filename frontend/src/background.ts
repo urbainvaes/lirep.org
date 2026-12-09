@@ -9,6 +9,10 @@ import { sendJson } from "./api";
 // with the picture in --bg-image; style.css shows it whole at the sides and
 // behind the content column through a veil of the page's colour, so the
 // text stays readable.
+//
+// The picture fills the window, so one taller than the window is cropped:
+// which part of it shows (its top, its middle or its bottom) is a choice
+// too, kept and saved the same way, as --bg-y.
 
 export const THEMES = ["Space", "Desert", "Mountains", "Forest", "Sea", "Cities"] as const;
 
@@ -149,10 +153,62 @@ function keep(value: string): void {
 
 /** The account's preference, from /api/me: it replaces this browser's copy.
  * An account without one (one from before the default) has none. */
-export function syncBackground(account: { background?: string } | undefined): void {
+export function syncBackground(account: { background?: string; backgroundPosition?: string } | undefined): void {
   if (!account) return;
   const wanted = isBackground(account.background) ? account.background : "none";
   if (wanted !== background()) keep(wanted);
+  const position = isPosition(account.backgroundPosition) ? account.backgroundPosition : DEFAULT_POSITION;
+  if (position !== backgroundPosition()) keepPosition(position);
+}
+
+/** Which part of a picture taller than the window shows. */
+export const POSITIONS = [
+  { value: "top", label: "Top" },
+  { value: "center", label: "Middle" },
+  { value: "bottom", label: "Bottom" },
+] as const;
+
+export type BackgroundPosition = (typeof POSITIONS)[number]["value"];
+
+// Must match the inline script in every page's <head>, and the backend's
+// PreferencesIn.
+const POSITION_KEY = "lirep-background-position";
+const DEFAULT_POSITION: BackgroundPosition = "center";
+const POSITION_Y: Record<BackgroundPosition, string> = { top: "0%", center: "50%", bottom: "100%" };
+
+function isPosition(value: unknown): value is BackgroundPosition {
+  return POSITIONS.some((p) => p.value === value);
+}
+
+export function backgroundPosition(): BackgroundPosition {
+  try {
+    const kept = localStorage.getItem(POSITION_KEY);
+    return isPosition(kept) ? kept : DEFAULT_POSITION;
+  } catch {
+    return DEFAULT_POSITION;
+  }
+}
+
+function applyPosition(value: BackgroundPosition): void {
+  const root = document.documentElement;
+  if (value === DEFAULT_POSITION) root.style.removeProperty("--bg-y");
+  else root.style.setProperty("--bg-y", POSITION_Y[value]);
+}
+
+function keepPosition(value: BackgroundPosition): void {
+  try {
+    localStorage.setItem(POSITION_KEY, value);
+  } catch {
+    // Blocked storage: the choice lasts for this page.
+  }
+  applyPosition(value);
+}
+
+/** A choice on the account page: applied at once, and saved with the
+ * account (false if that failed). */
+export function setBackgroundPosition(value: BackgroundPosition): Promise<boolean> {
+  keepPosition(value);
+  return sendJson("/api/profile/preferences", "PUT", { backgroundPosition: value }).then((res) => res.ok, () => false);
 }
 
 /** A choice on the account page: applied at once, and saved with the
@@ -174,6 +230,7 @@ try {
   // Blocked storage: nothing kept to put right.
 }
 apply(atStart);
+applyPosition(backgroundPosition());
 
 // Day and night: the next time of the day's photo, when it comes (checked
 // every few minutes, so a page left open follows the day).

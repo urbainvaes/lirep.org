@@ -15,7 +15,7 @@ export interface MeResponse {
   displayName?: string; // the pen name, if any, else the username
   title?: string | null;
   /** The account's preferences (badgePrefs.ts, palette.ts, background.ts). */
-  preferences?: { badgeShine?: string; badgeIcons?: string; palette?: string; background?: string };
+  preferences?: { badgeShine?: string; badgeIcons?: string; palette?: string; background?: string; backgroundPosition?: string };
 }
 
 /** Safe in element content and in quoted attribute values: serializing

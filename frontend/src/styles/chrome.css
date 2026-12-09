@@ -159,7 +159,9 @@ body {
    cards, and its heading gets a frosted box of its own. The
    header lets the picture show through a little. */
 :root[data-background] body {
-  background: var(--bg-image) center / cover no-repeat fixed, var(--page-bg);
+  /* --bg-y: which part of a picture taller than the window shows (its
+     top, its middle or its bottom: background.ts), the middle by default. */
+  background: var(--bg-image) center var(--bg-y, 50%) / cover no-repeat fixed, var(--page-bg);
 }
 
 :root[data-background] .site-main {

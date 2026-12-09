@@ -18,5 +18,7 @@
           document.documentElement.dataset.background = "";
           document.documentElement.style.setProperty("--bg-image", 'url("' + (b[0] === "h" && b.indexOf("https://") === 0 ? b : "/backgrounds/" + b + ".webp") + '")');
         }
+        var y = localStorage.getItem("lirep-background-position"); // which part shows: as background.ts
+        if (y === "top" || y === "bottom") document.documentElement.style.setProperty("--bg-y", y === "top" ? "0%" : "100%");
       } catch (e) {}
     </script>

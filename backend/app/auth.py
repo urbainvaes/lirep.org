@@ -382,6 +382,8 @@ class PreferencesIn(BaseModel):
     badgeIcons: Literal["lichess", "staunty", "pixel"] | None = None
     palette: Literal["blue", "grey", "green", "red", "teal", "purple"] | None = None
     background: str | None = None
+    # Which part of a background picture taller than the window shows.
+    backgroundPosition: Literal["top", "center", "bottom"] | None = None
 
     @field_validator("background")
     @classmethod

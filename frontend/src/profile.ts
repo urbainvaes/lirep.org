@@ -1,6 +1,19 @@
 import { api, sendJson, checked, failure } from "./api";
 import { badgeIcons, badgeShine, ICONS, setBadgePrefs, SHINES, type BadgeIcons, type BadgeShine } from "./badgePrefs";
-import { background, DAY_AND_NIGHT, DAY_PHASES, dayPhase, isOwnPicture, PICTURES, setBackground, THEMES } from "./background";
+import {
+  background,
+  backgroundPosition,
+  DAY_AND_NIGHT,
+  DAY_PHASES,
+  dayPhase,
+  isOwnPicture,
+  PICTURES,
+  POSITIONS,
+  setBackground,
+  setBackgroundPosition,
+  THEMES,
+  type BackgroundPosition,
+} from "./background";
 import { palette, PALETTES, setPalette, type Palette } from "./palette";
 import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
 import { ratingGridHtml, type Ratings } from "./ratings";
@@ -61,6 +74,12 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
           value="${isOwnPicture(background()) ? escapeHtml(background()) : ""}" />
         <button class="btn btn-secondary" type="submit">Use it</button>
       </form>
+      <fieldset class="background-position" id="background-position">
+        <legend>The picture fills the window. When it is taller than the window, show its</legend>
+        ${POSITIONS.map(
+          (p) => `<label><input type="radio" name="background-position" value="${p.value}" ${p.value === backgroundPosition() ? "checked" : ""} /> ${p.label.toLowerCase()}</label>`,
+        ).join("")}
+      </fieldset>
       <p class="profile-subtitle background-credits" id="background-credit">${backgroundCreditHtml(background())}</p>
       <span id="profile-background-status" class="profile-subtitle" role="status"></span>
     </section>
@@ -296,6 +315,9 @@ function bindBackground(): void {
       report(await setBackground(value));
     });
   bindChoices();
+  document.getElementById("background-position")?.addEventListener("change", async (e) => {
+    report(await setBackgroundPosition((e.target as HTMLInputElement).value as BackgroundPosition));
+  });
   document.getElementById("background-own")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const url = (document.getElementById("background-own-url") as HTMLInputElement).value.trim();

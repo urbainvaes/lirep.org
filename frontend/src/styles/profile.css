@@ -226,6 +226,33 @@
   border-color: var(--primary);
 }
 
+/* Which part of the picture shows: a line of three choices. */
+.background-position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--text-strong);
+  font-size: 0.9rem;
+}
+
+.background-position legend {
+  float: left;
+  padding: 0;
+  margin-right: 4px;
+  color: var(--text-dim);
+}
+
+.background-position label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
 .background-credits {
   margin-top: 10px;
 }
