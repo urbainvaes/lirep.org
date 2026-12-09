@@ -27,7 +27,7 @@ import {
   saveTools,
   type Tool,
 } from "@web/analysisTools";
-import { computeDests, createBoard, playMoveSound, toColor } from "@web/board";
+import { computeDests, createBoard, playMoveSound, toColor, type Promotion } from "@web/board";
 import { Engine, formatScore } from "@web/engine";
 import type { ExplorerData, ExplorerSettings } from "@web/explorer";
 import { cachedExplorerData, errorMessage, fetchExplorerData } from "@web/explorerClient";
@@ -204,9 +204,9 @@ export function openAnalysis(o: AnalysisOptions): () => void {
   const board: Api = createBoard(el("an-board"), onMove, o.orientation);
   board.set({ drawable: { brushes: { ...board.state.drawable.brushes, ...QUALITY_BRUSHES } } });
 
-  function onMove(orig: Key, dest: Key): void {
+  function onMove(orig: Key, dest: Key, promotion?: Promotion): void {
     const chess = position();
-    const move = chess.move({ from: orig, to: dest, promotion: "q" });
+    const move = chess.move({ from: orig, to: dest, promotion: promotion ?? "q" });
     if (!move) return show();
     playMoveSound(move);
     play(move.san, false);

@@ -1,0 +1,41 @@
+/* The choice of a promotion's piece (board.ts), over the board: a veil, and
+   the four pieces in a column from the pawn's square. Shared by the website
+   and the mobile app, with the board. */
+.promotion-choice {
+  position: absolute;
+  inset: 0;
+  z-index: 205; /* over chessground's pieces and its dragged piece (204) */
+  background: rgba(20, 20, 20, 0.45);
+}
+
+.promotion-choice__piece {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #b0b0b0;
+  box-shadow: inset 0 0 25px 3px #808080;
+  cursor: pointer;
+  transition: border-radius 0.1s, background 0.1s;
+}
+
+.promotion-choice__piece:hover,
+.promotion-choice__piece:focus-visible {
+  border-radius: 0;
+  background: #d64f00;
+  box-shadow: none;
+  outline: none;
+}
+
+/* The piece, drawn as on the board (chessground's own images, or the
+   Lichess set chosen), filling its square. */
+.promotion-choice__piece piece {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  pointer-events: none;
+}

@@ -3,7 +3,7 @@ import type { Api } from "@lichess-org/chessground/api";
 import type { Color, Key } from "@lichess-org/chessground/types";
 import { Chess } from "chess.js";
 
-import { applyBoardTheme, computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor } from "./board";
+import { applyBoardTheme, computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor, type Promotion } from "./board";
 import { Engine, formatScore, RANK_BRUSHES, uciMoveToKeys, type EngineAnalysis } from "./engine";
 import { renderBullet } from "./bullet";
 import { FOCUS_BUTTON_HTML, setupFocusMode } from "./focusMode";
@@ -620,12 +620,12 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, fir
     }
   }
 
-  function onMove(orig: Key, dest: Key): void {
+  function onMove(orig: Key, dest: Key, promotion?: Promotion): void {
     if (run.awaiting === null) return;
     const nodeId = run.awaiting;
     const parentId = tree.nodes[nodeId].parentId as number;
     const chess = positionAt(tree, parentId);
-    const move = chess.move({ from: orig, to: dest, promotion: "q" });
+    const move = chess.move({ from: orig, to: dest, promotion: promotion ?? "q" });
     if (!move) return;
     playMoveSound(move);
     const correct = move.san === run.expected(nodeId);

@@ -9,6 +9,7 @@ import { positionAt, type StudyTree } from "./tree";
 import "@lichess-org/chessground/assets/chessground.base.css";
 import "@lichess-org/chessground/assets/chessground.brown.css";
 import "@lichess-org/chessground/assets/chessground.cburnett.css";
+import "./promotion.css";
 
 export function toColor(chess: Chess): Color {
   return chess.turn() === "w" ? "white" : "black";
@@ -153,15 +154,69 @@ export function playTreeMoveSound(tree: StudyTree, nodeId: number): void {
   }
 }
 
-/** A bare chessground board. Position/turn/dests are pushed in via api.set() by the caller. */
-export function createBoard(el: HTMLElement, onMove: (orig: Key, dest: Key) => void, orientation: Color = "white"): Api {
-  return Chessground(el, {
+/** What a pawn becomes on the last rank. */
+export type Promotion = "q" | "n" | "r" | "b";
+
+const PROMOTIONS: { piece: Promotion; role: string; label: string }[] = [
+  { piece: "q", role: "queen", label: "Queen" },
+  { piece: "n", role: "knight", label: "Knight" },
+  { piece: "r", role: "rook", label: "Rook" },
+  { piece: "b", role: "bishop", label: "Bishop" },
+];
+
+/** Asks which piece the pawn that just reached `dest` becomes: the four
+ * pieces over the board, from its square inwards, as on Lichess. The
+ * board takes no other move meanwhile. */
+function choosePromotion(el: HTMLElement, api: Api, dest: Key, color: Color, chosen: (piece: Promotion) => void): void {
+  const file = dest.charCodeAt(0) - 97;
+  const column = api.state.orientation === "white" ? file : 7 - file;
+  // The last rank is at the top of the board for the side at the bottom.
+  const atTop = (dest[1] === "8") === (api.state.orientation === "white");
+  const chooser = document.createElement("div");
+  chooser.className = "promotion-choice";
+  chooser.setAttribute("role", "dialog");
+  chooser.setAttribute("aria-label", "Promote to");
+  chooser.innerHTML = PROMOTIONS.map(
+    ({ piece, role, label }, i) =>
+      `<button type="button" class="promotion-choice__piece" data-piece="${piece}" aria-label="${label}" title="${label}"
+        style="left:${column * 12.5}%;${atTop ? "top" : "bottom"}:${i * 12.5}%"><piece class="${role} ${color}"></piece></button>`,
+  ).join("");
+  chooser.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLElement>("[data-piece]");
+    if (!button) return;
+    chooser.remove();
+    chosen(button.dataset.piece as Promotion);
+  });
+  // Over the board itself, in its own box (chessground's wrap).
+  el.append(chooser);
+  chooser.querySelector<HTMLElement>("button")?.focus();
+}
+
+/** A bare chessground board. Position/turn/dests are pushed in via api.set()
+ * by the caller. `onMove`: a move played on it; with the piece chosen when
+ * it is a promotion (asked here, before the move is reported). */
+export function createBoard(
+  el: HTMLElement,
+  onMove: (orig: Key, dest: Key, promotion?: Promotion) => void,
+  orientation: Color = "white",
+): Api {
+  const api: Api = Chessground(el, {
     orientation,
     movable: {
       free: false,
-      events: { after: onMove },
+      events: {
+        after: (orig, dest) => {
+          const moved = api.state.pieces.get(dest);
+          if (moved?.role === "pawn" && (dest[1] === "8" || dest[1] === "1")) {
+            choosePromotion(el, api, dest, moved.color, (piece) => onMove(orig, dest, piece));
+          } else {
+            onMove(orig, dest);
+          }
+        },
+      },
     },
   });
+  return api;
 }
 
 // Lichess CDN (same host lichess.org's own client loads these from). Board theme

@@ -23,7 +23,7 @@ import type { Api } from "@lichess-org/chessground/api";
 import type { Key } from "@lichess-org/chessground/types";
 import { Chess } from "chess.js";
 
-import { computeDests, playMoveSound, toColor } from "./board";
+import { computeDests, playMoveSound, toColor, type Promotion } from "./board";
 import type { BulletStats } from "./bulletStats";
 import { Engine } from "./engine";
 import { evaluatePosition, getSavedEvalDepth, openEvaluationCache, type EvaluationCache } from "./evalCache";
@@ -377,7 +377,7 @@ export class BulletGame {
   }
 
   /** Your move on the board. */
-  onMove = (orig: Key, dest: Key): void => {
+  onMove = (orig: Key, dest: Key, promotion?: Promotion): void => {
     if (!this.running || this.turnStartedAt === null) return;
     const spent = performance.now() - this.turnStartedAt;
     this.clockMs -= spent;
@@ -385,7 +385,7 @@ export class BulletGame {
     this.turnStartedAt = null;
     if (this.clockMs <= 0) return this.end("time");
     const chess = positionAt(this.tree, this.nodeId);
-    const move = chess.move({ from: orig, to: dest, promotion: "q" });
+    const move = chess.move({ from: orig, to: dest, promotion: promotion ?? "q" });
     if (!move) return;
     playMoveSound(move);
     const preparedId = this.tree.nodes[this.nodeId].children[0];

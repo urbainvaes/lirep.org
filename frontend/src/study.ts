@@ -3,7 +3,7 @@ import type { Api } from "@lichess-org/chessground/api";
 import type { Key } from "@lichess-org/chessground/types";
 import { Chess, type Move } from "chess.js";
 
-import { applyBoardTheme, computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor } from "./board";
+import { applyBoardTheme, computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor, type Promotion } from "./board";
 import {
   describeStartPoint,
   getSavedTools,
@@ -454,8 +454,8 @@ function renderEditor(
     if (move) playMove(move);
   }
 
-  function onMove(orig: Key, dest: Key): void {
-    const move = currentChess().move({ from: orig, to: dest, promotion: "q" });
+  function onMove(orig: Key, dest: Key, promotion?: Promotion): void {
+    const move = currentChess().move({ from: orig, to: dest, promotion: promotion ?? "q" });
     if (move) playMove(move);
   }
 

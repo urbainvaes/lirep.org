@@ -9,7 +9,7 @@
 import type { Api } from "@lichess-org/chessground/api";
 import type { Key } from "@lichess-org/chessground/types";
 
-import { computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor } from "@web/board";
+import { computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor, type Promotion } from "@web/board";
 import { escapeHtml } from "@web/layout";
 import { PracticeRun } from "@web/practiceRun";
 import { PRACTICE_ANIMATION_MS } from "@web/practiceSteps";
@@ -326,11 +326,11 @@ export async function renderSession(
     prompt("Try again", "bad");
   }
 
-  function onMove(orig: Key, dest: Key): void {
+  function onMove(orig: Key, dest: Key, promotion?: Promotion): void {
     if (run.awaiting === null) return;
     const nodeId = run.awaiting;
     const chess = positionAt(tree, tree.nodes[nodeId].parentId as number);
-    const move = chess.move({ from: orig, to: dest, promotion: "q" });
+    const move = chess.move({ from: orig, to: dest, promotion: promotion ?? "q" });
     if (!move) return;
     playMoveSound(move);
     const correct = move.san === run.expected(nodeId);
