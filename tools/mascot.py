@@ -1,11 +1,15 @@
 """Draws Lirep's mascot, the rook with glasses and a bow tie that gives the
 tips (frontend/src/tips.ts) and celebrates a study fully known
 (practice-session.ts): one SVG per mood, written to
-frontend/public/mascot/<mood>.svg. Run it again after changing the drawing:
+frontend/public/mascot/<mood>.svg. Its head is also the app's icon, on a
+phone's home screen (the site's and the mobile app's manifests): the PNGs
+in frontend/public, made with rsvg-convert. Run it again after changing the
+drawing:
 
     python3 tools/mascot.py
 """
 import pathlib
+import subprocess
 
 O = "#2b1d52"  # the outline: a deep violet, warmer than black
 BODY, SHADE = "#ffcd3c", "#f5a623"
@@ -89,8 +93,28 @@ def mascot(eyes, mouth, marks, hat=""):
 </svg>
 '''
 
-out = pathlib.Path(__file__).resolve().parent.parent / "frontend/public/mascot"
+# The app's icons: the happy rook from its battlements to its bow tie, on
+# the Lichess app's dark background (the manifests' background_color).
+ICON_BG = "#131416"
+# file: (pixels, the square of the drawing shown: left, top, side). A
+# maskable icon may be cut to a circle 80% across: the head stays inside.
+ICONS = {
+    "icon-512.png": (512, (30, 6, 340)),
+    "icon-192.png": (192, (30, 6, 340)),
+    "apple-touch-icon.png": (180, (30, 6, 340)),
+    "icon-maskable-512.png": (512, (-40, -54, 480)),
+}
+
+def icon(left, top, side):
+    rook = mascot(*MOODS["happy"]).replace("<svg ", '<svg width="400" height="450" ', 1)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left} {top} {side} {side}">'
+            f'<rect x="{left}" y="{top}" width="{side}" height="{side}" fill="{ICON_BG}"/>{rook}</svg>')
+
+public = pathlib.Path(__file__).resolve().parent.parent / "frontend/public"
+out = public / "mascot"
 out.mkdir(exist_ok=True)
 for mood, parts in MOODS.items():
     (out / f"{mood}.svg").write_text(mascot(*parts))
-print(f"{len(MOODS)} moods written to {out}")
+for name, (pixels, window) in ICONS.items():
+    subprocess.run(["rsvg-convert", "-w", str(pixels), "-h", str(pixels), "-o", str(public / name)], input=icon(*window).encode(), check=True)
+print(f"{len(MOODS)} moods written to {out}, {len(ICONS)} icons to {public}")
