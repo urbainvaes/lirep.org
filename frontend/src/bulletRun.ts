@@ -148,9 +148,12 @@ export class BulletGame {
   private targetPath = new Set<number>(); // towards the cycle's line
 
   // After a failed run, the next one follows the same line: it replays that
-  // run's replies, then picks as usual past them. A success ends the replay.
+  // run's replies, then picks as usual past them. A retry that fails sooner
+  // than the run it retried keeps that run's later replies, so the line is
+  // the same however many times it takes. A success ends the replay.
   private runReplies: number[] = [];
   private replay: number[] = [];
+  private retry = false; // the last run failed: the next one is on its line
 
   running = false;
   private starting = false;
@@ -280,7 +283,7 @@ export class BulletGame {
 
   /** The next run retries the line that failed. */
   get retrying(): boolean {
-    return this.replay.length > 0;
+    return this.retry;
   }
 
   // --- The computer's replies ----------------------------------------------
@@ -417,7 +420,7 @@ export class BulletGame {
     this.runReplies = [];
     // A new line (not a retry, which keeps its line): the cycle chooses it;
     // otherwise replies are drawn as they come.
-    if (!this.replay.length) {
+    if (!this.retry) {
       this.targetPath = new Set();
       if (this.selection === "cycle") for (const node of pathTo(this.tree, this.chooseCycleLine())) this.targetPath.add(node.id);
     }
@@ -440,7 +443,10 @@ export class BulletGame {
     if (reason === "time") this.clockMs = 0;
     this.drawClock();
     if (reason !== "wrong") this.setBoard(this.nodeId, false);
-    this.replay = reason === "finished" ? [] : [...this.runReplies];
+    // (While it follows a replay, a run's replies are that replay's first
+    // ones: what is left of it comes after them.)
+    this.retry = reason !== "finished";
+    this.replay = this.retry ? [...this.runReplies, ...this.replay.slice(this.runReplies.length)] : [];
     if (reason === "finished" && this.selection === "cycle") {
       this.cycleDone.add(this.nodeId);
       writeOption(this.cycleKey, JSON.stringify([...this.cycleDone]));

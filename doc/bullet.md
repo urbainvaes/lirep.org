@@ -34,8 +34,10 @@ the website's page (`frontend/src/bullet.ts`, opened by
   end of a line, whoever is to move), before the clock runs out.
 - **After a failure,** the next run replays the computer's replies of the
   failed one (`replay`), then draws as usual past them; a success ends the
-  replay. The start button says "Retry this line" or "New run". A retry
-  keeps the cycle's chosen line too.
+  replay. A retry that fails sooner than the run it retried keeps that run's
+  later replies: the line stays the same however many times it takes. The
+  start button says "Retry this line" or "New run". A retry keeps the
+  cycle's chosen line too.
 - **End of a run:** the final position's Stockfish evaluation (White's point
   of view) at the Stats page's depth (`getSavedEvalDepth`), from the
   browser's evaluation cache, or else evaluated then and cached; and the
