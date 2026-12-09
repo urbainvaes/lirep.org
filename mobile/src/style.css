@@ -486,55 +486,13 @@ a {
 
 /* ---- Badges (scoreTiers.ts): a piece, in its tier's metal ------------- */
 
-.piece-badge {
-  display: inline-block;
+/* The website's own badge styles (frontend/src/styles/badges.css, loaded
+   before this file: main.ts), so that a badge is the same here and there:
+   the metals, and the top tiers shimmering unless the Flat shine is chosen
+   (badgePrefs.css). Only the size differs: the leaderboards' badges are as
+   large here as the others. */
+.piece-badge.piece-badge--sm {
   font-size: 1.9rem;
-  font-weight: 700;
-  line-height: 1;
-  background-image: linear-gradient(120deg, var(--c1), var(--c2) 46%, var(--c3) 56%, var(--c1));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 0.6px var(--line, transparent)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
-}
-
-.piece-badge--legendary {
-  --c1: #b57bff;
-  --c2: #3fc7dd;
-  --c3: #ff8ad8;
-}
-
-.piece-badge--brilliant {
-  --c1: #67bfd8;
-  --c2: #ffffff;
-  --c3: #f2fdff;
-}
-
-.piece-badge--gold {
-  --c1: #e9b22a;
-  --c2: #fffbe3;
-  --c3: #ffd95a;
-  --line: #8a5d00;
-}
-
-.piece-badge--silver {
-  --c1: #b9c2cc;
-  --c2: #ffffff;
-  --c3: #e3e8ee;
-  --line: #4d5866;
-}
-
-.piece-badge--bronze {
-  --c1: #d9894c;
-  --c2: #ffe9d4;
-  --c3: #f4b47c;
-  --line: #7a3b12;
-}
-
-.piece-badge--none {
-  --c1: #8c8c91;
-  --c2: #c4c4c8;
-  --c3: #b4b4b8;
 }
 
 /* ---- A session ----------------------------------------------------------- */

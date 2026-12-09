@@ -14,6 +14,8 @@
 
 import "@web/theme";
 import { syncBadgePrefs } from "@web/badgePrefs";
+// The badges as on the website (before the app's own styles, which adjust them).
+import "@web/styles/badges.css";
 import "./style.css";
 
 import { applyBoardTheme } from "@web/board";
