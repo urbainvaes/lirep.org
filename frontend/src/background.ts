@@ -10,7 +10,7 @@ import { sendJson } from "./api";
 // behind the content column through a veil of the page's colour, so the
 // text stays readable.
 
-export const THEMES = ["Space", "Desert", "Mountains", "Forest", "Sea"] as const;
+export const THEMES = ["Space", "Desert", "Mountains", "Forest", "Sea", "Cities"] as const;
 
 export interface BackgroundPicture {
   value: string;
@@ -52,6 +52,13 @@ export const PICTURES: BackgroundPicture[] = [
   { value: "seaside-cliffs", label: "Seaside cliffs", theme: "Sea", credit: "Josh Aarons, CC0", source: "https://commons.wikimedia.org/wiki/File:Seaside_Cliffs_(Unsplash).jpg" },
   { value: "green-cliff", label: "Green cliff", theme: "Sea", credit: "Blair Fraser, CC0", source: "https://commons.wikimedia.org/wiki/File:Green_Cliff_Calm_Sea_(Unsplash).jpg" },
   { value: "lighthouse", label: "Lighthouse under the Milky Way", theme: "Sea", credit: "Robert Wiedemann, CC0", source: "https://commons.wikimedia.org/wiki/File:LIGHTHOUSE_between_Milkyway_(Unsplash).jpg" },
+  { value: "hong-kong-harbour", label: "Hong Kong harbour", theme: "Cities", credit: "Timon Studler, CC0", source: "https://commons.wikimedia.org/wiki/File:Hongkong_(Unsplash).jpg" },
+  { value: "hong-kong-night", label: "Hong Kong at night", theme: "Cities", credit: "Joseph Chan, CC0", source: "https://commons.wikimedia.org/wiki/File:Density_1_(Unsplash).jpg" },
+  { value: "shanghai-night", label: "Shanghai at night", theme: "Cities", credit: "Larry Qian, CC0", source: "https://commons.wikimedia.org/wiki/File:Shanghai_Lujiazui_night_skyline_2017_-_Flickr.jpg" },
+  { value: "shanghai-day", label: "Shanghai by day", theme: "Cities", credit: "Ermell, CC0", source: "https://commons.wikimedia.org/wiki/File:Shanghai_skyline_waterfront_pudong_5166168_69_70.jpg" },
+  { value: "new-york", label: "New York at dusk", theme: "Cities", credit: "srikanta H. U, CC0", source: "https://commons.wikimedia.org/wiki/File:Pink_and_purple_skyline_(Unsplash).jpg" },
+  { value: "chicago", label: "Chicago at night", theme: "Cities", credit: "Pedro Lastra, CC0", source: "https://commons.wikimedia.org/wiki/File:Chicago_Lights_(Unsplash).jpg" },
+  { value: "rio", label: "Rio de Janeiro", theme: "Cities", credit: "Agustin Diaz Gargiulo, CC0", source: "https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro._Unsplash_7F65HDP0-E0.jpg" },
 ];
 
 

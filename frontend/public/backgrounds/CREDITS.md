@@ -39,6 +39,13 @@ thumbnail (`<name>-thumb.webp`).
 | `seaside-cliffs.webp` | Seaside cliffs, Sausalito (Unsplash) | Josh Aarons | CC0 | https://commons.wikimedia.org/wiki/File:Seaside_Cliffs_(Unsplash).jpg |
 | `green-cliff.webp` | Green cliff, calm sea (Unsplash) | Blair Fraser | CC0 | https://commons.wikimedia.org/wiki/File:Green_Cliff_Calm_Sea_(Unsplash).jpg |
 | `lighthouse.webp` | Lighthouse between Milky Way (Unsplash) | Robert Wiedemann | CC0 | https://commons.wikimedia.org/wiki/File:LIGHTHOUSE_between_Milkyway_(Unsplash).jpg |
+| `hong-kong-harbour.webp` | Victoria Harbour, Hong Kong (Unsplash) | Timon Studler | CC0 | https://commons.wikimedia.org/wiki/File:Hongkong_(Unsplash).jpg |
+| `hong-kong-night.webp` | Hong Kong's towers at night: Density 1 (Unsplash) | Joseph Chan | CC0 | https://commons.wikimedia.org/wiki/File:Density_1_(Unsplash).jpg |
+| `shanghai-night.webp` | Lujiazui's skyline at night, Shanghai, 2017 | Larry Qian | CC0 | https://commons.wikimedia.org/wiki/File:Shanghai_Lujiazui_night_skyline_2017_-_Flickr.jpg |
+| `shanghai-day.webp` | Pudong's waterfront skyline, Shanghai | Ermell | CC0 | https://commons.wikimedia.org/wiki/File:Shanghai_skyline_waterfront_pudong_5166168_69_70.jpg |
+| `new-york.webp` | Pink and purple skyline, New York (Unsplash) | srikanta H. U | CC0 | https://commons.wikimedia.org/wiki/File:Pink_and_purple_skyline_(Unsplash).jpg |
+| `chicago.webp` | Chicago lights (Unsplash) | Pedro Lastra | CC0 | https://commons.wikimedia.org/wiki/File:Chicago_Lights_(Unsplash).jpg |
+| `rio.webp` | Rio de Janeiro and the Sugarloaf (Unsplash) | Agustin Diaz Gargiulo | CC0 | https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro._Unsplash_7F65HDP0-E0.jpg |
 
 "Day and night" (background.ts's DAY_AND_NIGHT) shows one of these four by
 the local time: dawn from 5:00, day from 8:00, dusk from 17:00, night from

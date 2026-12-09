@@ -366,6 +366,7 @@ BACKGROUNDS = (
     *("tetons", "rainier", "fuji", "swiss-alps", "lake-reflection", "matterhorn"),  # mountains
     *("forest-sunbeams", "autumn-forest", "ivy-woods", "misty-conifers", "beech-ferns"),  # forest
     *("rialto-sunset", "rialto-waves", "horizon", "breaking-wave", "seaside-cliffs", "green-cliff", "lighthouse"),  # sea
+    *("hong-kong-harbour", "hong-kong-night", "shanghai-night", "shanghai-day", "new-york", "chicago", "rio"),  # cities
 )
 BACKGROUND_URL = re.compile(r"https://[^\s\"'()\\<>]+")
 
