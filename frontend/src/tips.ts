@@ -16,6 +16,14 @@ function syncTips(): void {
   for (const [id, el] of tips) el.hidden = hiddenNow.has(id);
 }
 
+/** A tip shown or hidden moves what is under it, a board for one, without
+ * the window changing size or scrolling: chessground would go on reading
+ * clicks and drags where the board was. A resize event makes it look
+ * again. */
+function boardsMoved(): void {
+  window.dispatchEvent(new Event("resize"));
+}
+
 /** A tip's foot: what tips are, then "Hide all tips" and, large, "Hide
  * this tip now" (bindTip makes them work). */
 export function tipFooterHtml(): string {
@@ -36,6 +44,7 @@ export function bindTip(el: HTMLElement, id: string): void {
   el.querySelector("[data-tip-hide]")?.addEventListener("click", () => {
     hiddenNow.add(id);
     el.hidden = true;
+    boardsMoved();
   });
   el.querySelector("[data-tips-off]")?.addEventListener("click", () => setTips(false));
 }
@@ -81,6 +90,7 @@ export function setTips(next: boolean): void {
   document.documentElement.classList.toggle("tips-on", next);
   syncButton();
   syncTips();
+  boardsMoved();
   window.dispatchEvent(new CustomEvent("tips-change", { detail: next }));
 }
 
@@ -113,6 +123,7 @@ window.addEventListener("storage", (event) => {
   on = event.newValue !== "off";
   document.documentElement.classList.toggle("tips-on", on);
   syncButton();
+  boardsMoved();
   window.dispatchEvent(new CustomEvent("tips-change", { detail: on }));
 });
 
