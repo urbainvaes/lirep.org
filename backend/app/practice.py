@@ -350,11 +350,17 @@ def _when(at: datetime | None) -> str:
     return now.isoformat()
 
 
+# An answer's or a run's id, chosen by the app that sends it (a UUID): sent
+# again, it is counted once (store.record_practice_attempt).
+EventId = Annotated[str, Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")]
+
+
 class AttemptIn(BaseModel):
     nodeId: int
     correct: bool
     # When it was answered, if earlier than now (sent late, see _when).
     answeredAt: datetime | None = None
+    eventId: EventId | None = None
 
 
 @router.post("/api/studies/{study_id}/practice/attempt")
@@ -371,7 +377,9 @@ def record_attempt(study_id: int, payload: AttemptIn, request: Request) -> dict:
         raise HTTPException(status_code=400, detail="not a drill item for this study")
 
     now = _when(payload.answeredAt)
-    state = store.record_practice_attempt(owner, study_id, payload.nodeId, payload.correct, now, apply_answer)
+    state = store.record_practice_attempt(
+        owner, study_id, payload.nodeId, payload.correct, now, apply_answer, payload.eventId
+    )
     # The position's knowledge now: streak/3 right after an answer made now,
     # less for one made a while ago and only sent now.
     return {"streak": state["streak"], "tauDays": state["tau_days"], "knowledge": knowledge(state)}
@@ -392,6 +400,7 @@ class BulletRunIn(BaseModel):
     selection: Literal["explorer", "uniform", "cycle"] = "explorer"
     # When it ended, if earlier than now (sent late, see _when).
     finishedAt: datetime | None = None
+    eventId: EventId | None = None
 
     @model_validator(mode="after")
     def _reason_matches(self) -> "BulletRunIn":
@@ -408,6 +417,6 @@ def record_bullet_run(study_id: int, payload: BulletRunIn, request: Request) -> 
         raise HTTPException(status_code=404, detail="not found")
     now = _when(payload.finishedAt)
     store.log_bullet_run(
-        owner, study_id, payload.success, payload.reason, payload.moves, payload.timeMs, now, payload.selection
+        owner, study_id, payload.success, payload.reason, payload.moves, payload.timeMs, now, payload.selection, payload.eventId
     )
     return bullet_stats(store.bullet_outcomes(owner).get(study_id, []))

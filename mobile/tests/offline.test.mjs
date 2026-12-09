@@ -6,8 +6,8 @@ import ts from "typescript";
 
 const origin = "https://lirep.test";
 
-function outbox() {
-  const storage = new Map();
+// `storage`: shared by two of them, they are two tabs of one browser.
+function outbox(storage = new Map()) {
   const listeners = {};
   const context = vm.createContext({
     exports: {},
@@ -43,6 +43,64 @@ test("empty startup flush does not prevent later offline/reconnect sync", async 
   box.context.fetch = async () => { sent += 1; return Response.json({}); };
   await Promise.all([box.flush(), box.flush()]);
   assert.equal(sent, 2);
+});
+
+test("what is sent again carries the same id, so the server counts it once", async () => {
+  const box = outbox();
+  const bodies = [];
+  // The server gets it, but its reply is lost: twice.
+  box.context.fetch = async (url, init) => {
+    bodies.push(JSON.parse(init.body));
+    throw new Error("reply lost");
+  };
+  assert.equal((await box.send("/attempt", { nodeId: 1, correct: true })).status, "offline");
+  await box.flush();
+  box.context.fetch = async (url, init) => {
+    bodies.push(JSON.parse(init.body));
+    return Response.json({});
+  };
+  await box.flush();
+  assert.equal(bodies.length, 3);
+  assert.match(bodies[0].eventId, /^[A-Za-z0-9_-]{8,64}$/);
+  assert.deepEqual(bodies.map((b) => b.eventId), Array(3).fill(bodies[0].eventId));
+  assert.equal(box.storage.get("lirep-m-outbox"), "[]");
+  // Another answer has another id.
+  await box.send("/attempt", { nodeId: 1, correct: true });
+  assert.notEqual(bodies[3].eventId, bodies[0].eventId);
+});
+
+test("two tabs sending what waits don't drop what neither has sent", async () => {
+  const storage = new Map();
+  const [a, b] = [outbox(storage), outbox(storage)];
+  a.context.fetch = async () => { throw new Error("offline"); };
+  await a.send("/attempt", { nodeId: 1 });
+  await a.send("/attempt", { nodeId: 2 });
+  // Both tabs send the first; the second tab's reply comes after the first
+  // tab has already taken it out of what waits.
+  const received = [];
+  let releaseB;
+  a.context.fetch = async (url, init) => { received.push(JSON.parse(init.body).nodeId); return Response.json({}); };
+  b.context.fetch = async (url, init) => {
+    const nodeId = JSON.parse(init.body).nodeId;
+    if (nodeId === 1) await new Promise((resolve) => (releaseB = resolve));
+    received.push(nodeId);
+    return Response.json({});
+  };
+  const flushB = b.flush();
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  // Tab A sends the first only, then stops (its connection drops).
+  const sendA = a.context.fetch;
+  a.context.fetch = async (url, init) => {
+    if (JSON.parse(init.body).nodeId === 2) throw new Error("offline");
+    return sendA(url, init);
+  };
+  await a.flush();
+  assert.deepEqual(JSON.parse(storage.get("lirep-m-outbox")).map((item) => item.body.nodeId), [2]);
+  releaseB();
+  await flushB;
+  // The second answer was sent by tab B, once it had its turn: not lost.
+  assert.ok(received.includes(2), `received ${received}`);
+  assert.equal(storage.get("lirep-m-outbox"), "[]");
 });
 
 function worker() {

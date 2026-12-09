@@ -268,7 +268,18 @@ def _baseline(conn: sqlite3.Connection) -> None:
         )
 
 
-MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_baseline]
+def _event_ids(conn: sqlite3.Connection) -> None:
+    """Step 2: an id for each practice answer and Bullet run, chosen by the
+    app that sends it, unique per account: one sent again (its first
+    answer from the server was lost on the way) is then recognised, and
+    counted once. NULL for those from before, and from pages that send
+    none."""
+    for table in ("practice_log", "bullet_runs"):
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN event_id TEXT")
+        conn.execute(f"CREATE UNIQUE INDEX {table}_event ON {table} (owner, event_id) WHERE event_id IS NOT NULL")
+
+
+MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_baseline, _event_ids]
 
 
 def init_db() -> None:

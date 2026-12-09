@@ -32,6 +32,7 @@ def record_practice_attempt(
     correct: bool,
     answered_at: str,
     grade: Callable[[dict[str, Any] | None, bool], tuple[int, float]],
+    event_id: str | None = None,
 ) -> dict[str, Any]:
     """Read, grade and log one answer atomically, serializing concurrent
     answers; returns the position's state after it (streak, tau_days,
@@ -45,6 +46,11 @@ def record_practice_attempt(
     the state as it is: the later answer already says what is known now, and
     applying the old one after it would undo it and move the position's
     last-seen time backwards.
+
+    `event_id`: the answer's id, if the app gave it one. An answer whose id
+    is already logged was received before (the app sent it again, not
+    having had the reply): nothing changes, and the state is returned as it
+    is.
     """
     with _connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -53,6 +59,11 @@ def record_practice_attempt(
             (owner, study_id, node_id),
         ).fetchone()
         state = dict(row) if row is not None else None
+        if event_id is not None and conn.execute(
+            "SELECT 1 FROM practice_log WHERE owner = ? AND event_id = ?", (owner, event_id)
+        ).fetchone():
+            # (No state: the answer was for a study deleted since, whose log stays.)
+            return state or {"streak": 0, "tau_days": 1.0, "last_seen_at": answered_at}
         late = state is not None and datetime.fromisoformat(answered_at) < datetime.fromisoformat(state["last_seen_at"])
         if not late:
             streak, tau_days = grade(state, correct)
@@ -67,8 +78,8 @@ def record_practice_attempt(
                 (owner, study_id, node_id, streak, tau_days, answered_at),
             )
         conn.execute(
-            "INSERT INTO practice_log (owner, study_id, node_id, correct, answered_at) VALUES (?, ?, ?, ?, ?)",
-            (owner, study_id, node_id, int(correct), answered_at),
+            "INSERT INTO practice_log (owner, study_id, node_id, correct, answered_at, event_id) VALUES (?, ?, ?, ?, ?, ?)",
+            (owner, study_id, node_id, int(correct), answered_at, event_id),
         )
     assert state is not None
     return state
@@ -92,12 +103,16 @@ def log_bullet_run(
     time_ms: int,
     finished_at: str,
     selection: str = "explorer",
+    event_id: str | None = None,
 ) -> None:
+    """`event_id`: the run's id, if the app gave it one; a run whose id is
+    already logged was received before, and isn't logged again."""
     with _connect() as conn:
         conn.execute(
-            "INSERT INTO bullet_runs (owner, study_id, success, reason, moves, time_ms, finished_at, selection)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (owner, study_id, int(success), reason, moves, time_ms, finished_at, selection),
+            "INSERT INTO bullet_runs (owner, study_id, success, reason, moves, time_ms, finished_at, selection, event_id)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            " ON CONFLICT (owner, event_id) WHERE event_id IS NOT NULL DO NOTHING",
+            (owner, study_id, int(success), reason, moves, time_ms, finished_at, selection, event_id),
         )
 
 

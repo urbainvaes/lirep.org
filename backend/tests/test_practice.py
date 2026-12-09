@@ -61,6 +61,33 @@ class PracticeAttemptTests(unittest.TestCase):
         # It still counts as practice done that day.
         self.assertEqual(store.practice_totals("alice"), {self.study["id"]: {"answers": 3}})
 
+    def test_an_answer_or_a_run_sent_twice_counts_once(self):
+        request = Request({"type": "http", "session": {"username": "alice"}})
+        attempt = practice.AttemptIn(nodeId=1, correct=True, eventId="3f2b8c1e-0000-4000-8000-000000000001")
+        first = practice.record_attempt(self.study["id"], attempt, request)
+        again = practice.record_attempt(self.study["id"], attempt, request)
+        self.assertEqual((first["streak"], again["streak"]), (1, 1))
+        self.assertEqual(store.practice_totals("alice"), {self.study["id"]: {"answers": 1}})
+        # Another answer, with another id or with none, counts.
+        other = practice.AttemptIn(nodeId=1, correct=True, eventId="3f2b8c1e-0000-4000-8000-000000000002")
+        self.assertEqual(practice.record_attempt(self.study["id"], other, request)["streak"], 2)
+        plain = practice.AttemptIn(nodeId=1, correct=True)
+        self.assertEqual(practice.record_attempt(self.study["id"], plain, request)["streak"], 3)
+        self.assertEqual(practice.record_attempt(self.study["id"], plain, request)["tauDays"], 8.0)
+        # The same id from another account is another answer.
+        store.register_user("bob")
+        bobs = store.create_study("bob", "Test", store._tree_from_moves(["e4"]), {}, "white")
+        bob = Request({"type": "http", "session": {"username": "bob"}})
+        self.assertEqual(practice.record_attempt(bobs["id"], attempt, bob)["streak"], 1)
+
+        run = practice.BulletRunIn(success=True, reason="finished", moves=3, timeMs=9000, eventId="3f2b8c1e-0000-4000-8000-000000000003")
+        practice.record_bullet_run(self.study["id"], run, request)
+        stats = practice.record_bullet_run(self.study["id"], run, request)
+        self.assertEqual((stats["runs"], stats["successes"]), (1, 1))
+        plain_run = practice.BulletRunIn(success=False, reason="time", moves=1, timeMs=60000)
+        practice.record_bullet_run(self.study["id"], plain_run, request)
+        self.assertEqual(practice.record_bullet_run(self.study["id"], plain_run, request)["runs"], 3)
+
     def test_queue_says_when_it_is_only_optional_review(self):
         request = Request({"type": "http", "session": {"username": "alice"}})
         queue = practice.practice_queue(self.study["id"], request)
