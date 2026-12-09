@@ -111,7 +111,7 @@ export async function keepForOffline(): Promise<void> {
   }
 }
 
-export async function me(): Promise<{ authenticated: boolean; displayName?: string; preferences?: { badgeShine?: string; badgeIcons?: string } }> {
+export async function me(): Promise<{ authenticated: boolean; username?: string; displayName?: string; preferences?: { badgeShine?: string; badgeIcons?: string } }> {
   return get("/api/me");
 }
 

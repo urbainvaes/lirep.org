@@ -4,13 +4,66 @@
 // server counts it then (backend/app/practice.py's _when), and an id of its
 // own (eventId), so the server counts it once: one that reached it without
 // its reply reaching here is sent again.
+//
+// What waits belongs to the account that made it: it is sent only while
+// that account is signed in. Another account signing in on this browser
+// leaves it where it is, for its owner's next sign-in (sent with the other
+// account's session, the server would refuse it, and it would be dropped).
 
 const KEY = "lirep-m-outbox";
+const USER_KEY = "lirep-m-outbox-user";
 
 interface Item {
   url: string;
   body: object;
+  /** Whose it is: the account's username, in lower case. Absent from what
+   * was queued before accounts were kept: whoever is signed in sends it. */
+  user?: string;
 }
+
+// The account signed in, once the server has said so in this page (main.ts
+// tells, or identify() asks); and the last one known, kept, for what is
+// queued while the server can't be asked.
+let verified: string | null = null;
+
+function lastUser(): string | undefined {
+  try {
+    return localStorage.getItem(USER_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The account signed in is `username` (the server said so), or nobody. */
+export function setUser(username: string | null): void {
+  verified = username?.toLowerCase() ?? null;
+  if (verified) {
+    try {
+      localStorage.setItem(USER_KEY, verified);
+    } catch {
+      // Known for this page all the same.
+    }
+  }
+  notify();
+}
+
+/** Who is signed in, asking the server unless it is known: null if nobody
+ * is, or if the server can't be asked. */
+async function identify(): Promise<string | null> {
+  if (verified) return verified;
+  try {
+    const res = await fetch("/api/me", { credentials: "same-origin" });
+    const me = res.ok ? await res.json() : null;
+    if (me?.authenticated && typeof me.username === "string") setUser(me.username);
+  } catch {
+    // Offline: not known.
+  }
+  return verified;
+}
+
+const isOf = (item: Item, user: string | undefined) => item.user === undefined || item.user === user;
+/** What waits for the account using the app (as far as is known). */
+const mine = (items: Item[]) => items.filter((item) => isOf(item, verified ?? lastUser()));
 
 function read(): Item[] {
   try {
@@ -27,15 +80,20 @@ function write(items: Item[]): void {
   } catch {
     // Storage blocked: what's waiting is lost with the page.
   }
-  listeners.forEach((listener) => listener(items.length));
+  notify();
 }
 
 const listeners = new Set<(waiting: number) => void>();
 
-/** Told how many items wait, whenever that changes. */
+function notify(): void {
+  const waiting = mine(read()).length;
+  listeners.forEach((listener) => listener(waiting));
+}
+
+/** Told how many of the account's items wait, whenever that changes. */
 export function onWaiting(listener: (waiting: number) => void): () => void {
   listeners.add(listener);
-  listener(read().length);
+  listener(mine(read()).length);
   return () => listeners.delete(listener);
 }
 
@@ -57,6 +115,7 @@ async function post(item: Item): Promise<Result> {
   }
   // Signed out, or the server down: try again later. Anything else it
   // refuses would be refused again.
+  if (res.status === 401) verified = null; // who is signed in is asked again
   if (res.status === 401 || res.status >= 500) return { status: "offline" };
   if (!res.ok) return { status: "refused" };
   return { status: "sent", data: await res.json().catch(() => null) };
@@ -78,9 +137,14 @@ function remove(item: Item): void {
 }
 
 async function drain(): Promise<void> {
-  for (let items = read(); items.length; items = read()) {
-    if ((await post(items[0])).status === "offline") return;
-    remove(items[0]);
+  // Only the signed-in account's, and only once it is known who that is.
+  const user = await identify();
+  if (!user) return;
+  for (;;) {
+    const item = read().find((waiting) => isOf(waiting, user));
+    if (!item) return;
+    if ((await post(item)).status === "offline") return;
+    remove(item);
   }
 }
 
@@ -106,11 +170,11 @@ export function flush(): Promise<void> {
 /** Sends `body` to `url` now, or keeps it for later behind what already
  * waits (so things arrive in order). */
 export async function send(url: string, body: object): Promise<Result> {
-  // Its id from the start: the same at every try.
-  const item: Item = { url, body: { ...body, eventId: newEventId() } };
-  if (read().length) {
+  // Its id from the start: the same at every try. And whose it is.
+  const item: Item = { url, body: { ...body, eventId: newEventId() }, user: verified ?? lastUser() };
+  if (mine(read()).length) {
     await flush();
-    if (read().length) {
+    if (mine(read()).length) {
       write([...read(), item]);
       return { status: "offline" };
     }

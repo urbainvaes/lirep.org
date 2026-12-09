@@ -7,7 +7,7 @@ import ts from "typescript";
 const origin = "https://lirep.test";
 
 // `storage`: shared by two of them, they are two tabs of one browser.
-function outbox(storage = new Map()) {
+function outbox(storage = new Map(), user = "alice") {
   const listeners = {};
   const context = vm.createContext({
     exports: {},
@@ -19,6 +19,8 @@ function outbox(storage = new Map()) {
   });
   const source = readFileSync(new URL("../src/outbox.ts", import.meta.url), "utf8");
   vm.runInContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, context);
+  // As main.ts does once the server has said who is signed in.
+  if (user) context.exports.setUser(user);
   return { context, listeners, storage, ...context.exports };
 }
 
@@ -144,6 +146,64 @@ function worker() {
   }
   return { context, caches, stores, listeners, request };
 }
+
+test("what one account left waiting is kept for it, not sent as another", async () => {
+  const storage = new Map();
+  // Alice answers offline, then closes the app.
+  const alices = outbox(storage, "Alice");
+  alices.context.fetch = async () => { throw new Error("offline"); };
+  await alices.send("/api/studies/7/practice/attempt", { nodeId: 1 });
+  let waiting;
+  alices.onWaiting((n) => (waiting = n));
+  assert.equal(waiting, 1);
+
+  // Bob signs in on the same browser: the server would refuse Alice's
+  // answer (not his study), and it would be dropped.
+  const sent = [];
+  const online = (me) => async (url, init) => {
+    if (String(url) === "/api/me") return Response.json(me);
+    sent.push(JSON.parse(init.body).nodeId);
+    return new Response("{}", { status: 404 });
+  };
+  const bobs = outbox(storage, null);
+  bobs.context.fetch = online({ authenticated: true, username: "bob" });
+  await bobs.flush();
+  assert.deepEqual(sent, []);
+  let bobsWaiting;
+  bobs.onWaiting((n) => (bobsWaiting = n));
+  assert.equal(bobsWaiting, 0);
+  // His own answers go as usual, past hers.
+  bobs.context.fetch = async (url, init) => { sent.push(JSON.parse(init.body).nodeId); return Response.json({}); };
+  assert.equal((await bobs.send("/api/studies/9/practice/attempt", { nodeId: 5 })).status, "sent");
+  assert.deepEqual(sent, [5]);
+  assert.equal(JSON.parse(storage.get("lirep-m-outbox")).length, 1);
+
+  // Signed out: nothing is sent either.
+  const nobody = outbox(storage, null);
+  nobody.context.fetch = online({ authenticated: false });
+  await nobody.flush();
+  assert.deepEqual(sent, [5]);
+
+  // Alice again: hers goes.
+  const again = outbox(storage, null);
+  again.context.fetch = async (url, init) => {
+    if (String(url) === "/api/me") return Response.json({ authenticated: true, username: "Alice" });
+    sent.push(JSON.parse(init.body).nodeId);
+    return Response.json({});
+  };
+  await again.flush();
+  assert.deepEqual(sent, [5, 1]);
+  assert.equal(storage.get("lirep-m-outbox"), "[]");
+});
+
+test("what was queued before accounts were kept is sent by whoever is signed in", async () => {
+  const storage = new Map([["lirep-m-outbox", JSON.stringify([{ url: "/attempt", body: { nodeId: 3 } }])]]);
+  const box = outbox(storage, "alice");
+  const sent = [];
+  box.context.fetch = async (url, init) => { sent.push(JSON.parse(init.body).nodeId); return Response.json({}); };
+  await box.flush();
+  assert.deepEqual(sent, [3]);
+});
 
 test("worker never intercepts credentials or unknown API endpoints", async () => {
   const sw = worker();

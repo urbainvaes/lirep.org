@@ -21,7 +21,7 @@ import "./style.css";
 import { applyBoardTheme } from "@web/board";
 
 import { SignedOut, keepForOffline, me, prefetch, signInUrl } from "./api";
-import { flush, onWaiting } from "./outbox";
+import { flush, onWaiting, setUser } from "./outbox";
 import { renderBullet } from "./bullet";
 import { renderCommunity, renderPracticeList, renderStudies } from "./lists";
 import { renderProfile } from "./profile";
@@ -106,13 +106,16 @@ async function start(): Promise<void> {
     void navigator.serviceWorker.register("/m/sw.js", { scope: "/m/" }).catch(() => {});
   }
   showNetwork();
-  void flush();
   // Every screen's board: the theme kept from last time at once, then the
   // current one.
   void applyBoardTheme();
   try {
     const account = await me();
+    // What waited offline goes out, once it is known whose session this is
+    // (another account's stays for its owner: outbox.ts).
+    setUser(account.authenticated ? (account.username ?? null) : null);
     if (!account.authenticated) return signedOut();
+    void flush();
     syncBadgePrefs(account.preferences);
   } catch {
     // Offline: the route shows the error and a retry.
