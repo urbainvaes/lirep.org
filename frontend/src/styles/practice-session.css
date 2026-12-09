@@ -303,9 +303,10 @@
     grid-template-columns: minmax(0, min(calc(100vh - 70px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
   }
 
-  /* Bullet: less the start button and the clock's row under the board. */
+  /* Bullet: less the start button and the clock's row under the board
+     (54px). */
   .focus-mode .bullet .practice-layout {
-    grid-template-columns: minmax(0, min(calc(100vh - 118px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
+    grid-template-columns: minmax(0, min(calc(100vh - 124px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
   }
 }
 
@@ -322,24 +323,22 @@
 /* Outside focus mode too, the board fits the window's height on a laptop:
    its column is at most the window's height less what is above it (the
    site's header, the page's padding, the study's title and the tools: the
-   board's card starts 207px down) and a 16px margin below. Bullet's column
-   also holds the start button and the clock, 54px under the board, down to
-   the page's padding. Measured in Chromium; a study name long enough to
-   wrap pushes the board down by a line. */
+   board's card starts 207px down) and a 16px margin below. Measured in
+   Chromium; a study name long enough to wrap pushes the board down by a
+   line. (Since the title line became a pill, the card starts 158px down:
+   what that leaves under the board is where Bullet's start button and
+   clock go, 54px with their margin, so its board is as large as
+   Practice's.) */
 @media (min-width: 1001px) {
   .practice-layout {
     grid-template-columns: minmax(0, min(calc(100vh - 225px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
-  }
-
-  .bullet .practice-layout {
-    grid-template-columns: minmax(0, min(calc(100vh - 273px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
   }
 
   /* While Bullet's tip shows above it, the board leaves it room (the tip
      is about 220px with its margin), so that the clock stays in the
      window. */
   :root.tips-on:not(.focus-mode) .bullet:has(> .bullet-tip:not([hidden])) .practice-layout {
-    grid-template-columns: minmax(0, min(calc(100vh - 493px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
+    grid-template-columns: minmax(0, min(calc(100vh - 445px), calc((100% - 20px) * 2 / 3))) minmax(0, 1fr);
   }
 
   /* No page scroll for the padding under it. */
