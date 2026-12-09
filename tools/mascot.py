@@ -1,5 +1,6 @@
 """Draws Lirep's mascot, the rook with glasses and a bow tie that gives the
-tips (frontend/src/tips.ts): one SVG per facial expression, written to
+tips (frontend/src/tips.ts) and celebrates a study fully known
+(practice-session.ts): one SVG per mood, written to
 frontend/public/mascot/<mood>.svg. Run it again after changing the drawing:
 
     python3 tools/mascot.py
@@ -10,6 +11,7 @@ O = "#2b1d52"  # the outline: a deep violet, warmer than black
 BODY, SHADE = "#ffcd3c", "#f5a623"
 FRAME = "#20c997"  # the glasses
 BOW = "#ff4d6d"  # the bow tie, and the marks beside the head
+VIOLET = "#7048e8"  # confetti
 
 # The eyes, behind the glasses (centred on 162,190 and 238,190).
 def pupils(dx=0, dy=0, r=1.0, only=None):
@@ -25,10 +27,23 @@ def arc(x):  # an eye closed in a smile
 def star(x, y, r, fill):
     return f'<path d="M{x} {y - r} Q{x} {y} {x + r} {y} Q{x} {y} {x} {y + r} Q{x} {y} {x - r} {y} Q{x} {y} {x} {y - r} Z" fill="{fill}" stroke="none"/>'
 
+def confetti(x, y, turn, fill):
+    return f'<rect x="{x - 9}" y="{y - 5}" width="18" height="10" rx="3" transform="rotate({turn} {x} {y})" fill="{fill}" stroke="none"/>'
+
+# A party hat on the battlements, striped, with a pompom; it needs room
+# above the rook (HAT_ROOM more of the drawing).
+HAT_ROOM = 100
+HAT = f'''<path d="M144 54 L214 -76 L256 54 Q200 68 144 54 Z" fill="{FRAME}"/>
+  <path d="M186 -24 L236 -8 M168 10 L247 26" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="butt"/>
+  <path d="M144 54 L214 -76 L256 54 Q200 68 144 54 Z" fill="none"/>
+  <circle cx="214" cy="-78" r="15" fill="{BOW}"/>'''
+
 SMILE = '<path d="M180 258 Q200 276 220 258" fill="none" stroke-width="7"/>'
 MARK = f'fill="none" stroke="{BOW}" stroke-width="11"'
 
-# mood: (eyes, mouth, marks beside the head)
+CHEER = f'<path d="M176 250 Q200 294 224 250 Z" fill="{O}" stroke-width="7"/>'
+
+# mood: (eyes, mouth, marks beside the head[, what it wears on top])
 MOODS = {
     "happy": (pupils(), SMILE, ""),
     "talking": (pupils(), f'<path d="M180 254 Q200 288 220 254 Z" fill="{O}" stroke-width="7"/>',
@@ -38,16 +53,21 @@ MOODS = {
     "wink": (pupils(only=162) + arc(238), SMILE, ""),
     "surprised": (pupils(-4, -4, 0.7), f'<ellipse cx="200" cy="264" rx="10" ry="13" fill="{O}" stroke="none"/>',
                   f'<path d="M354 46 L354 96" {MARK}/><circle cx="354" cy="120" r="7" fill="{BOW}" stroke="none"/>'),
-    "cheer": (arc(162) + arc(238), f'<path d="M176 250 Q200 294 224 250 Z" fill="{O}" stroke-width="7"/>',
-              star(356, 70, 26, FRAME) + star(44, 120, 20, BOW) + star(366, 150, 13, BOW)),
+    "cheer": (arc(162) + arc(238), CHEER, star(356, 70, 26, FRAME) + star(44, 120, 20, BOW) + star(366, 150, 13, BOW)),
+    "party": (arc(162) + arc(238), CHEER,
+              star(348, 10, 24, BOW) + star(50, 30, 20, FRAME) + confetti(64, -40, 30, VIOLET) + confetti(330, -50, -25, FRAME)
+              + confetti(372, 96, 50, VIOLET) + confetti(28, 110, -40, BOW) + confetti(120, -62, 70, BOW) + confetti(378, 190, 15, FRAME)
+              + confetti(26, 210, 60, VIOLET), HAT),
 }
 
-def mascot(eyes, mouth, marks):
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 450">
+def mascot(eyes, mouth, marks, hat=""):
+    top = HAT_ROOM if hat else 0
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {-top} 400 {450 + top}">
 <g stroke="{O}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
   <rect x="92" y="40" width="56" height="64" rx="10" fill="{BODY}"/>
   <rect x="172" y="40" width="56" height="64" rx="10" fill="{BODY}"/>
   <rect x="252" y="40" width="56" height="64" rx="10" fill="{BODY}"/>
+  {hat}
   <path d="M116 130 C116 220 108 300 96 364 L304 364 C292 300 284 220 284 130 Z" fill="{BODY}"/>
   <path d="M258 140 C258 220 264 300 274 356 L298 356 C288 300 280 220 280 140 Z" fill="{SHADE}" stroke="none"/>
   <rect x="80" y="88" width="240" height="48" rx="14" fill="{BODY}"/>
