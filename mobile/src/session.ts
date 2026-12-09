@@ -11,7 +11,8 @@ import type { Key } from "@lichess-org/chessground/types";
 
 import { computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor } from "@web/board";
 import { escapeHtml } from "@web/layout";
-import { buildSteps, PRACTICE_ANIMATION_MS, type Step } from "@web/practiceSteps";
+import { PracticeRun } from "@web/practiceRun";
+import { PRACTICE_ANIMATION_MS } from "@web/practiceSteps";
 import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, positionAt, sanPathTo } from "@web/tree";
 
 import { openAnalysis } from "./analysis";
@@ -128,15 +129,11 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   const knowledgeEl = el("knowledge");
   const answerBtn = el("answer") as HTMLButtonElement;
 
-  let steps: Step[] = buildSteps(tree, start, new Set(firstQueue.nodeIds));
-  let optional = firstQueue.optional; // this round is review, nothing due
-  let stepIndex = 0;
-  let asked = 0;
-  let total = steps.filter((step) => step.quiz).length;
-  let answered = 0; // first answers this session
-  let right = 0;
-  let awaiting: number | null = null; // the node whose move is asked
-  let graded = false; // its first answer is recorded: now only retries
+  // The session's state (the website's too: practiceRun.ts).
+  const run = new PracticeRun(tree, start, firstQueue, {
+    loadQueue: () => practiceQueue(id, within),
+    record: (nodeId, correct) => recordAttempt(id, nodeId, correct),
+  });
   let timer: number | undefined;
   let left = false;
 
@@ -258,42 +255,35 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   }
 
   function ask(nodeId: number): void {
-    awaiting = nodeId;
-    graded = false;
     answerBtn.hidden = false;
     setPosition(tree.nodes[nodeId].parentId as number, true);
     // The opponent's move, heard as it's played, as in Lichess's puzzles.
     playTreeMoveSound(tree, tree.nodes[nodeId].parentId as number);
-    progressEl.textContent = `${optional ? "review " : ""}${asked + 1} / ${total}`;
+    progressEl.textContent = `${run.optional ? "review " : ""}${run.asked + 1} / ${run.total}`;
     prompt("Your move");
   }
 
   async function advance(): Promise<void> {
-    while (stepIndex < steps.length && !steps[stepIndex].quiz) stepIndex++;
-    if (stepIndex < steps.length) return ask(steps[stepIndex].nodeId);
+    const nodeId = run.next();
+    if (nodeId !== null) return ask(nodeId);
     // The round is done: the next one, unless it would only be optional.
-    const tally = answered ? ` · ${right} / ${answered} right` : "";
+    const tally = run.answered ? ` · ${run.right} / ${run.answered} right` : "";
     prompt(`Round done${tally}`, "good");
     progressEl.textContent = "";
-    let queue: { nodeIds: number[]; optional: boolean };
+    let round: "started" | "optional" | "empty";
     try {
-      queue = await practiceQueue(id, within);
+      round = await run.nextRound();
     } catch {
       return prompt("Can't load the next round", "bad");
     }
     if (left) return;
-    steps = buildSteps(tree, start, new Set(queue.nodeIds));
-    optional = queue.optional;
-    stepIndex = 0;
-    asked = 0;
-    total = steps.filter((step) => step.quiz).length;
-    if (!total || optional) return end(`${total ? "Nothing due" : "Nothing left to practise"}${tally}`, total > 0);
+    if (round !== "started") return end(`${round === "optional" ? "Nothing due" : "Nothing left to practise"}${tally}`, round === "optional");
     later(() => void advance(), ROUND_PAUSE_MS);
   }
 
   /** The asked move is played on the board, then the next step. */
   function finish(nodeId: number, text: string, tone: "" | "good" | "bad", pause: number): void {
-    awaiting = null;
+    run.complete();
     previous = nodeId;
     (el("previous") as HTMLButtonElement).disabled = false;
     answers.push({ nodeId, dot: answerDot });
@@ -301,24 +291,19 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     answerBtn.hidden = true;
     setPosition(nodeId, false);
     prompt(text, tone);
-    stepIndex++;
-    asked++;
     later(() => void advance(), pause);
   }
 
   // Records the position's first answer (a miss when the answer is shown
   // first); no second one meanwhile.
   async function record(nodeId: number, correct: boolean): Promise<void> {
-    graded = true;
     answerBtn.hidden = true;
     board.set({ movable: { color: undefined, dests: new Map() } });
-    const result = await recordAttempt(id, nodeId, correct);
+    const result = await run.recordFirst(nodeId, correct);
     if (left) return;
     // Offline, it waits to be sent: no warning, only the bar's count.
     el("warning").hidden = result !== null;
     answerDot = dot(correct, result?.streak);
-    answered++;
-    if (correct) right++;
     void showKnowledge();
   }
 
@@ -332,14 +317,14 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   }
 
   function onMove(orig: Key, dest: Key): void {
-    if (awaiting === null) return;
-    const nodeId = awaiting;
+    if (run.awaiting === null) return;
+    const nodeId = run.awaiting;
     const chess = positionAt(tree, tree.nodes[nodeId].parentId as number);
     const move = chess.move({ from: orig, to: dest, promotion: "q" });
     if (!move) return;
     playMoveSound(move);
-    const correct = move.san === tree.nodes[nodeId].san;
-    if (!graded) {
+    const correct = move.san === run.expected(nodeId);
+    if (!run.graded) {
       void firstAnswer(nodeId, correct);
     } else if (correct) {
       // Only the first answer counts: this one was recorded as a miss.
@@ -442,12 +427,12 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
     });
   }
   answerBtn.addEventListener("click", async () => {
-    if (awaiting === null) return;
-    const nodeId = awaiting;
+    if (run.awaiting === null) return;
+    const nodeId = run.awaiting;
     // Before any answer: recorded as a miss, as a wrong move would be.
-    if (!graded) await record(nodeId, false);
-    if (left || awaiting !== nodeId) return;
-    finish(nodeId, tree.nodes[nodeId].san as string, "bad", ANSWER_PAUSE_MS);
+    if (!run.graded) await record(nodeId, false);
+    if (left || run.awaiting !== nodeId) return;
+    finish(nodeId, run.expected(nodeId), "bad", ANSWER_PAUSE_MS);
     playTreeMoveSound(tree, nodeId);
   });
   el("more").addEventListener("click", () => {
@@ -456,7 +441,7 @@ export async function renderSession(app: HTMLElement, id: number, from: number |
   });
 
   void showKnowledge();
-  if (!total) {
+  if (!run.total) {
     setPosition(start, false);
     end("Nothing to practise", false);
   } else {

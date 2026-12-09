@@ -12,7 +12,8 @@ import { NATURE_SOUNDS_BUTTON_HTML, startNatureSounds } from "./natureSounds";
 import type { BulletStats } from "./bulletStats";
 import type { ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
-import { buildSteps, PRACTICE_ANIMATION_MS, type Step } from "./practiceSteps";
+import { PracticeRun, type PracticeQueue } from "./practiceRun";
+import { buildSteps, PRACTICE_ANIMATION_MS } from "./practiceSteps";
 import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, numberedLine, pathTo, positionAt, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
 
 interface Study {
@@ -58,13 +59,6 @@ async function loadStudy(id: number): Promise<Study | null> {
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`failed to load study (${res.status})`);
   return res.json();
-}
-
-/** The next round's positions; optional when nothing is due or new, only
- * review (see doc/practice.md §5). */
-interface Queue {
-  nodeIds: number[];
-  optional: boolean;
 }
 
 /** ?from=NODE (the editor's "Practice from here"): only the variation after
@@ -220,7 +214,7 @@ function variationTagHtml(tree: StudyTree): string {
   return ` <span class="bullet-title-tag" title="Only the moves after ${escapeHtml(numberedLine(sans))}">After ${escapeHtml(lastMoveLabel(sans))}</span>`;
 }
 
-async function loadQueue(id: number): Promise<Queue> {
+async function loadQueue(id: number): Promise<PracticeQueue> {
   const from = variationFrom === null ? "" : `?from=${variationFrom}`;
   const res = await api(`/api/studies/${id}/practice/queue${from}`);
   if (!res.ok) throw new Error(`failed to load practice queue (${res.status})`);
@@ -245,10 +239,11 @@ async function loadAggregateKnowledge(studyId: number): Promise<number | null> {
   return summaries[String(studyId)]?.aggregateKnowledge ?? null;
 }
 
-function renderSession(main: HTMLElement, study: Study, startNodeId: number, initialSteps: Step[], initialOptional: boolean): void {
+function renderSession(main: HTMLElement, study: Study, startNodeId: number, firstQueue: PracticeQueue): void {
   // The study's own starting point (startNodeId is a line's, practising one).
   const studyStart = study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId;
-  if (initialSteps.length === 0) {
+  // Nothing to ask at all: the study has no moves of its side to drill here.
+  if (buildSteps(study.tree, startNodeId, new Set(firstQueue.nodeIds)).length === 0) {
     main.innerHTML = `
       <div class="empty-state">
         <p>${
@@ -328,24 +323,14 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
   const saveWarningEl = document.getElementById("practice-save-warning") as HTMLElement;
 
   const tree = study.tree;
-  // Once a round's queue is drained, the next one is fetched (see
-  // startNextRound): started while positions are due or new, offered when
-  // it would only be optional review. `steps`/`totalQuizzes`/`optional` are
-  // therefore reassigned per round; `quizzesDone`/`correctCount` accumulate
-  // for as long as this tab stays open.
-  let steps = initialSteps;
-  let optional = initialOptional;
-  let totalQuizzes = steps.filter((step) => step.quiz).length;
-  let stepIndex = 0;
-  let roundDone = 0;
-  let quizzesDone = 0;
-  let correctCount = 0;
-  let awaitingNodeId: number | null = null;
-  // True once the *first* attempt at the current position has been graded
-  // (and recorded via the API) — further attempts at the same position are
-  // just retries: they let you keep trying until you get it, but they don't
-  // change the knowledge score or the history entry a second time.
-  let firstAttemptGraded = false;
+  // The session's state (practiceRun.ts). Once a round's queue is drained,
+  // the next one is fetched (see startNextRound): started while positions
+  // are due or new, offered when it would only be optional review. Its
+  // counts of answers accumulate for as long as this tab stays open.
+  const run = new PracticeRun<AttemptResult>(tree, startNodeId, firstQueue, {
+    loadQueue: () => loadQueue(study.id),
+    record: (nodeId, correct) => recordAttempt(study.id, nodeId, correct),
+  });
   // Fires once per tab visit — reaching 100% again later (or staying there)
   // shouldn't re-trigger it every single subsequent correct answer.
   let celebrated = false;
@@ -480,7 +465,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
     promptEl.className = "practice-prompt";
     summaryEl.hidden = false;
     summaryEl.innerHTML = `
-      <p>${correctCount} / ${quizzesDone} right first time this session.</p>
+      <p>${run.right} / ${run.answered} right first time this session.</p>
       <p>${variationFrom === null ? `"${escapeHtml(study.name)}" knowledge` : "This line's knowledge"} is now ${pct}.${more ? " More practice is optional." : ""}</p>
       <div class="practice-celebration__actions">
         <a class="btn ${more ? "btn-secondary" : "btn-primary"}" href="${exitHref(study.id)}">Done</a>
@@ -497,26 +482,20 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
   async function startNextRound(): Promise<void> {
     showAnswerBtn.hidden = true;
     promptEl.className = "practice-prompt practice-prompt--correct";
-    promptEl.textContent = quizzesDone ? `${correctCount} / ${quizzesDone} right first time so far` : "";
+    promptEl.textContent = run.answered ? `${run.right} / ${run.answered} right first time so far` : "";
     progressEl.textContent = "Round complete";
 
-    let queue: Queue;
+    let round: "started" | "optional" | "empty";
     try {
-      queue = await loadQueue(study.id);
+      round = await run.nextRound();
     } catch {
       promptEl.className = "practice-prompt practice-prompt--incorrect";
       promptEl.textContent = "Could not load the next round — check your connection and reload.";
       progressEl.textContent = "";
       return;
     }
-    const nextSteps = buildSteps(tree, startNodeId, new Set(queue.nodeIds));
-    steps = nextSteps;
-    optional = queue.optional;
-    totalQuizzes = steps.filter((step) => step.quiz).length;
-    stepIndex = 0;
-    roundDone = 0;
-    if (nextSteps.length === 0 || optional) {
-      await stop(nextSteps.length > 0);
+    if (round !== "started") {
+      await stop(round === "optional");
       return;
     }
     window.setTimeout(() => void advance(), ROUND_PAUSE_MS);
@@ -527,23 +506,19 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
     setBoardPosition(parentId, true);
     // The opponent's move, heard as it's played, as in Lichess's puzzles.
     playTreeMoveSound(tree, parentId);
-    awaitingNodeId = nodeId;
-    firstAttemptGraded = false;
     showAnswerBtn.hidden = false;
-    progressEl.textContent = `${optional ? "Optional review: position" : "Position"} ${roundDone + 1} of ${totalQuizzes}`;
+    progressEl.textContent = `${run.optional ? "Optional review: position" : "Position"} ${run.asked + 1} of ${run.total}`;
     promptEl.textContent = "Your move";
     promptEl.className = "practice-prompt";
   }
 
   async function advance(): Promise<void> {
-    while (stepIndex < steps.length && !steps[stepIndex].quiz) {
-      stepIndex++;
-    }
-    if (stepIndex >= steps.length) {
+    const nodeId = run.next();
+    if (nodeId === null) {
       await startNextRound();
       return;
     }
-    showPrompt(steps[stepIndex].nodeId);
+    showPrompt(nodeId);
   }
 
   /** The current position is done being quizzed — either answered right
@@ -553,13 +528,11 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
    * auto-advance — used when a celebration is about to take over instead,
    * pausing the loop until the user picks what to do next. */
   function completeItem(nodeId: number, promptClass: string, message: string, pauseMs: number | null): void {
-    awaitingNodeId = null;
-    firstAttemptGraded = false;
+    run.complete();
     showAnswerBtn.hidden = true;
     setBoardPosition(nodeId, false);
     promptEl.className = `practice-prompt ${promptClass}`.trim();
     promptEl.textContent = message;
-    stepIndex++;
     if (pauseMs !== null) window.setTimeout(() => void advance(), pauseMs);
   }
 
@@ -608,19 +581,14 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
   // `playedSan` null: the answer was shown before any move, recorded as a
   // miss.
   async function handleFirstAttempt(nodeId: number, correct: boolean, playedSan: string | null): Promise<void> {
-    firstAttemptGraded = true;
     showAnswerBtn.hidden = true;
-    roundDone++;
-    quizzesDone++;
-    if (correct) correctCount++;
-
-    const result = await recordAttempt(study.id, nodeId, correct);
+    const result = await run.recordFirst(nodeId, correct);
     // A null result means the save itself failed (network blip, expired
     // session, server error) — surfaced explicitly rather than silently
     // proceeding as if this attempt had been recorded, which would leave
     // the user believing their progress was saved when it wasn't.
     saveWarningEl.hidden = result !== null;
-    const expectedSan = tree.nodes[nodeId].san as string;
+    const expectedSan = run.expected(nodeId);
     const knowledgePct = result ? Math.round(result.knowledge * 100) : null;
     addHistoryEntry(nodeId, expectedSan, correct, playedSan, knowledgePct);
 
@@ -653,18 +621,17 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
   }
 
   function onMove(orig: Key, dest: Key): void {
-    if (awaitingNodeId === null) return;
-    const nodeId = awaitingNodeId;
+    if (run.awaiting === null) return;
+    const nodeId = run.awaiting;
     const parentId = tree.nodes[nodeId].parentId as number;
     const chess = positionAt(tree, parentId);
     const move = chess.move({ from: orig, to: dest, promotion: "q" });
     if (!move) return;
     playMoveSound(move);
-    const expectedSan = tree.nodes[nodeId].san as string;
-    const correct = move.san === expectedSan;
-    if (!firstAttemptGraded) {
+    const correct = move.san === run.expected(nodeId);
+    if (!run.graded) {
       // Freeze the board while the answer is saved: no second move until
-      // then (handleFirstAttempt sets firstAttemptGraded at once, too).
+      // then (the run counts the first answer at once, too).
       board.set({ movable: { color: undefined, dests: new Map() } });
       void handleFirstAttempt(nodeId, correct, move.san);
     } else {
@@ -698,11 +665,11 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, ini
   });
 
   showAnswerBtn.addEventListener("click", () => {
-    if (awaitingNodeId === null) return;
-    const nodeId = awaitingNodeId;
-    const expectedSan = tree.nodes[nodeId].san as string;
+    if (run.awaiting === null) return;
+    const nodeId = run.awaiting;
+    const expectedSan = run.expected(nodeId);
     // Before any answer: recorded as a miss, as a wrong move would be.
-    if (!firstAttemptGraded) {
+    if (!run.graded) {
       board.set({ movable: { color: undefined, dests: new Map() } });
       void handleFirstAttempt(nodeId, false, null);
       return;
@@ -776,7 +743,7 @@ async function init(): Promise<void> {
   }
 
   let study: Study | null;
-  let queue: Queue | null = null;
+  let queue: PracticeQueue | null = null;
   try {
     // With ?from=, the queue waits for the study, to check the variation.
     const hasFrom = new URLSearchParams(window.location.search).has("from");
@@ -801,8 +768,7 @@ async function init(): Promise<void> {
   const startNodeId =
     variationFrom ??
     (study.startNodeId !== null && study.startNodeId in study.tree.nodes ? study.startNodeId : study.tree.rootId);
-  const steps = buildSteps(study.tree, startNodeId, new Set(queue.nodeIds));
-  renderSession(main, study, startNodeId, steps, queue.optional);
+  renderSession(main, study, startNodeId, queue);
 
   startNatureSounds();
 }
