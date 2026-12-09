@@ -119,6 +119,10 @@ is set. For tests, from `backend/` run:
 .venv/bin/python -m unittest discover -s tests
 ```
 
+Everything at once, from the repository's root (the backend's tests, then
+each of the website's and the mobile app's type-check and tests): `make
+check`. It is worth running before a deploy.
+
 The website's and the mobile app's own tests and type-checks, from `frontend/`
 and from `mobile/`:
 
