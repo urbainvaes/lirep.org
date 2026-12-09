@@ -5,7 +5,6 @@ import { Chess, type Move } from "chess.js";
 
 import { applyBoardTheme, computeDests, createBoard, formatMoves, playMoveSound, playTreeMoveSound, toColor } from "./board";
 import {
-  boardColumnHtml,
   describeStartPoint,
   engineMovesView,
   ENGINE_DEPTH_MAX,
@@ -18,21 +17,17 @@ import {
   QUALITY_BRUSHES,
   saveEngineDepth,
   saveTools,
-  toolTabsHtml,
   toolToggleTitle,
   type Tool,
 } from "./analysisTools";
 import { Engine, whiteGaugeShare, type EngineAnalysis } from "./engine";
-import { FOCUS_SHORTCUT_HTML, setupFocusMode } from "./focusMode";
+import { setupFocusMode } from "./focusMode";
 import {
   DEFAULT_EXPLORER_SETTINGS,
   explorerSummary,
   fetchExplorerDefaults,
-  LEAF_VALUE_DESCRIPTIONS,
   LEAF_VALUE_LABELS,
-  LEAF_VALUE_SHORT_LABELS,
   bindExplorerSettingsForm,
-  explorerSettingsFormHtml,
   renderExplorer,
   renderExplorerError,
   renderExplorerLoading,
@@ -43,16 +38,13 @@ import {
 } from "./explorer";
 import {
   EVAL_DEPTH_STORAGE_KEY,
-  EVAL_DEPTHS,
   evaluatePosition,
-  openEvaluationCache,
-  studyDepth,
-  type EvaluationCache,
 } from "./evalCache";
-import { calculateExpectedScore } from "./expectedScore";
+import { createLiveFigures } from "./editor/figures";
+import { editorHtml, sideLabel } from "./editor/template";
 import { renderEditorTips } from "./editorTips";
-import { MOVE_LEVELS, Suggester, type Suggestion } from "./suggest";
-import { cachedExplorerData, errorMessage, fetchExplorerData, hasExplorerData } from "./explorerClient";
+import { Suggester, type Suggestion } from "./suggest";
+import { errorMessage, fetchExplorerData } from "./explorerClient";
 import { materialBalance, materialHtml } from "./material";
 import { downloadStudyFile } from "./studyFile";
 import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
@@ -61,7 +53,6 @@ import {
   addMove,
   createEmptyTree,
   deleteSubtree,
-  FOLD_SWITCHES_HTML,
   getSavedFolding,
   lastMoveAt,
   lichessAnalysisUrl,
@@ -102,7 +93,6 @@ interface Study {
   broken?: string;
 }
 
-const sideLabel = (side: "white" | "black") => (side === "white" ? "Playing White" : "Playing Black");
 
 function sidePawn(side: "white" | "black"): HTMLElement {
   const pawn = document.createElement("span");
@@ -153,184 +143,14 @@ function renderEditor(
 
   // Sized so that, scrolled to the bottom, the board fills the screen height.
   main.classList.add("site-main--board");
-  main.innerHTML = `
-    <div class="study-editor study-editor--edit">
-      <header class="study-head">
-        <div class="study-head__title">
-          ${
-            existing
-              ? `<span class="side-pawn side-pawn--${existing.side} study-head__side" title="${existing.side === "white" ? "Playing White" : "Playing Black"}" aria-label="${existing.side === "white" ? "Playing White" : "Playing Black"}">${existing.side === "white" ? "♙" : "♟"}</span>`
-              : `<select id="study-color" class="study-color-select" aria-label="Side" title="Which side is this repertoire for? This can't be changed after saving.">
-                    <option value="white" ${newStudySide === "white" ? "selected" : ""}>Playing White</option>
-                    <option value="black" ${newStudySide === "black" ? "selected" : ""}>Playing Black</option>
-                  </select>`
-          }
-          <h1 id="study-title" class="study-title" title="Rename" ${existing ? "" : "hidden"}>${existing ? escapeHtml(existing.name) : ""}</h1>
-          <button id="rename-btn" class="study-rename-btn" type="button" aria-label="Rename study" title="Rename" ${existing ? "" : "hidden"}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          </button>
-          <input
-            id="study-name"
-            class="study-name-input"
-            type="text"
-            placeholder="Name this study"
-            aria-label="Study name"
-            value="${existing ? escapeHtml(existing.name) : ""}"
-            ${existing ? "hidden" : ""}
-          />
-        </div>
-        <div class="study-head__links" id="study-links" ${existing ? "" : "hidden"}>
-          <a class="study-head__link" id="study-stats-link" href="/stat.html?id=${existing?.id ?? ""}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Stats</a>
-          <a class="study-head__link" id="study-practice-link" href="/practice-session.html?id=${existing?.id ?? ""}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Practice</a>
-          <a class="study-head__link" id="study-games-link" href="/games.html?id=${existing?.id ?? ""}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Games</a>
-          <details class="study-menu" id="study-menu">
-            <summary class="btn btn-secondary" aria-label="More study options">⋯</summary>
-            <div class="study-menu__panel">
-              <label class="study-share">
-                <input type="checkbox" id="study-shared" ${existing?.shared ? "checked" : ""} />
-                Share with the community
-              </label>
-              <p class="study-menu__note">Shared studies appear on the Community page, and other people can import a copy.</p>
-              <button id="export-study-btn" class="btn btn-secondary" type="button" title="Download this study as a Lirep study file, to import later">Export to file</button>
-              <button id="delete-study-btn" class="btn btn-danger" type="button">Delete study</button>
-            </div>
-          </details>
-        </div>
-      </header>
-
-      <section id="editor-tips" class="tips editor-tips" aria-label="Study editor tips"></section>
-
-      <div class="study-grid">
-        ${boardColumnHtml({ focus: true, lines: true })}
-
-        <div class="study-side-col">
-          <div class="study-side-col__inner">
-            <div class="study-card study-card--moves">
-              <div class="study-actions">
-                ${FOLD_SWITCHES_HTML}
-                <button id="comment-btn" class="btn btn-secondary study-icon-btn" type="button" aria-expanded="false" aria-controls="comment-editor" aria-label="Comment on this position" title="Comment on this position"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-                <a id="open-lichess-analysis" class="btn btn-secondary study-icon-btn" data-icon="&#xe05f;" aria-label="Open position in Lichess analysis" title="Open position in Lichess analysis" href="https://lichess.org/analysis" target="_blank" rel="noopener noreferrer"></a>
-                <button id="start-point-btn" class="btn btn-secondary study-icon-btn study-start-btn" type="button" aria-label="Set as starting point" title="Set as starting point"><span aria-hidden="true">🏁</span><span class="study-start-btn__cross" aria-hidden="true">✕</span></button>
-                <a id="practice-from-here" class="btn btn-secondary study-icon-btn" aria-label="Practice from here" title="Practice from here: only the variation after this move"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></a>
-                <a id="bullet-from-here" class="btn btn-secondary study-icon-btn" data-icon="&#xe032;" aria-label="Bullet from here" title="Bullet from here: only the variation after this move (not counted in the Bullet score)"></a>
-                <button id="delete-btn" class="btn btn-secondary study-icon-btn" type="button" data-icon="&#xe04f;" aria-label="Delete this move" title="Delete this move and everything after it (Delete)"></button>
-                <span id="focus-save-status" class="focus-save-status" role="status" aria-live="polite"></span>
-                <button id="keyboard-help-btn" class="btn btn-secondary study-keyboard-help-btn" type="button" aria-label="Show keyboard shortcuts" aria-expanded="false" aria-controls="keyboard-help">?</button>
-              </div>
-              <div id="off-prep-bar" class="study-actions off-prep-bar" hidden>
-                <span class="off-prep-bar__label">Out of prep</span>
-                <button id="replace-prep-btn" class="btn btn-secondary btn-small" type="button" title="Put this line in the study in place of the move you had here">Replace prep</button>
-                <button id="back-to-prep-btn" class="btn btn-primary btn-small" type="button" title="Back to where the line left the prep (Esc)">Back to prep</button>
-              </div>
-              <div id="keyboard-help" class="study-keyboard-help" role="region" aria-label="Keyboard shortcuts" tabindex="-1" hidden>
-                <p class="study-keyboard-help__title">Keyboard shortcuts</p>
-                <p class="study-keyboard-help__intro">Click a move to jump there. Play a different move from any point to start a variation; a different move of yours where you have one leaves the prep, without changing the study.</p>
-                <ul>
-                  <li><kbd>←</kbd> / <kbd>→</kbd> Previous / next move</li>
-                  <li><kbd>↑</kbd> / <kbd>↓</kbd> Previous / next variation</li>
-                  <li><kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> Start / end of line</li>
-                  <li><kbd>Delete</kbd> Delete selected move and its branches</li>
-                  <li><kbd>Esc</kbd> Back to prep</li>
-                  <li><kbd>C</kbd> Comment on this position</li>
-                  <li><kbd>F</kbd> Flip the board</li>
-                  ${FOCUS_SHORTCUT_HTML}
-                  <li><kbd>?</kbd> Show / hide these shortcuts</li>
-                </ul>
-              </div>
-              <p id="live-score" class="live-score" aria-live="polite" hidden></p>
-              <div id="tree-view" class="tree-view"></div>
-              <div class="study-comment-editor" id="comment-editor" hidden>
-                <textarea id="study-comment" rows="2" placeholder="Comment on this position" aria-label="Comment on selected position"></textarea>
-              </div>
-              <div class="study-moves-footer">
-                <span class="study-moves-footer__info">
-                  <span id="study-side-label" ${existing ? "" : "hidden"}>${existing ? sideLabel(existing.side) : ""}</span>
-                  <button id="study-start-badge" class="study-moves-footer__start" type="button" title="Go to the starting point" hidden></button>
-                </span>
-                <span id="study-save-status" class="study-save-status" role="status" aria-live="polite">${existing ? "Saved" : "Name this study to start auto-saving."}</span>
-              </div>
-            </div>
-
-            <div class="study-card study-card--tools">
-              <div id="tool-explorer" class="tool-panel tool-panel--explorer">
-                <div id="explorer-panel" class="explorer-panel"></div>
-              </div>
-
-              <div id="tool-settings" class="tool-panel tool-panel--settings" hidden>
-                <div class="tool-settings__group">
-                  <h3 class="tool-settings__title">Opening Explorer</h3>
-                  <p class="tool-settings__note">Which games the Explorer shows. They are also the ones this study's stats are calculated with.</p>
-                  <div id="explorer-settings-form">${explorerSettingsFormHtml(settings, {
-                    lirepAvailable: Boolean(explorerDefaults?.lirepAvailable),
-                    ratingBuckets,
-                    speeds: allSpeeds,
-                  })}</div>
-                </div>
-                <div class="tool-settings__group">
-                  <h3 class="tool-settings__title">End of preparation</h3>
-                  <p class="tool-settings__note">How the expected score values a line where your preparation ends, in the move list's figures and on the Stats page. <a class="tool-settings__doc" href="/doc/expected-score.html#leaf-values" target="_blank" rel="noopener">How each works</a></p>
-                  <div class="tool-settings__radios" id="leaf-value-radios" role="radiogroup" aria-label="Value at the end of preparation">
-                    ${(Object.keys(LEAF_VALUE_LABELS) as LeafValue[])
-                      .map(
-                        (leaf) => `<label class="tool-settings__radio" title="${LEAF_VALUE_DESCRIPTIONS[leaf]}"><input type="radio" name="leaf-value" value="${leaf}"${(settings.leafValue ?? "explorer") === leaf ? " checked" : ""} />${LEAF_VALUE_SHORT_LABELS[leaf]}</label>`,
-                      )
-                      .join("")}
-                  </div>
-                </div>
-                <div class="tool-settings__group" id="figures-depth-group">
-                  <h3 class="tool-settings__title">Stockfish depth</h3>
-                  <p class="tool-settings__note">How deep Stockfish evaluates the lines' ends it values: saved with the study, for its figures, its suggested moves and its Stats page. Evaluations already made in this browser at that depth are reused; Calculate makes the others.</p>
-                  <div class="tool-settings__radios" id="figures-depth" role="radiogroup" aria-label="Stockfish depth">
-                    ${EVAL_DEPTHS.map((d) => `<label class="tool-settings__radio"><input type="radio" name="figures-depth" value="${d}" />${d} · ${({ 8: "Quick", 12: "Balanced" } as Record<number, string>)[d] ?? "Thorough"}</label>`).join("")}
-                  </div>
-                </div>
-              </div>
-
-              <div id="tool-suggest" class="tool-panel tool-panel--settings" hidden>
-                <div class="tool-settings__group">
-                  <h3 class="tool-settings__title">Suggest moves <span class="suggest-doc">(see <a href="/doc/suggested-moves.html" target="_blank" rel="noopener" title="How the moves are chosen: the algorithm, in the documentation">how it works</a>)</span></h3>
-                  <p class="tool-settings__note">Adds your moves one at a time, each the one raising the expected score most, with the end-of-prep value set in the settings (<span id="suggest-valued"></span>). Nothing goes into the study until you add it. Fast, but not always the best: a move worth little alone, but much with the next one, is missed.</p>
-                  <div class="suggest-goal" role="radiogroup" aria-label="How many moves">
-                    <label class="tool-settings__radio"><input type="radio" name="suggest-goal" value="moves" checked />Add<input id="suggest-moves" type="number" min="1" max="200" value="5" aria-label="Number of moves" />moves</label>
-                    <label class="tool-settings__radio"><input type="radio" name="suggest-goal" value="target" />Until the expected score reaches<input id="suggest-target" type="number" min="1" max="100" step="0.5" value="55" aria-label="Target expected score, in percent" />%</label>
-                  </div>
-                  <div class="suggest-goal" role="radiogroup" aria-label="Where">
-                    <label class="tool-settings__radio"><input type="radio" name="suggest-scope" value="study" checked />In the whole study (from its starting point)</label>
-                    <label class="tool-settings__radio"><input type="radio" name="suggest-scope" value="here" />After the selected move only</label>
-                  </div>
-                  <details class="suggest-advanced">
-                    <summary>Advanced</summary>
-                    <label>Your most played moves considered in a position<input id="suggest-candidates" type="number" min="1" max="10" value="6" /></label>
-                    <label>Games a move needs to be considered<input id="suggest-min-games" type="number" min="1" value="100" /></label>
-                    <label>Replies left out below this share of games (%)<input id="suggest-min-reach" type="number" min="0" max="100" step="0.1" value="0.2" /></label>
-                    <label title="By the centipawns a move loses against Stockfish's best: its evaluation before the move minus after it. Stockfish then evaluates the moves tried, at the depth in the settings">Moves allowed
-                      <select id="suggest-level">
-                        <option value="" selected>Any</option>
-                        ${MOVE_LEVELS.map((level) => `<option value="${level.cp}">${level.label} (losing at most ${level.cp} cp)</option>`).join("")}
-                        <option value="custom">Losing at most…</option>
-                      </select>
-                      <span id="suggest-max-loss-field" hidden><input id="suggest-max-loss" type="number" min="0" step="5" value="50" aria-label="Most centipawns lost" />cp</span>
-                    </label>
-                  </details>
-                  <div class="suggest-actions">
-                    <button id="suggest-one-btn" class="btn btn-secondary btn-small" type="button">Suggest one move</button>
-                    <button id="suggest-run-btn" class="btn btn-primary btn-small" type="button">Run</button>
-                    <button id="suggest-stop-btn" class="btn btn-secondary btn-small" type="button" hidden>Stop</button>
-                    <button id="suggest-add-all-btn" class="btn btn-secondary btn-small" type="button" hidden>Add all</button>
-                    <button id="suggest-clear-btn" class="btn btn-secondary btn-small" type="button" hidden>Clear</button>
-                  </div>
-                  <p id="suggest-status" class="suggest-status" aria-live="polite"></p>
-                  <ol id="suggest-list" class="suggest-list"></ol>
-                </div>
-              </div>
-
-              ${toolTabsHtml({ suggest: true, settings: true })}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
+  main.innerHTML = editorHtml({
+    existing,
+    newStudySide,
+    settings,
+    ratingBuckets,
+    allSpeeds,
+    lirepAvailable: Boolean(explorerDefaults?.lirepAvailable),
+  });
 
   const studyHeadEl = main.querySelector(".study-head") as HTMLElement;
   renderEditorTips();
@@ -510,7 +330,7 @@ function renderEditor(
     editVersion++;
     // Moves, the starting point and the Explorer settings change which
     // lines' data is already in this browser.
-    scheduleUnfetchedCheck();
+    figures.schedule();
     if (saveTimer !== null) window.clearTimeout(saveTimer);
     if (!nameInput.value.trim()) {
       setSaveStatus(
@@ -696,7 +516,7 @@ function renderEditor(
     try {
       const data = await fetchExplorerData(fen, settings, currentSide(), { priority: "interactive" });
       if (requestId !== explorerRequestId) return;
-      explorerFetched(fen);
+      figures.explorerFetched(fen);
       const chess = currentChess();
       renderExplorer(
         explorerPanelEl,
@@ -816,279 +636,15 @@ function renderEditor(
     });
   }
 
-  // Experimental: the expected score, live, in the move list. The Stats
-  // page's walk runs on the Explorer data this browser already holds, with
-  // Explorer results where lines end (whatever the Stats page's setting).
-  // Each of the opponent's replies at a branching shows how likely it is to
-  // be reached and what it is worth, so that they can be compared, and so do
-  // the replies the tree doesn't have, together; the total goes next to the
-  // starting position. A figure that lacks Explorer data shows Calculate
-  // instead, which loads just the positions it needs, in the background.
-  //
-  // Separately, a ring marks each move after which the expected score needs
-  // a position whose Explorer data this browser hasn't loaded yet: every
-  // position where the opponent is to move (how often each reply is
-  // played), and the one before each line's last move (that move's
-  // results). Opening such a move with the Explorer panel on loads it.
-  // Checked in the browser's Explorer cache only, never fetched for this.
-  type Figures = { probability: number; score: number };
-  type Missing = { fen: string; nodeId: number };
-  let unfetched: ReadonlyMap<number, string> = new Map(); // node id -> position after it
-  let missing: readonly Missing[] = [];
-  let missingEvaluations: readonly Missing[] = [];
-
-  // The figures' and suggestions' Stockfish values: from this browser's
-  // evaluation cache, the Stats page's, at the study's depth, set in the
-  // settings and saved with the study.
-  const figuresDepth = () => studyDepth(settings);
-  let evaluationCachePromise: Promise<EvaluationCache> | null = null;
-  const evaluationCache = () =>
-    (evaluationCachePromise ??= fetchMe().then((me) => openEvaluationCache(me.username ?? "")));
-  let moveStats: ReadonlyMap<number, Figures> = new Map();
-  let otherReplies: ReadonlyMap<number, Figures> = new Map();
-  let startStat: { text: string; title: string } | undefined;
-  let calcButtons: ReadonlySet<number> = new Set(); // replies, or the start, lacking figures
-  const calcBusy = new Map<number, string>(); // what a running Calculate says instead
-  let liveRun = 0;
-  let unfetchedTimer: number | null = null;
-
-  const effectiveStart = () => (startNodeId !== null && startNodeId in tree.nodes ? startNodeId : tree.rootId);
-
-  // After edits, a moment after the last one: they change what's needed.
-  function scheduleUnfetchedCheck(): void {
-    if (unfetchedTimer !== null) window.clearTimeout(unfetchedTimer);
-    unfetchedTimer = window.setTimeout(() => {
-      unfetchedTimer = null;
-      void checkUnfetched();
-    }, 300);
-  }
-
-  // The panel just loaded this position: every move leading to it has its
-  // data now, and the walk goes again if it lacked it.
-  function explorerFetched(fen: string): void {
-    const kept = new Map([...unfetched].filter(([, needed]) => needed !== fen));
-    if (kept.size !== unfetched.size) {
-      unfetched = kept;
-      renderTreeView();
-    }
-    if (missing.some((m) => m.fen === fen)) void checkUnfetched();
-  }
-
-  // The positions the expected score's walk reads, by the move leading to
-  // each (the starting point's own position has no move to mark if it's the
-  // initial one).
-  function neededPositions(): Map<number, string> {
-    const side = currentSide();
-    const start = startNodeId !== null && startNodeId in tree.nodes ? startNodeId : tree.rootId;
-    const needed = new Map<number, string>();
-    const after = (chess: Chess, nodeId: number) => {
-      const next = new Chess(chess.fen());
-      next.move(tree.nodes[nodeId].san as string);
-      return next;
-    };
-    // With Stockfish values, lines' ends need no Explorer results: only the
-    // positions where the opponent is to move do.
-    const explorerEnds = (settings.leafValue ?? "explorer") !== "stockfish";
-    const walk = (nodeId: number, chess: Chess): void => {
-      if (chess.isGameOver()) return;
-      const children = tree.nodes[nodeId].children;
-      if ((chess.turn() === "w") === (side === "white")) {
-        const own = children[0];
-        // Nothing prepared from the starting point: its own results.
-        if (own === undefined) {
-          if (nodeId === start && explorerEnds) needed.set(nodeId, chess.fen());
-          return;
-        }
-        const next = after(chess, own);
-        // The line goes on after your move if an opponent's reply in the
-        // tree is answered; otherwise it ends with it, valued here.
-        if (!next.isGameOver() && tree.nodes[own].children.some((reply) => tree.nodes[reply].children.length > 0)) {
-          walk(own, next);
-        } else if (!next.isGameOver() && explorerEnds) {
-          needed.set(nodeId, chess.fen());
-        }
-        return;
-      }
-      needed.set(nodeId, chess.fen());
-      for (const reply of children) walk(reply, after(chess, reply));
-    };
-    walk(start, positionAt(tree, start));
-    needed.delete(tree.rootId);
-    return needed;
-  }
-
-  // The opponent's replies at branchings from the starting point on: where
-  // the figures go.
-  function branchReplies(start: number, side: "white" | "black"): number[] {
-    const replies: number[] = [];
-    const visit = (nodeId: number, ply: number): void => {
-      const children = tree.nodes[nodeId].children;
-      // After an even number of moves, White is to move: these are the
-      // opponent's moves when the study is for Black.
-      const opponentReplies = (ply % 2 === 0) === (side === "black");
-      for (const childId of children) {
-        if (opponentReplies && children.length > 1) replies.push(childId);
-        visit(childId, ply + 1);
-      }
-    };
-    visit(start, sanPathTo(tree, start).length);
-    return replies;
-  }
-
-  async function checkUnfetched(): Promise<void> {
-    const run = ++liveRun;
-    const side = currentSide();
-    if (Object.keys(tree.nodes).length <= 1) {
-      missing = [];
-      unfetched = new Map();
-      moveStats = new Map();
-      otherReplies = new Map();
-      startStat = undefined;
-      calcButtons = new Set();
-      liveScoreEl.hidden = true;
-      renderTreeView();
-      return;
-    }
-    const needed = [...neededPositions()];
-    const loaded = await Promise.all(needed.map(([, fen]) => hasExplorerData(fen, settings, side)));
-    if (run !== liveRun) return;
-    const start = effectiveStart();
-    const stats = new Map<number, Figures>();
-    const others = new Map<number, Figures>(); // score summed as points until the end
-    let unprepared = 0;
-    let unpreparedPoints = 0;
-    let result;
-    const leaf = settings.leafValue ?? "explorer";
-    const depth = figuresDepth();
-    try {
-      const evaluations = leaf === "explorer" ? null : await evaluationCache();
-      result = await calculateExpectedScore(
-        tree,
-        start,
-        side,
-        (fen) => cachedExplorerData(fen, settings, side),
-        leaf,
-        evaluations ? (fen) => evaluations.get(fen, depth) : undefined,
-        (position) => {
-          if (position.san !== null) {
-            unprepared += position.probability;
-            unpreparedPoints += position.probability * position.score;
-            const sum = others.get(position.nodeId) ?? { probability: 0, score: 0 };
-            others.set(position.nodeId, { probability: sum.probability + position.probability, score: sum.score + position.probability * position.score });
-            return;
-          }
-          if (position.complete) stats.set(position.nodeId, { probability: position.probability, score: position.score });
-        },
-      );
-    } catch {
-      // The 2016 sample's Explorer is asked from the backend, and can fail.
-      if (run !== liveRun) return;
-      liveScoreEl.hidden = false;
-      liveScoreEl.textContent = "Expected score: the Explorer data couldn't be read.";
-      return;
-    }
-    if (run !== liveRun) return;
-    liveScoreEl.hidden = true;
-    missing = result.missingPositions;
-    missingEvaluations = result.missingEvaluations;
-    unfetched = new Map(needed.filter((_, i) => !loaded[i]));
-    for (const [id, sum] of others) others.set(id, { probability: sum.probability, score: sum.score / sum.probability });
-    const replies = branchReplies(start, side);
-    // A reply the walk didn't reach with nothing missing on its way or after
-    // it isn't played in the Explorer's games (or the position before it
-    // has none): 0%, with no score, and nothing for Calculate to load.
-    const lacking = [...missing, ...missingEvaluations].map((m) => m.nodeId).filter((id) => id in tree.nodes);
-    const lacksData = (reply: number) => {
-      const above = new Set(pathTo(tree, reply).map((node) => node.id));
-      return lacking.some((id) => above.has(id) || pathTo(tree, id).some((node) => node.id === reply));
-    };
-    const unplayed = { probability: 0, score: NaN };
-    moveStats = new Map(
-      replies.filter((id) => stats.has(id) || !lacksData(id)).map((id) => [id, stats.get(id) ?? unplayed]),
-    );
-    otherReplies = others;
-    const buttons = new Set(replies.filter((id) => !moveStats.has(id)));
-    const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
-    const valuedWith = leaf === "explorer" ? "Explorer results" : `${LEAF_VALUE_LABELS[leaf]} (Stockfish depth ${depth})`;
-    if (missing.length || missingEvaluations.length) {
-      buttons.add(start);
-      startStat = {
-        text: "Expected score:",
-        title: `Load the Opening Explorer data${leaf === "explorer" ? "" : " and the Stockfish evaluations"} the whole study needs`,
-      };
-    } else {
-      startStat = {
-        text: `Expected score: ${pct(result.score)}`,
-        title: `Calculated live; lines' ends valued with ${valuedWith}. Replies you haven't prepared: ${pct(unprepared)} of games${
-          unprepared ? `, scoring ${pct(unpreparedPoints / unprepared)}` : ""
-        }.`,
-      };
-    }
-    calcButtons = buttons;
-    renderTreeView();
-  }
-
-  // Calculate for `target` (a reply at a branching, or the starting point
-  // for the whole study): load the missing positions on its way from the
-  // starting point and in what follows it, walk again, and repeat for those
-  // found missing further on, until its figures are complete.
-  async function calculateFigures(target: number): Promise<void> {
-    if (calcBusy.has(target)) return;
-    const side = currentSide();
-    const whole = target === effectiveStart();
-    const above = new Set(pathTo(tree, target).map((node) => node.id));
-    const concerns = (nodeId: number) =>
-      whole || above.has(nodeId) || (nodeId in tree.nodes && pathTo(tree, nodeId).some((node) => node.id === target));
-    let loaded = 0;
-    const say = (text: string) => {
-      calcBusy.set(target, text);
-      renderTreeView();
-    };
-    say("Calculating…");
-    let engine: Engine | null = null;
-    const tried = new Set<string>(); // evaluations Stockfish couldn't give stay missing
-    try {
-      for (let round = 0; round < 100; round++) {
-        const needed = [...new Set(missing.filter((m) => concerns(m.nodeId)).map((m) => m.fen))];
-        const toEvaluate = [...new Set(missingEvaluations.filter((m) => concerns(m.nodeId) && !tried.has(m.fen)).map((m) => m.fen))];
-        if (!needed.length && !toEvaluate.length) break;
-        if (toEvaluate.length) {
-          const evaluations = await evaluationCache();
-          const depth = figuresDepth();
-          engine ??= new Engine();
-          for (const fen of toEvaluate) {
-            tried.add(fen);
-            const cp = await evaluatePosition(engine, new Chess(fen), depth);
-            if (cp !== null) await evaluations.set(fen, depth, cp);
-            loaded += 1;
-            say(`Calculating… ${loaded} position${loaded === 1 ? "" : "s"} done`);
-          }
-        }
-        for (const fen of needed) {
-          await fetchExplorerData(fen, settings, side, {
-            priority: "background",
-            onRateLimited: (resumeAt) =>
-              say(`Lichess asked to wait; resuming at ${new Date(resumeAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}…`),
-          });
-          loaded += 1;
-          say(`Calculating… ${loaded} position${loaded === 1 ? "" : "s"} done`);
-        }
-        await checkUnfetched();
-      }
-      calcBusy.delete(target);
-    } catch (err) {
-      calcBusy.set(target, errorMessage(err) ?? "Couldn't load the Explorer data.");
-      renderTreeView();
-      window.setTimeout(() => {
-        calcBusy.delete(target);
-        renderTreeView();
-      }, 6000);
-      return;
-    } finally {
-      (engine as Engine | null)?.terminate();
-    }
-    renderTreeView();
-  }
+  // The expected score, live, in the move list (editor/figures.ts).
+  const figures = createLiveFigures({
+    tree,
+    settings,
+    side: currentSide,
+    startNodeId: () => startNodeId,
+    render: () => renderTreeView(),
+    statusEl: liveScoreEl,
+  });
 
   // Transpositions where your moves disagree, worked out again only after
   // an edit (or a change of side).
@@ -1104,14 +660,15 @@ function renderEditor(
     // Folded, the folds on the way to the current move are open too.
     const open = new Set(openFolds);
     for (const node of pathTo(tree, currentId)) open.add(node.id);
+    const shown = figures.view();
     treeViewEl.innerHTML = renderTree(tree, currentId, currentSide(), startNodeId, {
-      unfetched: new Set(unfetched.keys()),
-      moveStats,
-      startStat,
-      calculate: { buttons: calcButtons, busy: calcBusy },
+      unfetched: shown.unfetched,
+      moveStats: shown.moveStats,
+      startStat: shown.startStat,
+      calculate: shown.calculate,
       mismatches: mismatches(),
       startFlag: true,
-      folding: foldBranches ? { open, others: otherReplies } : undefined,
+      folding: foldBranches ? { open, others: shown.others } : undefined,
     });
     treeViewEl.querySelector<HTMLButtonElement>("[data-clear-start]")?.addEventListener("click", () => setStartPoint(null));
     treeViewEl.querySelectorAll<HTMLButtonElement>("[data-calculate]").forEach((button) => {
@@ -1119,7 +676,7 @@ function renderEditor(
         // In a fold's head: calculate rather than toggle the fold.
         event.preventDefault();
         event.stopPropagation();
-        void calculateFigures(Number(button.dataset.calculate));
+        void figures.calculate(Number(button.dataset.calculate));
       });
     });
     treeViewEl.querySelectorAll<HTMLElement>("[data-node-id]").forEach((el) => {
@@ -1507,7 +1064,7 @@ function renderEditor(
   const depthRadios = document.getElementById("figures-depth") as HTMLElement;
   const showDepth = () => {
     depthGroup.hidden = (settings.leafValue ?? "explorer") === "explorer";
-    const radio = depthRadios.querySelector<HTMLInputElement>(`input[value="${figuresDepth()}"]`);
+    const radio = depthRadios.querySelector<HTMLInputElement>(`input[value="${figures.depth()}"]`);
     if (radio) radio.checked = true;
   };
   showDepth();
@@ -1515,7 +1072,7 @@ function renderEditor(
     settings.leafValue = (e.target as HTMLInputElement).value as LeafValue;
     showDepth();
     scheduleAutoSave();
-    void checkUnfetched();
+    void figures.check();
   });
   depthRadios.addEventListener("change", (e) => {
     const value = (e.target as HTMLInputElement).value;
@@ -1526,7 +1083,7 @@ function renderEditor(
       // The study keeps it; this is only the default for new studies.
     }
     scheduleAutoSave();
-    void checkUnfetched();
+    void figures.check();
   });
 
   // The bulb's suggested moves (see suggest.ts). They are worked out on a
@@ -1547,7 +1104,7 @@ function renderEditor(
 
   function updateSuggestValued(): void {
     const leaf = settings.leafValue ?? "explorer";
-    suggestValuedEl.textContent = leaf === "explorer" ? LEAF_VALUE_LABELS[leaf] : `${LEAF_VALUE_LABELS[leaf]}, depth ${figuresDepth()}`;
+    suggestValuedEl.textContent = leaf === "explorer" ? LEAF_VALUE_LABELS[leaf] : `${LEAF_VALUE_LABELS[leaf]}, depth ${figures.depth()}`;
   }
 
   /** Adds `line` (SAN from the initial position) to `target`, move by move;
@@ -1610,10 +1167,10 @@ function renderEditor(
     const goal = (document.querySelector('input[name="suggest-goal"]:checked') as HTMLInputElement).value;
     // The score is always the whole study's; "here" only restricts where
     // moves are added.
-    const start = effectiveStart();
+    const start = figures.start();
     const within = scope === "here" ? currentId : null;
     const leaf = settings.leafValue ?? "explorer";
-    const depth = figuresDepth();
+    const depth = figures.depth();
     const level = (document.getElementById("suggest-level") as HTMLSelectElement).value;
     const maxLoss = level === "custom" ? (document.getElementById("suggest-max-loss") as HTMLInputElement).value : level;
     let engine: Engine | null = null;
@@ -1634,7 +1191,7 @@ function renderEditor(
             status(`Lichess asked to wait; resuming at ${new Date(resumeAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}…`),
         }),
       evaluate: async (fen) => {
-        const evaluations = await evaluationCache();
+        const evaluations = await figures.evaluationCache();
         const saved = await evaluations.get(fen, depth);
         if (saved !== undefined) return saved;
         engine ??= new Engine();
@@ -1750,7 +1307,7 @@ function renderEditor(
   applyToolsUI();
   flipBoardBtn.title = `Flip board — f (${boardOrientation === "white" ? "White" : "Black"} at bottom)`;
   goToStart();
-  void checkUnfetched();
+  void figures.check();
 
   function flipBoard(): void {
     boardOrientation = boardOrientation === "white" ? "black" : "white";
