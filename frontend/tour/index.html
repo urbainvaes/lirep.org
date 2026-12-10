@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A tour of Lirep · lirep.org</title>
+    <meta name="description" content="Lirep.org in pictures: build a chess opening repertoire, see what it is worth against real games, and practise it until it stays." />
+    <!-- The tour has its own look and none of the site's header: its own
+         stylesheet, and not the pages' shared head (partials/). -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0b100e" />
+    <link rel="stylesheet" href="/src/styles/tour.css" />
+  </head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Lirep, top of the page">
+    <img class="brand__mark" src="/logos/rook2.png" alt="" width="30" height="30" />
+    <span class="brand__name">lirep<span>.org</span></span>
+  </a>
+  <nav class="nav__links" aria-label="On this page">
+    <a href="#arrows">Arrows</a>
+    <a href="#stats">Stats</a>
+    <a href="#practice">Practice</a>
+    <a href="#bullet">Bullet</a>
+    <a href="#focus">Focus</a>
+    <a href="#looks">Looks</a>
+    <a href="#rookie">Rookie</a>
+    <a href="#phone">Phone</a>
+  </nav>
+  <a class="btn btn--small" data-enter href="/auth/login"><b>Sign in</b></a>
+</header>
+
+<main id="top">
+
+<!-- ─────────────────────────────── Hero ─────────────────────────────── -->
+<section class="hero">
+  <div class="hero__sky" aria-hidden="true"></div>
+  <div class="hero__veil" aria-hidden="true"></div>
+  <div class="hero__text">
+    <p class="eyebrow"><span class="move">1.</span> Chess openings, taken seriously</p>
+    <h1>Your openings,<br /><em>measured</em> and <em>remembered</em>.</h1>
+    <p class="lede">Lirep is where you build a repertoire on a board, see what it is worth against millions of real
+      games, and practise it until the moves come by themselves.</p>
+    <div class="hero__cta">
+      <a class="btn" data-enter href="/auth/login"><b>Sign in with Lichess</b> <span aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="#arrows">See what's inside</a>
+    </div>
+    <p class="hero__note"><span data-signed-out>Free and open source. No new account: you sign in with Lichess.</span>
+      On a phone? <a href="/m/">Use the app</a>.</p>
+  </div>
+
+  <figure class="stage reveal">
+    <img class="stage__rookie" src="/mascot/happy.svg" alt="" width="120" height="135" />
+    <div class="browser">
+      <div class="browser__bar"><i></i><i></i><i></i><span>lirep.org/study</span></div>
+      <img src="/tour/editor.webp" width="2880" height="1800" alt="The study editor: a board with arrows of several widths and colours, the move list with each reply's frequency and expected score, and the Opening Explorer's results." />
+    </div>
+  </figure>
+</section>
+
+<!-- ─────────────────────────────── Facts ─────────────────────────────── -->
+<section class="facts" aria-label="In short">
+  <div class="fact reveal"><strong>Stockfish</strong><span>runs in your browser</span></div>
+  <div class="fact reveal"><strong>Lichess</strong><span>Opening Explorer data</span></div>
+  <div class="fact reveal"><strong data-count="14">14</strong><span>openings ready to import</span></div>
+  <div class="fact reveal"><strong data-count="41" data-pictures>41</strong><span>background pictures</span></div>
+  <div class="fact reveal"><strong data-count="6">6</strong><span>colour palettes</span></div>
+  <div class="fact reveal"><strong data-count="1">1</strong><span>rook with glasses</span></div>
+</section>
+
+<!-- ─────────────────────────────── Arrows ─────────────────────────────── -->
+<section class="chapter" id="arrows">
+  <div class="chapter__text reveal">
+    <p class="eyebrow"><span class="move">2.</span> The editor</p>
+    <h2>Arrows that say two things at once.</h2>
+    <p>Most boards draw one arrow for the best move. Lirep's draws up to eight, and each tells you two things:
+      its <strong>colour</strong> is how good Stockfish thinks the move is, and its <strong>width</strong> is how
+      often people actually play it.</p>
+    <p>A fat green arrow is the move you must be ready for. A thin amber one is a sideline you can let go.
+      You see the whole position's risk at a glance, before reading a single number.</p>
+
+    <div class="legend" aria-label="How to read the arrows">
+      <svg viewBox="0 0 320 126" role="img" aria-label="Three arrows of growing width: a move played in 5%, 20% and 40% of games">
+        <g class="legend__arrows" fill="#15781b" stroke="#15781b" stroke-linecap="round">
+          <path d="M18 26 H82" stroke-width="7.6" /><polygon points="80,14 100,26 80,38" stroke="none" />
+          <path d="M18 62 H78" stroke-width="11.2" /><polygon points="76,45 102,62 76,79" stroke="none" />
+          <path d="M18 100 H76" stroke-width="14.1" /><polygon points="74,79 104,100 74,121" stroke="none" />
+        </g>
+        <g class="legend__labels">
+          <text x="122" y="31">played in 5% of games</text>
+          <text x="122" y="67">20%</text>
+          <text x="122" y="105">40%</text>
+        </g>
+      </svg>
+      <ul class="legend__colours">
+        <li><i style="--c:#15781b"></i>best</li>
+        <li><i style="--c:#629924"></i>good</li>
+        <li><i style="--c:#d9a400"></i>inaccuracy</li>
+        <li><i style="--c:#e06a1a"></i>mistake</li>
+        <li><i style="--c:#c52b2b"></i>blunder</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="chapter__media reveal">
+    <div class="browser browser--tilt-r">
+      <div class="browser__bar"><i></i><i></i><i></i><span>lirep.org/study</span></div>
+      <video muted loop playsinline preload="none" poster="/tour/arrows-poster.webp" width="1280" height="800"
+        aria-label="Recording: stepping through the Italian Game; at each position the arrows, the Explorer's table and the move list change.">
+        <source src="/tour/arrows.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <figcaption>Stepping through the Italian Game. The Explorer's table and the figures in the move list follow.</figcaption>
+  </figure>
+</section>
+
+<section class="pullshot reveal">
+  <img src="/tour/arrows.webp" width="1344" height="1466" loading="lazy" alt="A board after 4.c3 in the Italian Game: a wide dark green arrow for ...Nf6, a narrower one for ...d6, thin ones for rarer moves, one of them amber." />
+  <div class="pullshot__notes">
+    <p class="note note--1"><b>Wide and green.</b> The main line: most games go here, and it's sound.</p>
+    <p class="note note--2"><b>Thin and amber.</b> Rare, and not very good. Know it exists; don't lose sleep.</p>
+    <p class="note note--3"><b>The bar at the side</b> is Stockfish's evaluation, as on Lichess.</p>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── Stats ─────────────────────────────── -->
+<section class="chapter chapter--flip" id="stats">
+  <div class="chapter__text reveal">
+    <p class="eyebrow"><span class="move">3.</span> The stats page</p>
+    <h2>One number for a whole repertoire.</h2>
+    <p>Suppose you always play your prepared move, and your opponents answer the way players do in the Explorer.
+      What do you score? That is the <strong>expected score</strong>: wins plus half the draws, over every line
+      of your study, each weighted by how often it happens.</p>
+    <ul class="ticks">
+      <li><strong>Coverage</strong>: the share of games still inside your preparation after each reply.</li>
+      <li><strong>Expected evaluation</strong>: Stockfish's verdict where your lines end, averaged the same way.</li>
+      <li><strong>In the move list too</strong>: every reply carries <code>39% · 53.2%</code>, how often it is played and
+        what you score from there.</li>
+      <li><strong>Suggest moves</strong>: an optimiser adds the answers that raise your score the most.</li>
+    </ul>
+  </div>
+  <figure class="chapter__media reveal">
+    <div class="browser browser--tilt-l">
+      <div class="browser__bar"><i></i><i></i><i></i><span>lirep.org/stat</span></div>
+      <div class="scroller">
+        <img src="/tour/stat.webp" width="1800" height="2492" loading="lazy" alt="The Stats page of the Italian Game: expected score 53.2%, a coverage chart falling from about 77% after the first reply, expected evaluation +0.64, and the study's rank on the leaderboard." />
+      </div>
+    </div>
+  </figure>
+</section>
+
+<!-- ─────────────────────────────── Practice ─────────────────────────────── -->
+<section class="chapter" id="practice">
+  <div class="chapter__text reveal">
+    <p class="eyebrow"><span class="move">4.</span> Practice</p>
+    <h2>It remembers what you're about to forget.</h2>
+    <p>The board shows a position from your study and asks for your move; the opponent's replies play themselves.
+      Positions that are due come first, then new ones, in rounds of twenty.</p>
+    <p>Each position has a knowledge score that fades with time, faster for the moves you've only just learnt.
+      The ring on a study's card is how much of it you'd get right today, and the calendar shows the year you put in.</p>
+  </div>
+  <figure class="chapter__media reveal">
+    <div class="browser browser--tilt-r">
+      <div class="browser__bar"><i></i><i></i><i></i><span>lirep.org/practice</span></div>
+      <video muted loop playsinline preload="none" poster="/tour/practice-poster.webp" width="1280" height="800"
+        aria-label="Recording: a practice session on the Queen's Gambit; several positions answered correctly, each added to the list beside the board.">
+        <source src="/tour/practice.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </figure>
+</section>
+
+<section class="wide reveal">
+  <div class="browser">
+    <div class="browser__bar"><i></i><i></i><i></i><span>lirep.org/practice</span></div>
+    <img src="/tour/practice.webp" width="2880" height="1800" loading="lazy" alt="The Practice page: a calendar of the year's practised moves, the best known and most practised studies, and a card per study with its knowledge ring, Bullet score, and positions due and new." />
+  </div>
+</section>
+
+<!-- ─────────────────────────────── Bullet ─────────────────────────────── -->
+<section class="bullet" id="bullet">
+  <div class="bullet__inner">
+    <div class="chapter__text reveal">
+      <p class="eyebrow"><span class="move">5.</span> Bullet</p>
+      <h2>Your preparation, against the clock.</h2>
+      <p><span class="clock" aria-hidden="true"><b id="clock-demo">1:00</b></span>
+        One minute, plus two seconds for every correct move. The computer answers as players do in the Explorer;
+        one wrong move ends the run. Reach the end of a line and you get the confetti.</p>
+      <ul class="ticks">
+        <li>A failed run is retried on the same line, until you have it.</li>
+        <li>Or cycle through every line of the study, each once before any comes back.</li>
+        <li>Each run ends with the position's evaluation and a link to analyse it on Lichess.</li>
+      </ul>
+    </div>
+    <figure class="chapter__media reveal">
+      <div class="browser">
+        <div class="browser__bar"><i></i><i></i><i></i><span>lirep.org/practice-session</span></div>
+        <video muted loop playsinline preload="none" poster="/tour/bullet-poster.webp" width="1280" height="800"
+          aria-label="Recording: a Bullet run on the Ruy Lopez; six moves played with the clock running, then the popup End of preparation! and confetti.">
+          <source src="/tour/bullet.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── Focus ─────────────────────────────── -->
+<section class="focus" id="focus">
+  <div class="focus__head reveal">
+    <p class="eyebrow"><span class="move">6.</span> Focus mode</p>
+    <h2>Press <kbd class="key key--wide" id="focus-key">Space</kbd>. Everything else leaves.</h2>
+    <p>The site's header goes, the page's title goes, and the board grows into the room they leave.
+      What stays is what you came for: the position, your moves, the tools. The same key brings it all back.</p>
+  </div>
+
+  <div class="compare reveal" id="compare">
+    <img src="/tour/focus-on.webp" width="2880" height="1800" loading="lazy" alt="The editor in focus mode: no header, no title; the board, the move list and the Explorer fill the window." />
+    <img class="compare__before" src="/tour/focus-off.webp" width="2880" height="1800" loading="lazy" alt="The same position without focus mode: the site's header and the study's title above a smaller board." />
+    <span class="compare__tag compare__tag--l">Normal</span>
+    <span class="compare__tag compare__tag--r">Focus mode</span>
+    <div class="compare__handle" aria-hidden="true"><i></i></div>
+    <input class="compare__range" id="compare-range" type="range" min="0" max="100" step="0.5" value="50"
+      aria-label="How much of the picture shows the editor without focus mode, the rest with it" />
+  </div>
+  <p class="focus__hint reveal">Drag across the picture to compare. Same position, same 1440×900 window: the editor's board
+    goes from 640 to 736 pixels wide, a third more of it to look at. In a practice session, half as much again.</p>
+
+  <div class="focus__keys reveal">
+    <div class="keycap"><kbd class="key key--wide">Space</kbd><span>in and out</span></div>
+    <div class="keycap"><kbd class="key">Z</kbd><span>the same, under your left hand</span></div>
+    <div class="keycap"><kbd class="key">Esc</kbd><span>out</span></div>
+    <div class="keycap"><kbd class="key">F11</kbd><span>full screen brings it by itself</span></div>
+  </div>
+
+  <div class="focus__row">
+    <figure class="shotcard reveal">
+      <video muted loop playsinline preload="none" poster="/tour/focus-poster.webp" width="1280" height="800"
+        aria-label="Recording: a practice session; focus mode is switched on after the first answer, four more positions are answered on the larger board, then it is switched off.">
+        <source src="/tour/focus.mp4" type="video/mp4" />
+      </video>
+      <figcaption><b>Mid-session.</b> Nothing reloads and nothing is lost: the question stays, the board grows.</figcaption>
+    </figure>
+    <figure class="shotcard reveal">
+      <img src="/tour/focus-bullet.webp" width="2880" height="1800" loading="lazy" alt="A Bullet run in focus mode over Shanghai at night: the board and the clock, nothing else." />
+      <figcaption><b>Bullet.</b> The board, the clock, and the city behind them.</figcaption>
+    </figure>
+    <figure class="shotcard reveal">
+      <img src="/tour/focus-practice.webp" width="2880" height="1800" loading="lazy" alt="A practice session in focus mode over the centre of the Milky Way: the board takes the window's height, the answers so far beside it." />
+      <figcaption><b>Practice.</b> The tools stay in a corner, as the way out.</figcaption>
+    </figure>
+  </div>
+
+  <ul class="focus__facts">
+    <li class="reveal"><b>Wherever there's a board.</b> The editor, a shared study or a recorded game, practice and Bullet: one key, the same everywhere.</li>
+    <li class="reveal"><b>It stays the way you left it.</b> Leave focus mode on and every board opens in it, in this browser.</li>
+    <li class="reveal"><b>Full screen knows.</b> Go full screen and focus mode comes on by itself. Leave, and it goes too, unless you had switched it on yourself.</li>
+  </ul>
+</section>
+
+<!-- ─────────────────────────────── Looks ─────────────────────────────── -->
+<section class="looks" id="looks">
+  <div class="looks__head reveal">
+    <p class="eyebrow"><span class="move">7.</span> Backgrounds, palettes, themes</p>
+    <h2>Frosted glass over a view of your choice.</h2>
+    <p>Pick a picture and the whole site sits on it: the cards turn to frosted glass and let it show through,
+      blurred just enough to keep the text sharp. Six palettes tint everything, in a light and a dark theme.</p>
+  </div>
+
+  <div class="gallery reveal" id="gallery">
+    <div class="browser">
+      <div class="browser__bar"><i></i><i></i><i></i><span id="gallery-url">lirep.org</span></div>
+      <div class="gallery__frames">
+        <img class="on" src="/tour/bg-carina.webp" width="1920" height="1200" loading="lazy" alt="The editor in the dark theme and the purple palette, over Webb's Cosmic Cliffs." />
+        <img src="/tour/bg-hong-kong.webp" width="1920" height="1200" loading="lazy" alt="A practice session in the dark theme, over Hong Kong at night." />
+        <img src="/tour/bg-dunes.webp" width="1920" height="1200" loading="lazy" alt="The studies page in the red palette, over Death Valley's dunes." />
+        <img src="/tour/bg-fuji.webp" width="1920" height="1200" loading="lazy" alt="The Practice page in the teal palette, over Mount Fuji at sunset." />
+        <img src="/tour/bg-lighthouse.webp" width="1920" height="1200" loading="lazy" alt="A Bullet run in the dark theme, over a lighthouse under the Milky Way." />
+        <img src="/tour/bg-forest.webp" width="1920" height="1200" loading="lazy" alt="The Browse page in the green palette, over an autumn forest." />
+      </div>
+    </div>
+    <div class="gallery__tabs" role="tablist" aria-label="Backgrounds">
+      <button role="tab" class="on" data-url="lirep.org/study"><i style="--c:#8a5bd0"></i>Cosmic Cliffs<small>purple · dark</small></button>
+      <button role="tab" data-url="lirep.org/practice-session"><i style="--c:#3d6fd1"></i>Hong Kong at night<small>blue · dark</small></button>
+      <button role="tab" data-url="lirep.org"><i style="--c:#c94848"></i>Death Valley<small>red · light</small></button>
+      <button role="tab" data-url="lirep.org/practice"><i style="--c:#2a9d9a"></i>Mount Fuji<small>teal · light</small></button>
+      <button role="tab" data-url="lirep.org/practice-session"><i style="--c:#2a9d9a"></i>Lighthouse<small>teal · dark</small></button>
+      <button role="tab" data-url="lirep.org/browse"><i style="--c:#3c9a5c"></i>Autumn forest<small>green · light</small></button>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__row" id="marquee-a"></div>
+    <div class="marquee__row marquee__row--back" id="marquee-b"></div>
+  </div>
+  <p class="looks__caption reveal">Space, deserts, mountains, forests, the sea and cities: <span data-pictures>41</span> pictures, all free of rights.
+    Or give the address of one of your own.</p>
+
+  <div class="daynight reveal">
+    <div class="daynight__text">
+      <h3>Day and night</h3>
+      <p>One background follows your clock: Delicate Arch at dawn, by day, at dusk and under the stars.
+        Switch on the session's nature sounds and they follow too: birds by day, insects and a nightjar after dark,
+        waves by the sea, a soft hum in space.</p>
+    </div>
+    <div class="daynight__strip" id="daynight">
+      <figure><img src="/backgrounds/arch-dawn.webp" loading="lazy" alt="Delicate Arch at dawn" /><figcaption>Dawn <small>from 5</small></figcaption></figure>
+      <figure><img src="/backgrounds/arch-day.webp" loading="lazy" alt="Delicate Arch by day" /><figcaption>Day <small>from 8</small></figcaption></figure>
+      <figure><img src="/backgrounds/arch-dusk.webp" loading="lazy" alt="Delicate Arch at dusk" /><figcaption>Dusk <small>from 17</small></figcaption></figure>
+      <figure><img src="/backgrounds/arch-night.webp" loading="lazy" alt="Delicate Arch at night, under the Milky Way" /><figcaption>Night <small>from 21</small></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── Badges ─────────────────────────────── -->
+<section class="chapter chapter--flip" id="badges">
+  <div class="chapter__text reveal">
+    <p class="eyebrow"><span class="move">8.</span> Badges</p>
+    <h2>A piece of metal for every study.</h2>
+    <p>Each study earns a badge, and both halves of it mean something. The <strong>metal</strong> is its expected
+      score's tier; the <strong>piece</strong> is its expected evaluation, from a pawn up to the king.</p>
+    <ol class="tiers" aria-label="Tiers for White, by expected score">
+      <li style="--m:#d9894c"><b>Bronze</b><span>52%</span></li>
+      <li style="--m:#b9c2cc"><b>Silver</b><span>54%</span></li>
+      <li style="--m:#e9b22a"><b>Gold</b><span>57%</span></li>
+      <li style="--m:#67bfd8"><b>Brilliant</b><span>59%</span></li>
+      <li style="--m:#b57bff"><b>Legendary</b><span>60%</span></li>
+    </ol>
+    <p class="fine">Thresholds for White; Black's are lower, since Black scores less. Choose how much the badges
+      shine (vivid, subtle or flat) and which piece set draws them.</p>
+  </div>
+  <figure class="chapter__media reveal">
+    <div class="zoom">
+      <img src="/tour/badges.webp" width="1056" height="248" loading="lazy" alt="Two study cards, close up: the Italian Game with a bronze bishop for a badge, 53.2% and +0.64; the Ruy Lopez with a silver bishop, 55.4% and +0.68." />
+    </div>
+    <div class="browser browser--tilt-l browser--under">
+      <div class="browser__bar"><i></i><i></i><i></i><span>lirep.org</span></div>
+      <img src="/tour/home.webp" width="2880" height="1800" loading="lazy" alt="The studies page: openings for White and for Black as cards on a frosted panel over the Grand Teton." />
+    </div>
+  </figure>
+</section>
+
+<!-- ─────────────────────────────── Rookie ─────────────────────────────── -->
+<section class="rookie" id="rookie">
+  <div class="rookie__head reveal">
+    <p class="eyebrow"><span class="move">9.</span> Tips from Rookie</p>
+    <h2>Meet Rookie.</h2>
+    <p>A rook with glasses and a bow tie, who explains each page the first time you land on it: what every button
+      does, what the numbers mean, where to start. One click on the <kbd>?</kbd> and Rookie steps aside for good.</p>
+  </div>
+
+  <div class="rookie__talk reveal">
+    <img id="rookie-face" src="/mascot/talking.svg" width="200" height="225" alt="Rookie, the mascot: a yellow rook with round glasses and a red bow tie." />
+    <div class="bubble" aria-live="off">
+      <p class="bubble__where" id="rookie-where">On the Bullet page</p>
+      <p class="bubble__text"><span id="rookie-text"></span><span class="caret" aria-hidden="true"></span></p>
+    </div>
+  </div>
+
+  <ul class="moods reveal" aria-label="Rookie's moods">
+    <li><img src="/mascot/happy.svg" loading="lazy" alt="" width="96" height="108" /><span>happy</span></li>
+    <li><img src="/mascot/talking.svg" loading="lazy" alt="" width="96" height="108" /><span>talking</span></li>
+    <li><img src="/mascot/thinking.svg" loading="lazy" alt="" width="96" height="108" /><span>thinking</span></li>
+    <li><img src="/mascot/wink.svg" loading="lazy" alt="" width="96" height="108" /><span>winking</span></li>
+    <li><img src="/mascot/surprised.svg" loading="lazy" alt="" width="96" height="108" /><span>surprised</span></li>
+    <li><img src="/mascot/cheer.svg" loading="lazy" alt="" width="96" height="108" /><span>cheering</span></li>
+    <li class="moods__party"><img src="/mascot/party.svg" loading="lazy" alt="" width="96" height="132" /><span>a study 100% known</span></li>
+  </ul>
+
+  <div class="tipshots reveal">
+    <img src="/tour/tip-home.webp" width="2136" height="610" loading="lazy" alt="Rookie's tip on the studies page, Getting started: create a study from scratch, import a standard opening, or import a file." />
+    <img src="/tour/tip-practice.webp" width="2136" height="832" loading="lazy" alt="Rookie's tip on the Practice page: what Practice and Bullet do, and what the knowledge score, due and new mean." />
+  </div>
+</section>
+
+<!-- ─────────────────────────────── Browse ─────────────────────────────── -->
+<section class="chapter" id="browse">
+  <div class="chapter__text reveal">
+    <p class="eyebrow"><span class="move">10.</span> Browse and community</p>
+    <h2>Start from a classic. Then make it better than theirs.</h2>
+    <p>Fourteen standard openings, from the Italian Game to the Najdorf, come with their main line and usual
+      variations. Preview one, import it, and it is a study of yours, stats included.</p>
+    <p>Studies are shared with the community unless you say otherwise. Openings are ranked by expected score on the
+      leaderboards, and anyone's shared study can be imported and improved.</p>
+  </div>
+  <figure class="chapter__media reveal">
+    <div class="browser browser--tilt-r">
+      <div class="browser__bar"><i></i><i></i><i></i><span>lirep.org/browse</span></div>
+      <img src="/tour/browse.webp" width="2880" height="1800" loading="lazy" alt="The Browse page: cards for the Italian Game, the Ruy Lopez and the Scotch Game, each with a small board, its expected result and Preview and Import buttons." />
+    </div>
+  </figure>
+</section>
+
+<!-- ─────────────────────────────── Phone ─────────────────────────────── -->
+<section class="phones" id="phone">
+  <div class="phones__text reveal">
+    <p class="eyebrow"><span class="move">11.</span> The mobile app</p>
+    <h2>The bus is a fine place for the Najdorf.</h2>
+    <p>At <strong>lirep.org/m</strong>, an app made for a phone: practice and Bullet with the board across the
+      screen, your studies read-only along their prep, the leaderboards. Add it to your home screen and it opens like any app.</p>
+    <p>It works without a connection, too: your answers are kept on the phone and sent when you're back online.</p>
+  </div>
+  <div class="phones__row reveal">
+    <div class="phone phone--l"><img src="/tour/m-list.webp" width="1170" height="2532" loading="lazy" alt="The app's Practice screen: each study with its knowledge ring, positions new, and Bullet score." /></div>
+    <div class="phone phone--c">
+      <video muted loop playsinline preload="none" poster="/tour/mobile-poster.webp" width="390" height="844"
+        aria-label="Recording: a Bullet run in the mobile app, ending with a check mark and the time.">
+        <source src="/tour/mobile.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="phone phone--r"><img src="/tour/m-session.webp" width="1170" height="2532" loading="lazy" alt="A practice session in the app: Your move, position 4 of 20, above the board." /></div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── Small things ─────────────────────────────── -->
+<section class="small" id="small">
+  <div class="small__head reveal">
+    <p class="eyebrow"><span class="move">12.</span> And the small things</p>
+    <h2>The small things add up.</h2>
+  </div>
+  <div class="small__grid">
+    <div class="card reveal"><b>One answer per position.</b> Where you are to move, a study keeps a single move. Opponents branch; you don't dither.</div>
+    <div class="card reveal"><b>Transpositions, caught.</b> Your moves turn red where the same position has two different answers.</div>
+    <div class="card reveal"><b>Nature sounds.</b> A quiet loop while you practise, chosen by the background: birds, a river, waves, the desert's breeze.</div>
+    <div class="card reveal"><b>Comments on positions.</b> Why this move, what the plan is, what to watch for. Enter to finish.</div>
+    <div class="card reveal"><b>The whole thing by keyboard.</b> <kbd>←</kbd> <kbd>→</kbd> through the moves, <kbd>↑</kbd> <kbd>↓</kbd> between variations, <kbd>F</kbd> to flip.</div>
+    <div class="card reveal"><b>It saves itself.</b> Every move is saved as you play it. A study exports to a file, and imports from one.</div>
+    <div class="card reveal"><b>Archive, don't delete.</b> A study you've outgrown steps aside, off the Practice page, and comes back whenever you want it.</div>
+    <div class="card reveal"><b>Lichess, one click away.</b> Any position opens on Lichess's analysis board; your board and pieces follow your Lichess settings.</div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────── Close ─────────────────────────────── -->
+<section class="close" id="close">
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="close__inner reveal">
+    <img src="/mascot/cheer.svg" width="130" height="146" alt="" />
+    <h2>Bring one opening.<br />See what it's worth.</h2>
+    <p>Import a classic or play your own lines in. In five minutes you'll know your expected score,
+      and what to practise tonight.</p>
+    <div class="hero__cta">
+      <a class="btn btn--big" id="cta" data-enter href="/auth/login"><b>Sign in with Lichess</b> <span aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="/tutorial.html">Read the tutorial</a>
+    </div>
+  </div>
+  <footer class="foot">
+    <nav class="foot__links" aria-label="The site">
+      <a href="/">Studies</a>
+      <a href="/tutorial.html">Tutorial</a>
+      <a href="/browse.html">Browse</a>
+      <a href="/community.html">Community</a>
+      <a href="/forum.html">Forum</a>
+      <a href="/changelog.html">Changelog</a>
+      <a href="/about.html">About</a>
+      <a href="/m/">Mobile app</a>
+    </nav>
+    <p>Lirep is an independent, open-source project, not affiliated with Lichess. The pictures of the site on this page are of a demo account.</p>
+    <p>Backgrounds: NASA, ESA, CSA and STScI; the US National Park Service; and photographers who gave theirs to the public domain.</p>
+  </footer>
+</section>
+
+</main>
+<script type="module" src="/src/tour.ts"></script>
+</body>
+</html>

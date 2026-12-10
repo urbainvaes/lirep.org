@@ -84,6 +84,8 @@ export default defineConfig({
         about: resolve(__dirname, "about.html"),
         changelog: resolve(__dirname, "changelog.html"),
         tutorial: resolve(__dirname, "tutorial.html"),
+        // The tour, at /tour/: a page with a look of its own (src/tour.ts).
+        "tour/index": resolve(__dirname, "tour/index.html"),
         practice: resolve(__dirname, "practice.html"),
         community: resolve(__dirname, "community.html"),
         players: resolve(__dirname, "players.html"),

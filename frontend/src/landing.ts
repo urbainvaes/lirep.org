@@ -52,6 +52,7 @@ export function renderLanding(signedIn: boolean): string {
         <div class="landing__actions">
           ${signedIn ? `<a class="btn btn-primary landing__cta" href="/">Your studies</a>` : `<a class="btn btn-primary landing__cta" href="/auth/login">Sign in with Lichess</a>`}
           <a class="btn btn-primary landing__cta" href="/community.html">Browse community openings</a>
+          <a class="btn btn-secondary landing__cta" href="/tour/">Take the tour</a>
         </div>
         ${signedIn ? "" : `<p class="landing__note">Free and open source. No new account: you sign in with Lichess.</p>`}
       </div>

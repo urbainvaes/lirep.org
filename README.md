@@ -216,6 +216,7 @@ backend/app/       FastAPI routes, SQLite storage, Explorer and stats logic
 backend/tests/     Backend tests
 frontend/          Multi-page TypeScript/Vite app and bundled Stockfish WASM
 frontend/doc/      In-app user guides
+frontend/tour/     The tour, at /tour/: the site in pictures, for someone new to it
 mobile/            The mobile web app, at /m/ (see mobile/README.md)
 explorer/          Optional local Lichess Explorer and archive instructions
 deploy/            Guix packages and local/remote deployment scripts

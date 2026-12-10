@@ -77,6 +77,10 @@ http {
   server {
     listen ${LIREP_LISTEN:-127.0.0.1:8080};
     root $frontend/share/lirep/frontend;
+    # A folder asked for without its final slash (/tour) is sent to the same
+    # path with it, by its path alone: a full address would name this
+    # server's own port, which the front proxy's visitors can't reach.
+    absolute_redirect off;
     # Bots probe for paths that don't exist; the 404 is in the access log, no
     # need to repeat it in the error log.
     log_not_found off;
