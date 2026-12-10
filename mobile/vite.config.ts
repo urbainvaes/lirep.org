@@ -30,6 +30,12 @@ function cspScriptHashes(): Plugin {
   };
 }
 
+// What the dev server passes on: /api and /auth to the backend, the site's
+// own files to the website's dev server. (Others than the usual ones for
+// tools/tour, which runs its own.)
+const backend = process.env.LIREP_BACKEND ?? "http://127.0.0.1:8000";
+const website = process.env.LIREP_WEBSITE ?? "http://127.0.0.1:5173";
+
 export default defineConfig({
   plugins: [cspScriptHashes()],
   base: "/m/",
@@ -42,10 +48,10 @@ export default defineConfig({
     port: 5174,
     fs: { allow: [".."] },
     proxy: {
-      "/api": "http://127.0.0.1:8000",
-      "/auth": "http://127.0.0.1:8000",
+      "/api": backend,
+      "/auth": backend,
       // The site's own files the app uses: its fonts and icons.
-      "^/(fonts|icon-|apple-touch-icon|favicon)": "http://127.0.0.1:5173",
+      "^/(fonts|icon-|apple-touch-icon|favicon)": website,
     },
   },
   build: { outDir: "dist", emptyOutDir: true },

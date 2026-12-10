@@ -223,6 +223,7 @@ deploy/            Guix packages and local/remote deployment scripts
 doc/               Design and implementation notes (Markdown)
 openings/          The Browse page's standard openings, as PGN (see doc/browse-openings-plan.md)
 tools/             Command-line tools (optimal_repertoire.py, build_browse_openings.py, browse_stats.mjs)
+tools/tour/        Retakes the tour's pictures and recordings from the site itself (run.sh)
 ```
 
 Useful implementation notes: [stats.md](doc/stats.md), [practice.md](doc/practice.md),
