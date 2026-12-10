@@ -119,8 +119,11 @@ def mascot(eyes, mouth, marks, hat=""):
 '''
 
 # The app's icons: the happy rook from its battlements to its bow tie, on
-# the Lichess app's dark background (the manifests' background_color).
-ICON_BG = "#131416"
+# a sky: a pale blue at the top, deeper towards the foot. Light enough for
+# the yellow and the dark outline to stand out, deep enough at the foot for
+# the icon to keep its shape on a light home screen. (Not the manifests'
+# background_color, the colour while the app starts.)
+ICON_SKY = ("#e6f7fd", "#a9dcf2")  # top, foot
 # file: (pixels, the square of the drawing shown: left, top, side). A
 # maskable icon may be cut to a circle 80% across: the head stays inside.
 ICONS = {
@@ -132,8 +135,10 @@ ICONS = {
 
 def icon(left, top, side):
     rook = mascot(*MOODS["happy"]).replace("<svg ", '<svg width="400" height="450" ', 1)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left} {top} {side} {side}">'
-            f'<rect x="{left}" y="{top}" width="{side}" height="{side}" fill="{ICON_BG}"/>{rook}</svg>')
+    sky = (f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'
+           f'<stop offset="0" stop-color="{ICON_SKY[0]}"/><stop offset="1" stop-color="{ICON_SKY[1]}"/></linearGradient>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left} {top} {side} {side}"><defs>{sky}</defs>'
+            f'<rect x="{left}" y="{top}" width="{side}" height="{side}" fill="url(#sky)"/>{rook}</svg>')
 
 public = pathlib.Path(__file__).resolve().parent.parent / "frontend/public"
 out = public / "mascot"
