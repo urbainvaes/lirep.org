@@ -115,6 +115,14 @@ http {
         if_modified_since off;
       }
     }
+    # Rookie's drawings (tools/mascot.py) keep their names when they change
+    # and, as every file of the store, their date: fetched afresh, as the
+    # pages are, or a browser goes on showing the ones it kept.
+    location /mascot/ {
+      add_header Cache-Control "no-cache";
+      etag off;
+      if_modified_since off;
+    }
     location /api/  { proxy_pass http://127.0.0.1:8000; proxy_set_header Host \$host; proxy_set_header X-Forwarded-Proto \$scheme; }
     location /auth/ { proxy_pass http://127.0.0.1:8000; proxy_set_header Host \$host; proxy_set_header X-Forwarded-Proto \$scheme; }
   }
