@@ -66,18 +66,18 @@ await run({
     let page = await open({ background: "moraine-lake" });
     await editor(page, italian, C3);
     await shot(page, "focus-off");
-    await page.keyboard.press("z");
+    await page.keyboard.press("Space");
     await page.waitForTimeout(2500);
     await page.evaluate(() => document.activeElement?.blur());
     await shot(page, "focus-on");
     page = await open({ theme: "dark", background: "milky-way-centre", palette: "blue" });
     await session(page, queensGambit, 3);
-    await page.keyboard.press("z");
+    await page.keyboard.press("Space");
     await page.waitForTimeout(700);
     await shot(page, "focus-practice");
     page = await open({ theme: "dark", background: "shanghai-night", palette: "blue" });
     await bullet(page, italian, 2, 500);
-    await page.keyboard.press("z");
+    await page.keyboard.press("Space");
     await page.waitForTimeout(1000);
     await shot(page, "focus-bullet");
   },

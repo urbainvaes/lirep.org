@@ -41,7 +41,7 @@ const EDITOR_TIPS: EditorTip[] = [
     html: "<strong>Step through the moves</strong>: the previous line, the previous move, the next one, the next line (also ↑ ← → ↓; Shift+↑ and Shift+↓ go to the start and to the end of the line).",
   },
   { ids: ["flip-board-btn"], html: "<strong>Flips</strong> the board." },
-  { ids: ["focus-btn"], html: "<strong>Focus mode</strong>: only the board, the moves and the tools fill the window (Space or Z)." },
+  { ids: ["focus-btn"], html: "<strong>Focus mode</strong>: only the board, the moves and the tools fill the window (Space)." },
   {
     ids: ["tab-suggest"],
     html: "<strong>Suggests moves</strong> of yours to add, with an optimization algorithm (a greedy one): at each step it looks at the opponent's replies your study leaves unanswered, tries your most played answers to each (sound ones only, if you ask), and adds the one that raises the expected score most; then again, until it has added the number of moves you chose or reached the score you aimed for. <a href=\"/doc/suggested-moves.html\" target=\"_blank\" rel=\"noopener\">How it works</a>.",

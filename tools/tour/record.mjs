@@ -73,13 +73,13 @@ await run({
       await page.waitForTimeout(900);
       await playPrepared(page, queensGambit);
       await page.waitForTimeout(1300);
-      await page.keyboard.press("z");
+      await page.keyboard.press("Space");
       for (let i = 0; i < 4; i++) {
         await page.waitForTimeout(1100);
         await playPrepared(page, queensGambit);
       }
       await page.waitForTimeout(1500);
-      await page.keyboard.press("z");
+      await page.keyboard.press("Space");
       await page.waitForTimeout(1600);
     });
   },

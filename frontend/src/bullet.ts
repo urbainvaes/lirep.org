@@ -357,7 +357,7 @@ export function renderBullet(
   });
   (document.getElementById("flip-board-btn") as HTMLButtonElement).addEventListener("click", flipBoard);
   const focusMode = setupFocusMode({ main, button: document.getElementById("focus-btn") as HTMLButtonElement });
-  // Enter starts a run; f flips the board and Space, Z or Esc switch focus
+  // Enter starts a run; f flips the board and Space or Esc switch focus
   // mode, as elsewhere.
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;

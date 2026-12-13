@@ -1,6 +1,6 @@
 // Focus mode, the same on every page with a board (the editor, the read-only
 // viewer, practice and bullet): the site's header and the page's own heading
-// hide, and the board and what goes with it fill the window. Space or Z
+// hide, and the board and what goes with it fill the window. Space
 // switches it, Esc leaves it. Remembered in this browser, for all pages.
 
 const STORAGE_KEY = "focus-mode";
@@ -10,14 +10,14 @@ const LEGACY_STORAGE_KEY = "study-focus-mode";
 export interface FocusMode {
   readonly on: boolean;
   set(on: boolean): void;
-  /** Space, Z or Esc; true when the key was for focus mode. The caller
+  /** Space or Esc; true when the key was for focus mode. The caller
    * has already left out modified keys and keys typed in a field. */
   handleKey(e: KeyboardEvent): boolean;
 }
 
-export const FOCUS_BUTTON_HTML = `<button id="focus-btn" class="board-nav__btn board-focus-btn" type="button" aria-pressed="false" title="Focus mode (Space or Z)" aria-label="Focus mode"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="focus-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="focus-leave" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`;
+export const FOCUS_BUTTON_HTML = `<button id="focus-btn" class="board-nav__btn board-focus-btn" type="button" aria-pressed="false" title="Focus mode (Space)" aria-label="Focus mode"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="focus-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="focus-leave" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>`;
 
-export const FOCUS_SHORTCUT_HTML = `<li><kbd>Space</kbd> or <kbd>Z</kbd> Focus mode (<kbd>Esc</kbd> to leave)</li>`;
+export const FOCUS_SHORTCUT_HTML = `<li><kbd>Space</kbd> Focus mode (<kbd>Esc</kbd> to leave)</li>`;
 
 /** `button`: the page's focus button (#focus-btn). `grid`: on board pages
  * sized to the window (.site-main--board), the element whose distance from
@@ -57,7 +57,7 @@ export function setupFocusMode(options: {
       button.setAttribute("aria-pressed", String(on));
       const label = on ? "Leave focus mode" : "Focus mode";
       button.setAttribute("aria-label", label);
-      button.title = `${label} (${on ? "Space, Z or Esc" : "Space or Z"})`;
+      button.title = `${label} (${on ? "Space or Esc" : "Space"})`;
     }
     if (remember) {
       try {
@@ -134,11 +134,6 @@ export function setupFocusMode(options: {
           setFocusMode(!focusMode);
           return true;
         }
-        case "z":
-        case "Z":
-          e.preventDefault();
-          setFocusMode(!focusMode);
-          return true;
         case "Escape":
           if (!focusMode) return false;
           e.preventDefault();

@@ -652,7 +652,7 @@ function renderSession(main: HTMLElement, study: Study, startNodeId: number, fir
   const focusMode = setupFocusMode({ main, button: document.getElementById("focus-btn") as HTMLButtonElement });
 
   // Same "f" shortcut as the Study editor and lichess.org's own analysis
-  // board, and the same focus mode (Space, Z, Esc).
+  // board, and the same focus mode (Space, Esc).
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const target = e.target as HTMLElement;
