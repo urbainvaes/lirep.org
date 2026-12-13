@@ -1,9 +1,10 @@
 /* Full transparency, an experiment (Profile → Background; background.ts):
    with a background picture, the pages whose content is mostly cards
    (site-main--floats: the home page, Practice, Browse, Community, the
-   players) have no veil. Their cards float on the picture, and what is not
-   on a card gets a frosted backing of its own, as small as it can be: a
-   heading or a line of text in a chip, a row of controls in a bar. The
+   players) have no veil. Their cards float on the picture and let it show
+   through a little, and what is not on a card gets a frosted backing of
+   its own, as small as it can be: a heading or a line of text in a chip, a
+   row of controls in a bar. The
    pages of text (the guide, the Tutorial, the Forum, the signed-out home
    page…) keep their veil: there it is needed.
 
@@ -29,7 +30,8 @@
   .community-note,
   .leaderboard > .profile-subtitle,
   .profile-section__heading,
-  .profile-header
+  .profile-header,
+  .study-import .btn-secondary
 ) {
   border-radius: 10px;
   background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
@@ -77,4 +79,20 @@
 
 :root[data-background][data-transparency="full"] .site-main--floats:not(:has(.landing)) .profile-header {
   padding: 10px 20px;
+}
+
+/* The cards: the picture shows through a little, blurred, as it does
+   through the Stats page's and the Profile's. */
+:root[data-background][data-transparency="full"] .site-main--floats:not(:has(.landing)) :is(
+  .study-card,
+  .activity__box,
+  .practice-stats__box,
+  .community-stat,
+  .top-players__column,
+  .community-table-wrap,
+  .empty-state
+) {
+  background: color-mix(in srgb, var(--panel-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
