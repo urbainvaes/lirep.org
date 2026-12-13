@@ -219,8 +219,8 @@ export function setBackgroundPosition(value: BackgroundPosition): Promise<boolea
  * colour behind the whole column, or (an experiment) the picture itself,
  * with a backing only where text needs one (styles/transparent.css). */
 export const TRANSPARENCIES = [
-  { value: "veil", label: "On a veil" },
-  { value: "full", label: "On the picture itself (experimental)" },
+  { value: "veil", label: "Semi-transparency" },
+  { value: "full", label: "Maximal transparency" },
 ] as const;
 
 export type BackgroundTransparency = (typeof TRANSPARENCIES)[number]["value"];

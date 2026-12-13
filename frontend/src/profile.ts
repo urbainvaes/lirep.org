@@ -78,7 +78,7 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
         ).join("")}
       </fieldset>
       <fieldset class="background-position" id="background-transparency">
-        <legend>Over the picture, the pages' content sits</legend>
+        <legend>Over the picture, the pages' content has</legend>
         ${TRANSPARENCIES.map(
           (t) => `<label><input type="radio" name="background-transparency" value="${t.value}" ${t.value === backgroundTransparency() ? "checked" : ""} /> ${t.label.toLowerCase()}</label>`,
         ).join("")}
