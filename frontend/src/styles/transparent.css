@@ -28,7 +28,6 @@
   .practice-stats__title,
   .doc-intro,
   .community-note,
-  .leaderboard > .profile-subtitle,
   .profile-section__heading,
   .profile-header,
   .study-import .btn-secondary
@@ -48,7 +47,6 @@
   .practice-stats__title,
   .doc-intro,
   .community-note,
-  .leaderboard > .profile-subtitle,
   .profile-header
 ) {
   width: fit-content;

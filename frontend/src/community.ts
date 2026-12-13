@@ -155,6 +155,8 @@ function actionsHtml(opening: Pick<Opening, "id" | "mine">, signedIn: boolean): 
 interface Leaderboard<T> {
   id: string;
   title: string;
+  /** How it ranks: said under the leaderboards' title, with it and the
+   * switches in one heading, while this leaderboard is the one shown. */
   description: string;
   /** The value of the expected result it ranks by, in bold on its cards. */
   ranked: "score" | "eval";
@@ -274,7 +276,6 @@ const renderTables = <T extends LeaderboardRow>(board: Leaderboard<T>, openings:
 function renderLeaderboard<T extends LeaderboardRow>(board: Leaderboard<T>, openings: T[], signedIn: boolean): string {
   return `
     <section class="leaderboard" id="${board.id}-section" aria-label="${board.title}" ${board.id === BY_EXPECTED_SCORE.id ? "" : "hidden"}>
-      <p class="profile-subtitle">${board.description}</p>
       <div id="${board.id}" class="opening-groups">
         ${renderTables(board, openings, signedIn)}
       </div>
@@ -347,7 +348,8 @@ async function loadTopPlayers(container: HTMLElement): Promise<void> {
   }
 }
 
-// Shown with tips on (tips.ts): how an opening gets on the leaderboards.
+// Shown with tips on (tips.ts): how an opening gets on the leaderboards, and
+// how to read their cards.
 function communityTipsHtml(): string {
   return `
     <section class="tips tips-card" aria-label="Leaderboard tips">
@@ -360,6 +362,8 @@ function communityTipsHtml(): string {
           it leaves the leaderboards.</li>
         <li>Only shared studies appear. Studies are shared by default, except the two a new account starts with; sharing is
           switched on or off on the study's page.</li>
+        <li>Each card shows the rating band and time controls it was calculated with, so compare cards with the same
+          settings; results from one player's games are not ranked.</li>
       </ul>
       ${tipFooterHtml()}
     </section>
@@ -393,12 +397,8 @@ function render(
             <button type="button" data-source="lirep" aria-pressed="false" title="${escapeHtml(SAMPLE_TITLE)}">2016 sample</button>
           </div>
         </div>
+        <p class="profile-subtitle leaderboards-ranked" id="leaderboards-ranked">${BY_EXPECTED_SCORE.description}</p>
       </div>
-      <p class="community-note">
-        Each card shows the rating band and time controls it was calculated with, so compare cards with the same
-        settings; results from one player's games are not ranked. Studies are shared by default; authors can
-        switch sharing off for any study on its page.
-      </p>
       <div id="community-message" class="community-message" role="status" aria-live="polite" hidden></div>
       <div class="leaderboards">
         ${renderLeaderboard(BY_EXPECTED_SCORE, openings, signedIn)}
@@ -484,12 +484,14 @@ function render(
     score: main.querySelector<HTMLElement>(`#${BY_EXPECTED_SCORE.id}-section`)!,
     eval: main.querySelector<HTMLElement>(`#${BY_EXPECTED_EVALUATION.id}-section`)!,
   };
+  const ranked = main.querySelector<HTMLElement>("#leaderboards-ranked")!;
   metricButtons.forEach((button) =>
     button.addEventListener("click", () => {
       const metric = button.dataset.metric as keyof typeof sections;
       metricButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
       sections.score.hidden = metric !== "score";
       sections.eval.hidden = metric !== "eval";
+      ranked.textContent = (metric === "score" ? BY_EXPECTED_SCORE : BY_EXPECTED_EVALUATION).description;
     }),
   );
 }

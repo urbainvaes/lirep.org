@@ -21,10 +21,6 @@
   padding: 18px 0;
 }
 
-.leaderboard > .profile-subtitle {
-  margin-bottom: 18px;
-}
-
 /* The title on the left, the Explorer data switch on the right. */
 .leaderboards-heading {
   flex-wrap: wrap;
@@ -34,6 +30,13 @@
 
 .leaderboards-heading h2 {
   margin: 0;
+}
+
+/* How the leaderboard shown ranks: a line of its own under the title and
+   the switches, in the same heading (with full transparency, the same
+   frosted bar: not a second thing on the picture). */
+.leaderboards-ranked {
+  flex-basis: 100%;
 }
 
 /* The metric and Explorer data switches, together at the right of the title. */
