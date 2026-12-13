@@ -128,7 +128,8 @@ a {
   width: 28px;
   height: 28px;
   flex: none;
-  background: url("/icon-192.png") center / contain no-repeat;
+  /* Rookie's head on nothing (not the app's icon, which has its sky). */
+  background: url("/icon-rookie-192.png") center / contain no-repeat;
 }
 
 .bar__title {
@@ -1362,7 +1363,7 @@ button.bar__back {
 .welcome__logo {
   width: 72px;
   height: 72px;
-  background: url("/icon-192.png") center / contain no-repeat;
+  background: url("/icon-rookie-192.png") center / contain no-repeat;
 }
 
 .welcome h1 {
