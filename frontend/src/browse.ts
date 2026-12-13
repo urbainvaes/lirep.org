@@ -13,6 +13,7 @@ import {
   variationHtml,
 } from "./studyCard";
 import { studyFromFile, type ImportedStudy } from "./studyFile";
+import { bindTip, tipFooterHtml, tipMascotHtml } from "./tips";
 import { renderTreeViewer } from "./treeViewer";
 
 // Browse (browse.html): standard openings, with their usual moves, to
@@ -154,19 +155,32 @@ function sideHtml(openings: BrowseOpening[], side: "white" | "black", signedIn: 
   `;
 }
 
+/** Shown with tips on (tips.ts): what the page's openings are, and what
+ * their expected results were calculated with. */
+function browseTipsHtml(stats: BrowseStats | null): string {
+  return `
+    <section class="tips tips-card" aria-label="Browse tips">
+      ${tipMascotHtml("thinking")}
+      <h2 class="tips-card__title">Standard openings</h2>
+      <ul class="tips-card__list">
+        <li>Standard openings, with their main line and usual variations, ready to import as a study and practise.</li>
+        <li>Each starts at the opening's own position; import one, then add your own moves, or let the editor suggest more.</li>
+        ${stats ? `<li>${escapeHtml(statsSettingsText(stats))}</li>` : ""}
+      </ul>
+      ${tipFooterHtml()}
+    </section>
+  `;
+}
+
 function renderList(main: HTMLElement, openings: BrowseOpening[], signedIn: boolean, stats: BrowseStats | null): void {
   main.innerHTML = `
-    <p class="doc-intro">
-      Standard openings, with their main line and usual variations, ready to import as a study and practise.
-      Each starts at the opening's own position; import one, then add your own moves, or let the editor
-      suggest more.
-    </p>
-    ${stats ? `<p class="doc-intro browse-stats-note">${escapeHtml(statsSettingsText(stats))}</p>` : ""}
+    ${browseTipsHtml(stats)}
     <div id="browse-message" class="community-message" role="status" aria-live="polite" hidden></div>
     ${sideHtml(openings, "white", signedIn, stats)}
     ${sideHtml(openings, "black", signedIn, stats)}
   `;
   bindImports(main, openings, main.querySelector<HTMLElement>("#browse-message")!);
+  bindTip(main.querySelector<HTMLElement>(".tips-card")!, "browse");
   bindTitleScroll(main);
   observeMiniBoards(main, cardBoardSpec);
 }

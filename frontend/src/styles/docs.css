@@ -23,11 +23,6 @@
   margin-top: 0;
 }
 
-/* Browse's intro: as wide as the openings under it. */
-#browse-main .doc-intro {
-  max-width: none;
-}
-
 .doc-section {
   padding: 22px 24px;
   margin: 16px 0;
