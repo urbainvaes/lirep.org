@@ -96,7 +96,13 @@
   font-size: 0.85rem;
 }
 
-/* Browse (browse.ts): a card's description, under its title. */
+/* Browse (browse.ts): its cards wider than a study's elsewhere, three to
+   a row in the site's column (two, then one, as the window narrows). */
+#browse-main .studies-grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+/* A card's description, under its title. */
 .browse-description {
   line-height: 1.4;
 }
