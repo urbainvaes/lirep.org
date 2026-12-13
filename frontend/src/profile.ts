@@ -18,6 +18,7 @@ import {
   THEMES,
   type BackgroundPosition,
 } from "./background";
+import { bindBoardLookSection, boardLookSectionHtml } from "./boardLookSection";
 import { palette, PALETTES, setPalette, type Palette } from "./palette";
 import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
 import { ratingGridHtml, type Ratings } from "./ratings";
@@ -93,6 +94,8 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
       <p class="profile-subtitle background-credits" id="background-credit">${backgroundCreditHtml(background())}</p>
       <span id="profile-background-status" class="profile-subtitle" role="status"></span>
     </section>
+
+    ${boardLookSectionHtml()}
 
     <section class="profile-section">
       <div class="profile-section__heading">
@@ -444,6 +447,7 @@ async function init(): Promise<void> {
     renderProfile(main, profile);
     bindPalette();
     bindBackground();
+    bindBoardLookSection();
     bindBadgePrefs();
     bindAnonymousToggle();
     bindServerCacheToggle();

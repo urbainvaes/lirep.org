@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { boardLook } from "./boardLook";
 import { Chessground } from "@lichess-org/chessground";
 import type { Api } from "@lichess-org/chessground/api";
 import type { Color, Dests, Key } from "@lichess-org/chessground/types";
@@ -321,13 +322,23 @@ export interface BoardTheme {
   pieceSet: string;
 }
 
-/** Gives the boards the player's Lichess board and pieces. `choose`: what
- * to show instead, given Lichess's (the mobile app's own choice of board
- * or pieces: mobile/src/boardLook.ts). */
 const DEFAULT_BOARD_THEME: BoardTheme = { theme: "brown", pieceSet: "cburnett" };
-const followLichess = (lichess: BoardTheme) => lichess;
 
-export async function applyBoardTheme(choose: (lichess: BoardTheme) => BoardTheme = followLichess): Promise<void> {
+/** The website's look, given Lichess's: the board or the piece set chosen
+ * on the Profile page (boardLook.ts), where there is one. */
+function websiteLook(lichess: BoardTheme): BoardTheme {
+  const look = boardLook();
+  return {
+    theme: look.board in BOARD_THEME_FILES ? look.board : lichess.theme,
+    pieceSet: PIECE_SETS.includes(look.pieces) ? look.pieces : lichess.pieceSet,
+  };
+}
+
+/** Gives the boards their look: the player's Lichess board and pieces, but
+ * for a board or a piece set chosen on the Profile page. `choose`: what to
+ * show, given Lichess's, in place of the website's choice (the mobile
+ * app's own: mobile/src/boardLook.ts). */
+export async function applyBoardTheme(choose: (lichess: BoardTheme) => BoardTheme = websiteLook): Promise<void> {
   const apply = (lichess: BoardTheme) => {
     const { theme, pieceSet } = choose(lichess);
     applyLichessBoardTheme(theme, pieceSet);
@@ -344,8 +355,13 @@ export async function applyBoardTheme(choose: (lichess: BoardTheme) => BoardThem
     kept = null;
   }
   // Lichess's not known yet (or not to be had: offline, signed out): a
-  // choice is made over chessground's own look, which is Lichess's default.
-  if (!kept && choose !== followLichess) apply(DEFAULT_BOARD_THEME);
+  // choice is made over chessground's own look, which is Lichess's default
+  // (and needs nothing done, unless another look is on the boards).
+  if (!kept) {
+    const look = choose(DEFAULT_BOARD_THEME);
+    const bundled = look.theme === DEFAULT_BOARD_THEME.theme && look.pieceSet === DEFAULT_BOARD_THEME.pieceSet;
+    if (!bundled || document.getElementById("lichess-board-theme")) applyLichessBoardTheme(look.theme, look.pieceSet);
+  }
   try {
     const res = await api("/api/board-theme");
     if (!res.ok) return;

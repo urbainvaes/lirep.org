@@ -2,6 +2,7 @@ import { api } from "./api";
 import "./theme";
 import { syncBadgePrefs } from "./badgePrefs";
 import { syncBackground } from "./background";
+import { syncBoardLook } from "./boardLook";
 import { syncPalette } from "./palette";
 import "./sourceLink";
 import "./menu";
@@ -14,8 +15,17 @@ export interface MeResponse {
   username?: string;
   displayName?: string; // the pen name, if any, else the username
   title?: string | null;
-  /** The account's preferences (badgePrefs.ts, palette.ts, background.ts). */
-  preferences?: { badgeShine?: string; badgeIcons?: string; palette?: string; background?: string; backgroundPosition?: string; backgroundTransparency?: string };
+  /** The account's preferences (badgePrefs.ts, palette.ts, background.ts, boardLook.ts). */
+  preferences?: {
+    badgeShine?: string;
+    badgeIcons?: string;
+    palette?: string;
+    background?: string;
+    backgroundPosition?: string;
+    backgroundTransparency?: string;
+    boardTheme?: string;
+    pieceSet?: string;
+  };
 }
 
 /** Safe in element content and in quoted attribute values: serializing
@@ -44,6 +54,7 @@ export async function fetchMe(): Promise<MeResponse> {
     syncBadgePrefs(data.preferences);
     syncPalette(data.preferences);
     syncBackground(data.preferences);
+    syncBoardLook(data.preferences);
     try {
       sessionStorage.setItem("auth-state", JSON.stringify(data));
     } catch {

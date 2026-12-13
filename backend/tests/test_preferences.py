@@ -39,6 +39,12 @@ class PreferencesTests(unittest.TestCase):
         auth.set_preferences(auth.PreferencesIn(backgroundTransparency="full"), self.request)
         self.assertEqual(self.me()["preferences"]["backgroundTransparency"], "full")
         self.assertEqual(self.me()["preferences"]["background"], "carina")
+        # The boards' look: a board and a piece set, or Lichess's again.
+        auth.set_preferences(auth.PreferencesIn(boardTheme="blue-marble"), self.request)
+        auth.set_preferences(auth.PreferencesIn(pieceSet="staunty"), self.request)
+        auth.set_preferences(auth.PreferencesIn(boardTheme="lichess"), self.request)
+        preferences = self.me()["preferences"]
+        self.assertEqual((preferences["boardTheme"], preferences["pieceSet"]), ("lichess", "staunty"))
 
     def test_unknown_values_and_fields_are_refused(self):
         for bad in (
@@ -48,6 +54,8 @@ class PreferencesTests(unittest.TestCase):
             {"background": "pluto"},
             {"backgroundPosition": "left"},
             {"backgroundTransparency": "none"},
+            {"boardTheme": "../x"},
+            {"pieceSet": 'a"b'},
             {"background": "http://example.com/a.jpg"},
             {"background": 'https://example.com/a.jpg") ; x: url("y'},
             {"theme": "dark"},

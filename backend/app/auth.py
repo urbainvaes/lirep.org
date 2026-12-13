@@ -3,13 +3,13 @@ import hashlib
 import logging
 import re
 import secrets
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .config import FRONTEND_URL, HTTP_TIMEOUT, LICHESS_CLIENT_ID, MAX_USERS, REDIRECT_URI, SESSION_HTTPS_ONLY
 from .store import (
@@ -373,8 +373,8 @@ BACKGROUND_URL = re.compile(r"https://[^\s\"'()\\<>]+")
 
 class PreferencesIn(BaseModel):
     """How the studies' badges look (the website's badgePrefs.ts), the
-    site's colours (palette.ts) and its background picture (background.ts),
-    on every device. Only the ones given change."""
+    site's colours (palette.ts), its background picture (background.ts) and
+    its boards (boardLook.ts), on every device. Only the ones given change."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -387,6 +387,11 @@ class PreferencesIn(BaseModel):
     # Over a background picture: the pages' content on a veil, or (an
     # experiment) on the picture itself, backed only where it needs it.
     backgroundTransparency: Literal["veil", "full"] | None = None
+    # The website's boards: "lichess" (as on the Lichess account), or a
+    # board's or a piece set's Lichess name. The website knows which exist,
+    # and follows Lichess for any other; here, only a name's shape.
+    boardTheme: Annotated[str, Field(pattern=r"^[a-z0-9-]{1,30}$")] | None = None
+    pieceSet: Annotated[str, Field(pattern=r"^[a-z0-9-]{1,30}$")] | None = None
 
     @field_validator("background")
     @classmethod

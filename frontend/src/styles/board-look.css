@@ -1,0 +1,91 @@
+/* Profile → Board and pieces (boardLookSection.ts): an example board, and
+   beside it the boards and the piece sets to choose from. */
+.look {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px 28px;
+}
+
+.look__example {
+  flex: none;
+  width: min(100%, 280px);
+}
+
+.look__board {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.look__options {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.look__label {
+  margin: 0 0 8px;
+  color: var(--text-strong);
+  font-size: 0.95rem;
+}
+
+.look-choices + .look__label {
+  margin-top: 18px;
+}
+
+.look__name {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.look-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.look-choice {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card-nested-bg);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.look-choice:hover {
+  border-color: var(--primary);
+}
+
+.look-choice img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A set's knight, on a square of neither colour. */
+.look-choice--piece {
+  background: #b9b9b0;
+}
+
+.look-choice--lichess {
+  width: auto;
+  padding: 0 14px;
+}
+
+.look-choice[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.look-choice--lichess[aria-pressed="true"] {
+  color: var(--primary);
+}
