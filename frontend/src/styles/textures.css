@@ -1,0 +1,89 @@
+/* A texture on the header and on the background picture's veil, chosen on
+   the account page (Background; texture.ts): <html data-texture="…">, absent
+   for none. Each is a small tile, a picture written here (an SVG, as a
+   data: address: no file to fetch), repeated; in ink that follows the
+   theme, black on a light page and white on a dark one, faint enough for
+   the text over it to read as before. A new one: its two tiles here, its
+   name in texture.ts and in the backend's PreferencesIn.
+
+   The tiles, light then dark. */
+:root {
+  /* Grain: fine noise, as on frosted glass. */
+  --tx-grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.2 0 0 0 -0.055'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+  /* Paper: a finer grain, over soft warm blotches. */
+  --tx-paper: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='b' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.47  0 0 0 0 0.35  0 0 0 0 0.16  0.28 0 0 0 -0.077'/></filter><rect width='400' height='400' filter='url(%23b)'/><filter id='g' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.14 0 0 0 -0.0385'/></filter><rect width='400' height='400' filter='url(%23g)'/></svg>");
+  /* Linen: a fine weave. */
+  --tx-linen: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='3' height='3'><g fill='black' fill-opacity='.045'><rect width='3' height='1'/><rect width='1' height='3'/></g></svg>");
+  /* Chequer: a board, very faint. */
+  --tx-chequer: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><g fill='black' fill-opacity='.035'><rect width='18' height='18'/><rect x='18' y='18' width='18' height='18'/></g></svg>");
+  /* Hatching: thin lines on the slant. */
+  --tx-hatching: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><path d='M-2 2L2 -2M0 8L8 0M6 10L10 6' stroke='black' stroke-opacity='.06'/></svg>");
+  /* Dots. */
+  --tx-dots: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='7'><circle cx='3.5' cy='3.5' r='.9' fill='black' fill-opacity='.11'/></svg>");
+  /* Wood, for the header (with it, the veil has Paper): a board's frame. */
+  --tx-wood: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><rect width='480' height='480' fill='rgb(181,136,99)' fill-opacity='0.42'/><filter id='w' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.42' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.43  0 0 0 0 0.24  0 0 0 0 0.08  0.6 0 0 0 -0.165'/></filter><rect width='480' height='480' filter='url(%23w)'/></svg>");
+  /* Snow: flakes of a few sizes, scattered, some with arms; with a blue
+     edge on a light page, where white alone would not show. */
+  --tx-snow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><g fill='white' fill-opacity='1' stroke='rgb(105,145,205)' stroke-opacity='.6' stroke-width='.8'><circle cx='334.0' cy='62.6' r='1.9'/><circle cx='233.6' cy='247.3' r='1.9'/><circle cx='8.6' cy='238.1' r='1.3'/><circle cx='329.0' cy='229.7' r='0.9'/><circle cx='395.3' cy='53.9' r='1.3'/><circle cx='379.3' cy='85.6' r='2.7'/><circle cx='364.6' cy='243.2' r='0.9'/><circle cx='210.1' cy='340.0' r='1.3'/><circle cx='158.1' cy='346.8' r='2.3'/><circle cx='40.4' cy='10.4' r='2.3'/><circle cx='38.3' cy='73.5' r='1.6'/><circle cx='290.4' cy='235.7' r='1.6'/><circle cx='291.5' cy='291.0' r='1.3'/><circle cx='300.7' cy='408.1' r='0.9'/><circle cx='10.2' cy='107.1' r='1.9'/><circle cx='175.1' cy='37.3' r='1.6'/><circle cx='19.3' cy='202.2' r='0.9'/><circle cx='243.3' cy='323.1' r='2.3'/><circle cx='286.4' cy='373.6' r='1.1'/><circle cx='157.4' cy='176.7' r='1.6'/><circle cx='58.9' cy='297.3' r='1.1'/><circle cx='362.5' cy='353.3' r='1.1'/><circle cx='121.6' cy='97.2' r='1.9'/><circle cx='145.2' cy='402.7' r='0.9'/><circle cx='66.5' cy='167.5' r='1.1'/><circle cx='220.0' cy='48.8' r='1.1'/><circle cx='290.0' cy='43.2' r='2.7'/><circle cx='168.2' cy='236.1' r='0.9'/><circle cx='324.1' cy='188.2' r='2.3'/><circle cx='347.9' cy='167.1' r='2.7'/><circle cx='182.8' cy='293.3' r='1.6'/><circle cx='215.2' cy='13.2' r='1.9'/><circle cx='240.9' cy='285.5' r='2.7'/><circle cx='63.2' cy='384.8' r='1.9'/><circle cx='77.1' cy='349.5' r='1.3'/><circle cx='248.7' cy='99.9' r='2.3'/><circle cx='251.9' cy='29.0' r='2.3'/></g><g fill='none' stroke='rgb(125,165,215)' stroke-opacity='0.95' stroke-width='1.1' stroke-linecap='round'><path d='M126.44 242.7H132.16M127.87 240.2L130.73 245.2M127.87 245.2L130.73 240.2'/><path d='M93.64 203.1H99.36M95.07 200.6L97.93 205.6M95.07 205.6L97.93 200.6'/><path d='M403.66 17.3H415.54M406.63 12.1L412.57 22.5M406.63 22.5L412.57 12.1'/><path d='M36.28 360.2H41.12M37.49 358.1L39.91 362.3M37.49 362.3L39.91 358.1'/><path d='M157.86 100.6H169.74M160.83 95.4L166.77 105.8M160.83 105.8L166.77 95.4'/><path d='M372.74 173.2H382.86M375.27 168.8L380.33 177.6M375.27 177.6L380.33 168.8'/><path d='M64.94 128.6H75.06M67.47 124.2L72.53 133.0M67.47 133.0L72.53 124.2'/></g></svg>");
+}
+
+:root[data-theme="dark"] {
+  --tx-grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.2 0 0 0 -0.055'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+  --tx-paper: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='b' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.94  0 0 0 0 0.82  0.14 0 0 0 -0.0385'/></filter><rect width='400' height='400' filter='url(%23b)'/><filter id='g' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.14 0 0 0 -0.0385'/></filter><rect width='400' height='400' filter='url(%23g)'/></svg>");
+  --tx-linen: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='3' height='3'><g fill='white' fill-opacity='.045'><rect width='3' height='1'/><rect width='1' height='3'/></g></svg>");
+  --tx-chequer: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><g fill='white' fill-opacity='.035'><rect width='18' height='18'/><rect x='18' y='18' width='18' height='18'/></g></svg>");
+  --tx-hatching: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><path d='M-2 2L2 -2M0 8L8 0M6 10L10 6' stroke='white' stroke-opacity='.06'/></svg>");
+  --tx-dots: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='7'><circle cx='3.5' cy='3.5' r='.9' fill='white' fill-opacity='.11'/></svg>");
+  --tx-wood: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><rect width='480' height='480' fill='rgb(120,80,40)' fill-opacity='0.3'/><filter id='w' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.42' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.78  0 0 0 0 0.55  0.32 0 0 0 -0.088'/></filter><rect width='480' height='480' filter='url(%23w)'/></svg>");
+  --tx-snow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><g fill='white' fill-opacity='0.8'><circle cx='334.0' cy='62.6' r='1.9'/><circle cx='233.6' cy='247.3' r='1.9'/><circle cx='8.6' cy='238.1' r='1.3'/><circle cx='329.0' cy='229.7' r='0.9'/><circle cx='395.3' cy='53.9' r='1.3'/><circle cx='379.3' cy='85.6' r='2.7'/><circle cx='364.6' cy='243.2' r='0.9'/><circle cx='210.1' cy='340.0' r='1.3'/><circle cx='158.1' cy='346.8' r='2.3'/><circle cx='40.4' cy='10.4' r='2.3'/><circle cx='38.3' cy='73.5' r='1.6'/><circle cx='290.4' cy='235.7' r='1.6'/><circle cx='291.5' cy='291.0' r='1.3'/><circle cx='300.7' cy='408.1' r='0.9'/><circle cx='10.2' cy='107.1' r='1.9'/><circle cx='175.1' cy='37.3' r='1.6'/><circle cx='19.3' cy='202.2' r='0.9'/><circle cx='243.3' cy='323.1' r='2.3'/><circle cx='286.4' cy='373.6' r='1.1'/><circle cx='157.4' cy='176.7' r='1.6'/><circle cx='58.9' cy='297.3' r='1.1'/><circle cx='362.5' cy='353.3' r='1.1'/><circle cx='121.6' cy='97.2' r='1.9'/><circle cx='145.2' cy='402.7' r='0.9'/><circle cx='66.5' cy='167.5' r='1.1'/><circle cx='220.0' cy='48.8' r='1.1'/><circle cx='290.0' cy='43.2' r='2.7'/><circle cx='168.2' cy='236.1' r='0.9'/><circle cx='324.1' cy='188.2' r='2.3'/><circle cx='347.9' cy='167.1' r='2.7'/><circle cx='182.8' cy='293.3' r='1.6'/><circle cx='215.2' cy='13.2' r='1.9'/><circle cx='240.9' cy='285.5' r='2.7'/><circle cx='63.2' cy='384.8' r='1.9'/><circle cx='77.1' cy='349.5' r='1.3'/><circle cx='248.7' cy='99.9' r='2.3'/><circle cx='251.9' cy='29.0' r='2.3'/></g><g fill='none' stroke='white' stroke-opacity='0.75' stroke-width='1.1' stroke-linecap='round'><path d='M126.44 242.7H132.16M127.87 240.2L130.73 245.2M127.87 245.2L130.73 240.2'/><path d='M93.64 203.1H99.36M95.07 200.6L97.93 205.6M95.07 205.6L97.93 200.6'/><path d='M403.66 17.3H415.54M406.63 12.1L412.57 22.5M406.63 22.5L412.57 12.1'/><path d='M36.28 360.2H41.12M37.49 358.1L39.91 362.3M37.49 362.3L39.91 358.1'/><path d='M157.86 100.6H169.74M160.83 95.4L166.77 105.8M160.83 105.8L166.77 95.4'/><path d='M372.74 173.2H382.86M375.27 168.8L380.33 177.6M375.27 177.6L380.33 168.8'/><path d='M64.94 128.6H75.06M67.47 124.2L72.53 133.0M67.47 133.0L72.53 124.2'/></g></svg>");
+}
+
+/* Which tile where: the same on the header and the veil, but for Wood. */
+:root[data-texture="grain"] {
+  --header-texture: var(--tx-grain);
+  --veil-texture: var(--tx-grain);
+}
+
+:root[data-texture="paper"] {
+  --header-texture: var(--tx-paper);
+  --veil-texture: var(--tx-paper);
+}
+
+:root[data-texture="linen"] {
+  --header-texture: var(--tx-linen);
+  --veil-texture: var(--tx-linen);
+}
+
+:root[data-texture="chequer"] {
+  --header-texture: var(--tx-chequer);
+  --veil-texture: var(--tx-chequer);
+}
+
+:root[data-texture="hatching"] {
+  --header-texture: var(--tx-hatching);
+  --veil-texture: var(--tx-hatching);
+}
+
+:root[data-texture="dots"] {
+  --header-texture: var(--tx-dots);
+  --veil-texture: var(--tx-dots);
+}
+
+:root[data-texture="wood"] {
+  --header-texture: var(--tx-wood);
+  --veil-texture: var(--tx-paper);
+}
+
+:root[data-texture="snow"] {
+  --header-texture: var(--tx-snow);
+  --veil-texture: var(--tx-snow);
+}
+
+:root[data-texture] .site-header {
+  background-image: var(--header-texture);
+}
+
+/* The veil (chrome.css): the column's, wherever it starts. */
+:root[data-background][data-texture] .site-main:not(.site-main--cards, .site-main--board):not(:has(> .practice-session))::before {
+  background-image: var(--veil-texture);
+}

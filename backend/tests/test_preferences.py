@@ -38,6 +38,8 @@ class PreferencesTests(unittest.TestCase):
         self.assertEqual(self.me()["preferences"]["backgroundPosition"], "top")
         auth.set_preferences(auth.PreferencesIn(backgroundTransparency="full"), self.request)
         self.assertEqual(self.me()["preferences"]["backgroundTransparency"], "full")
+        auth.set_preferences(auth.PreferencesIn(texture="snow"), self.request)
+        self.assertEqual(self.me()["preferences"]["texture"], "snow")
         self.assertEqual(self.me()["preferences"]["background"], "carina")
 
     def test_unknown_values_and_fields_are_refused(self):
@@ -48,6 +50,7 @@ class PreferencesTests(unittest.TestCase):
             {"background": "pluto"},
             {"backgroundPosition": "left"},
             {"backgroundTransparency": "none"},
+            {"texture": "marble"},
             {"background": "http://example.com/a.jpg"},
             {"background": 'https://example.com/a.jpg") ; x: url("y'},
             {"theme": "dark"},

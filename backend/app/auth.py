@@ -373,8 +373,9 @@ BACKGROUND_URL = re.compile(r"https://[^\s\"'()\\<>]+")
 
 class PreferencesIn(BaseModel):
     """How the studies' badges look (the website's badgePrefs.ts), the
-    site's colours (palette.ts) and its background picture (background.ts),
-    on every device. Only the ones given change."""
+    site's colours (palette.ts), its background picture (background.ts)
+    and the texture of its header and veil (texture.ts), on every device.
+    Only the ones given change."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -387,6 +388,8 @@ class PreferencesIn(BaseModel):
     # Over a background picture: the pages' content on a veil, or (an
     # experiment) on the picture itself, backed only where it needs it.
     backgroundTransparency: Literal["veil", "full"] | None = None
+    # The texture of the header and of the picture's veil.
+    texture: Literal["none", "grain", "paper", "linen", "chequer", "hatching", "dots", "wood", "snow"] | None = None
 
     @field_validator("background")
     @classmethod

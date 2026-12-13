@@ -22,5 +22,7 @@
         if (y === "top" || y === "bottom") document.documentElement.style.setProperty("--bg-y", y === "top" ? "0%" : "100%");
         // Content on the picture itself, not on a veil: as background.ts
         if (localStorage.getItem("lirep-background-transparency") === "full") document.documentElement.dataset.transparency = "full";
+        var x = localStorage.getItem("lirep-texture"); // the header's and the veil's texture: as texture.ts
+        if (x && /^[a-z]+$/.test(x) && x !== "none") document.documentElement.dataset.texture = x;
       } catch (e) {}
     </script>
