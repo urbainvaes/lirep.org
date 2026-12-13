@@ -374,6 +374,7 @@ function render(
   signedIn: boolean,
 ): void {
   main.innerHTML = `
+    ${communityTipsHtml()}
     <p class="doc-intro">What people are preparing on lirep.org.</p>
     ${renderStats(summary)}
 
@@ -393,7 +394,6 @@ function render(
           </div>
         </div>
       </div>
-      ${communityTipsHtml()}
       <p class="community-note">
         Each card shows the rating band and time controls it was calculated with, so compare cards with the same
         settings; results from one player's games are not ranked. Studies are shared by default; authors can

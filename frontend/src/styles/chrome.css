@@ -194,6 +194,31 @@ body {
   }
 }
 
+/* A page's tip (tips.ts), first on it, is not on the veil but above it: a
+   frosted box of its own, as wide as the veil and starting where the veil
+   did. The veil then starts under the tip, 20px of the picture between
+   them: where the tip ends is --tip-end, measured by tips.ts (until it
+   has, the veil is where it would be without a tip). Without a picture
+   the tip is as wide as the page's sections. */
+:root[data-background].tips-on .site-main:not(.site-main--cards, .site-main--board):not(:has(> .practice-session)):has(.tips-card:not([hidden]))::before {
+  top: calc(var(--tip-end, calc(var(--veil-top) - 20px)) + 20px);
+}
+
+:root[data-background].tips-on .site-main:not(.site-main--cards, .site-main--board):not(:has(> .practice-session)) .tips-card:not([hidden]) {
+  /* Up to where the veil started and out to its sides; under it, the
+     picture, then the veil's 20px above what follows. */
+  margin: max(calc(8px - var(--main-pad-top)), -20px) -12px 40px;
+  background: color-mix(in srgb, color-mix(in srgb, var(--primary) 7%, var(--panel-bg)) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+@media (min-width: 1180px) {
+  :root[data-background].tips-on .site-main:not(.site-main--cards, .site-main--board):not(:has(> .practice-session)) .tips-card:not([hidden]) {
+    margin-inline: -32px;
+  }
+}
+
 :root[data-background] .site-main--cards .profile-header {
   width: fit-content;
   /* Centred over the cards; the padding taken from above and below it, so

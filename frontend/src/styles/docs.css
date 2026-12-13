@@ -11,8 +11,10 @@
   font-size: 1.05rem;
 }
 
-/* An intro that opens the page (no title above it to tuck under). */
-.site-main > .doc-intro:first-child {
+/* An intro that opens the page (no title above it to tuck under), or
+   comes after the page's tip (shown or not). */
+.site-main > .doc-intro:first-child,
+.site-main > .tips-card + .doc-intro {
   margin-top: 0;
 }
 

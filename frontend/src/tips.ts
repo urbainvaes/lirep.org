@@ -48,11 +48,29 @@ export function tipFooterHtml(): string {
     </div>`;
 }
 
+// With a background picture, a page's veil starts under its tip card, which
+// stands above it (chrome.css): where the card ends, from the top of the
+// page's column, is kept on the column as --tip-end, whenever the card's
+// size changes (the window's width, its fonts) or it is hidden or shown.
+const tipEnds = new ResizeObserver((entries) => {
+  for (const entry of entries) {
+    const card = entry.target as HTMLElement;
+    const column = card.closest<HTMLElement>(".site-main");
+    if (!column || !card.isConnected) continue;
+    // (Hidden: no box.)
+    if (card.offsetParent === null) column.style.removeProperty("--tip-end");
+    else column.style.setProperty("--tip-end", `${Math.round(card.getBoundingClientRect().bottom - column.getBoundingClientRect().top)}px`);
+  }
+});
+
 /** Makes `el` the tip `id` (drawn again, it stays hidden if hidden now),
  * and binds its buttons. */
 export function bindTip(el: HTMLElement, id: string): void {
+  const before = tips.get(id);
+  if (before) tipEnds.unobserve(before);
   tips.set(id, el);
   el.hidden = hiddenNow.has(id);
+  if (el.classList.contains("tips-card")) tipEnds.observe(el);
   el.querySelector("[data-tip-hide]")?.addEventListener("click", () => {
     hiddenNow.add(id);
     el.hidden = true;
