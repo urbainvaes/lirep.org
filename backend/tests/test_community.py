@@ -83,6 +83,58 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class SharedStatsTests(unittest.TestCase):
+    """A shared opening comes with its stats, for the read-only stats page:
+    as calculated, without the name of a hidden player whose games they
+    were calculated from."""
+
+    names = community._Names(frozenset({"hidden"}), {"penned": "Pen"})
+
+    def study(self, player):
+        settings = {"source": "lichess", "database": "player", "player": player, "minRating": None, "speeds": ["blitz"]}
+        return {
+            "id": 1, "name": "Test", "side": "white", "startNodeId": None, "movesFingerprint": "current",
+            "tree": {"rootId": 0, "nodes": {"0": {"san": None, "parentId": None, "children": []}}},
+            "explorerSettings": dict(settings),
+            "stats": {
+                **settings, "winProbability": 0.6, "winProbabilityMovesFingerprint": "old",
+                "evalCp": 30, "evalMovesFingerprint": "current", "evalSettings": dict(settings),
+            },
+        }
+
+    def shared(self, owner, player, me=None):
+        request = Request({"type": "http", "session": {"username": me} if me else {}})
+        with patch.object(community, "_names", return_value=self.names), \
+                patch.object(community.store, "get_shared_study", return_value=(owner, self.study(player))):
+            return community.shared_study(1, request)
+
+    def test_stats_come_as_calculated_with_their_freshness(self):
+        opening = self.shared("alice", "alice")
+        self.assertEqual(opening["stats"], self.study("alice")["stats"])
+        self.assertEqual(opening["scoreFreshnessReason"], "Out of date: moves or starting point changed")
+        self.assertIsNone(opening["evalFreshnessReason"])
+
+    def test_a_hidden_players_name_is_left_out_for_others(self):
+        for player in ("Hidden", "penned"):
+            with self.subTest(player=player):
+                stats = self.shared("alice", player)["stats"]
+                self.assertEqual((stats["database"], stats["player"]), ("player", None))
+                self.assertEqual((stats["evalSettings"]["database"], stats["evalSettings"]["player"]), ("player", None))
+                self.assertEqual(stats["winProbability"], 0.6)
+
+    def test_the_author_sees_the_name(self):
+        self.assertEqual(self.shared("hidden", "hidden", me="Hidden")["stats"]["player"], "hidden")
+
+    def test_no_stats_yet(self):
+        study = self.study("alice")
+        study["stats"] = None
+        request = Request({"type": "http", "session": {}})
+        with patch.object(community, "_names", return_value=self.names), \
+                patch.object(community.store, "get_shared_study", return_value=("alice", study)):
+            opening = community.shared_study(1, request)
+        self.assertEqual((opening["stats"], opening["scoreFreshnessReason"], opening["evalFreshnessReason"]), (None, None, None))
+
+
 class SharedGamesTests(unittest.TestCase):
     """A shared opening's games are shown to everyone; under a hidden name
     (anonymous, or a pen name), not those the author played, whose PGN

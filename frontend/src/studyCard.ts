@@ -289,7 +289,8 @@ export function bindTitleScroll(root: HTMLElement): void {
 // The study's badge, as on its Stats page, at the top right of the card:
 // the piece of its expected evaluation (the pawn when not calculated yet),
 // in its tier's colour (grey when not calculated yet). With `statsId`, it
-// links to that study's Stats page.
+// links to that study's Stats page (read-only there for someone else's
+// shared opening).
 export function studyBadgeHtml(
   stats: { winProbability?: number | null; evalCp?: number | null },
   side: "white" | "black",

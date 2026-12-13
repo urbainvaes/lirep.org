@@ -147,16 +147,38 @@ def _shown_games(games: list[dict], owner: str, me: str | None, names: _Names) -
     ]
 
 
+def _names_hidden_player(settings: dict, names: _Names) -> bool:
+    """Whether Explorer settings are those of one player's games, and that
+    player's name is hidden."""
+    player = settings.get("player")
+    if settings.get("database") != "player" or not player:
+        return False
+    return player.lower() in names.anonymous or player.lower() in names.aliases
+
+
 def _public_settings(settings: dict, owner: str, me: str | None, names: _Names) -> dict:
     """Explorer settings as others may see them. A study built on the games
     of a player whose name is hidden would give that name away, so others
     browse it with the Lichess database instead."""
-    player = settings.get("player")
-    if settings.get("database") != "player" or not player or _is_mine(owner, me):
-        return settings
-    if player.lower() not in names.anonymous and player.lower() not in names.aliases:
+    if _is_mine(owner, me) or not _names_hidden_player(settings, names):
         return settings
     return {**settings, "database": "lichess", "player": None}
+
+
+def _public_stats(stats: dict | None, owner: str, me: str | None, names: _Names) -> dict | None:
+    """A study's stats as others may see them: still said to come from one
+    player's games, but without that player's name when it is hidden (the
+    expected score's settings, and the expected evaluation's)."""
+    if not stats or _is_mine(owner, me):
+        return stats
+
+    def nameless(settings: dict) -> dict:
+        return {**settings, "player": None} if _names_hidden_player(settings, names) else settings
+
+    public = nameless(stats)
+    if public.get("evalSettings"):
+        public = {**public, "evalSettings": nameless(public["evalSettings"])}
+    return public
 
 
 def _entry(
@@ -386,15 +408,17 @@ async def top_players() -> dict:
 
 @router.get("/api/community/studies/{study_id}")
 def shared_study(study_id: int, request: Request) -> dict:
-    """One shared opening, for the read-only viewer: its tree, side and the
-    Explorer settings its author used. Studies that are not shared (or no
-    longer shared) do not exist here. No scores: the viewer only browses."""
+    """One shared opening, for the read-only viewer and the read-only stats
+    page: its tree, side and the Explorer settings its author used, and its
+    stats as calculated, each result with the reason it may be out of date.
+    Studies that are not shared (or no longer shared) do not exist here."""
     found = store.get_shared_study(study_id)
     if found is None:
         raise HTTPException(status_code=404, detail="not found")
     owner, study = found
     me = request.session.get("username")
     names = _names()
+    stats = study.get("stats") or {}
     return {
         "id": study["id"],
         "name": study["name"],
@@ -403,6 +427,9 @@ def shared_study(study_id: int, request: Request) -> dict:
         "tree": study["tree"],
         "startNodeId": study["startNodeId"],
         "explorerSettings": _public_settings(study["explorerSettings"], owner, me, names),
+        "stats": _public_stats(study.get("stats"), owner, me, names),
+        "scoreFreshnessReason": _freshness_reason(study, "winProbability") if stats.get("winProbability") is not None else None,
+        "evalFreshnessReason": _freshness_reason(study, "eval") if stats.get("evalCp") is not None else None,
     }
 
 

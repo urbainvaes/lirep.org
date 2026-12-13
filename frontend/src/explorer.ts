@@ -275,7 +275,8 @@ export function explorerSummary(settings: {
 }): string {
   const parts: string[] = [];
   if (settings.database === "player") {
-    parts.push("Lichess", `games of ${settings.player ?? "?"}`);
+    // (No name: someone's shared stats, calculated from a hidden player's games.)
+    parts.push("Lichess", settings.player ? `games of ${settings.player}` : "one player's games");
   } else {
     parts.push(settings.source === "lirep" ? `Lirep (${LIREP_DATASET})` : "Lichess");
     parts.push(settings.database === "masters" ? "Masters" : `${settings.minRating ?? "?"}+`);

@@ -512,34 +512,11 @@ type PendingRun = {
   leaf: LeafValue;
 };
 
-function renderPage(
-  main: HTMLElement,
-  study: Study,
-  explorerDefaults: ExplorerDefaults | null,
-  knowledge: number | null,
-  cache: EvaluationCache,
-  pending?: PendingRun,
-): void {
-  const sideLabel = study.side === "white" ? "Playing White" : "Playing Black";
-  const sidePawn = `<span class="side-pawn side-pawn--${study.side}">${study.side === "white" ? "♙" : "♟"}</span>`;
-  const sideName = study.side === "white" ? "White" : "Black";
-  const opponent = study.side === "white" ? "Black" : "White";
-  const hasMoves = mainLineSans(study.tree).length > 0 || Object.keys(study.tree.nodes).length > 1;
-  const stats = study.stats;
-  const displayedCoverage = trimCoverageTail(stats?.coverage);
-  const settings = study.explorerSettings ?? { ...DEFAULT_EXPLORER_SETTINGS };
-  formSettings = { ...settings, speeds: [...settings.speeds] };
-  const formChoices = {
-    lirepAvailable: Boolean(explorerDefaults?.lirepAvailable),
-    ratingBuckets: explorerDefaults?.ratingBuckets ?? [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500],
-    speeds: explorerDefaults?.speeds ?? (["bullet", "blitz", "rapid", "classical"] as ExplorerSpeed[]),
-  };
-  const tier = scoreTier(stats?.winProbability, study.side);
-  const piece = evalPiece(stats?.evalCp);
-  const startPoint = describeStartPoint(study.tree, study.startNodeId);
-  const disabled = hasMoves ? "" : "disabled";
-
-  const scoreHtml = stats?.winProbability !== undefined
+/** The expected score as calculated, with what it was calculated with:
+ * the Stats page's block, for your own study (`own`: it may say to
+ * recalculate) or for someone's shared opening. */
+function scoreResultHtml(stats: StudyStats | null, own: boolean): string {
+  return stats?.winProbability !== undefined
     ? (() => {
         const leaf = stats.leafValue ?? "explorer";
         const outcomes = stats.winRate != null && stats.lossProbability != null
@@ -549,7 +526,7 @@ function renderPage(
               return `<p class="stat-outcomes">Win <strong>${pct(stats.winRate)}</strong> · Draw <strong>${pct(draw)}</strong> · Loss <strong>${pct(stats.lossProbability)}</strong></p>`;
             })()
           : leaf === "explorer"
-            ? `<p class="stat-outcomes">Recalculate to see wins, draws and losses.</p>`
+            ? own ? `<p class="stat-outcomes">Recalculate to see wins, draws and losses.</p>` : ""
             : `<p class="stat-outcomes">No win, draw and loss split: Stockfish gives an expected score only.</p>`;
         const leafNote = leaf === "explorer"
           ? ""
@@ -563,18 +540,173 @@ function renderPage(
       })()
     : `<div class="stat-detail__score stat-card__score--empty">—</div>
        <p class="stat-card__meta">Not calculated yet.</p>`;
+}
 
-  const evalHtml = stats?.evalCp !== undefined
-    ? `<div class="stat-detail__score">${formatExpectedEval(stats.evalCp, study.side)}</div>
+/** The expected evaluation as calculated, likewise. */
+function evalResultHtml(stats: StudyStats | null, side: "white" | "black", own: boolean): string {
+  return stats?.evalCp !== undefined
+    ? `<div class="stat-detail__score">${formatExpectedEval(stats.evalCp, side)}</div>
        <p class="stat-card__meta">Calculated with ${stats.evalSettings ? `${explorerSummary(stats.evalSettings)} · ` : ""}${
          stats.evalDepth ? `Stockfish depth ${stats.evalDepth} · ` : ""
        }${formatDate(stats.evalCalculatedAt ?? "")}${
          stats.evalMisses
            ? `<br>${stats.evalMisses} end-of-prep position${stats.evalMisses === 1 ? "" : "s"} had no engine eval (counted as 0.00).`
            : ""
-       }${stats.evalOrigin !== "local" ? "<br>Legacy server calculation; recalculate to verify." : ""}</p>`
+       }${stats.evalOrigin !== "local" ? `<br>Legacy server calculation${own ? "; recalculate to verify" : ""}.` : ""}</p>`
     : `<div class="stat-detail__score stat-card__score--empty">—</div>
        <p class="stat-card__meta">Not calculated yet.</p>`;
+}
+
+/** The page's head: the study's badge (a button: it opens the legend), its
+ * name and its side. */
+function pageHeadHtml(name: string, side: "white" | "black", stats: StudyStats | null): string {
+  const sideLabel = side === "white" ? "Playing White" : "Playing Black";
+  const sidePawn = `<span class="side-pawn side-pawn--${side}">${side === "white" ? "♙" : "♟"}</span>`;
+  const tier = scoreTier(stats?.winProbability, side);
+  const piece = evalPiece(stats?.evalCp);
+  return `
+  <div class="stat-page__header">
+    <h1>
+      <button type="button" id="piece-badge" class="piece-badge-btn" aria-label="Badge: ${TIER_LABELS[tier]} ${PIECE_LABELS[piece]} — click for details">
+        ${pieceBadgeHtml(tier, "", piece)}
+      </button>
+      ${escapeHtml(name)}
+    </h1>
+    <span class="stat-card__side">${sidePawn}${sideLabel}</span>
+  </div>`;
+}
+
+/** What the badge's colour and piece mean; hidden until the badge is
+ * clicked (bindPieceLegend). */
+function pieceLegendHtml(side: "white" | "black", stats: StudyStats | null): string {
+  const sideName = side === "white" ? "White" : "Black";
+  const tier = scoreTier(stats?.winProbability, side);
+  const piece = evalPiece(stats?.evalCp);
+  return `
+  <div class="piece-legend" id="piece-legend" hidden>
+    <p class="piece-legend__title">The colour: score tiers for ${sideName}, by expected score</p>
+    ${TIERS.map(
+      (t) => `<div class="piece-legend__row">${pieceBadgeHtml(t.tier, "sm", piece)}<span>${t.label} — ${tierThreshold(t.white, side)}% or higher</span></div>`,
+    ).join("")}
+    <div class="piece-legend__row">${pieceBadgeHtml("none", "sm", piece)}<span>No tier — under ${tierThreshold(TIERS[TIERS.length - 1].white, side)}%, below ${sideName}'s average</span></div>
+    <p class="piece-legend__note">Bronze is about ${sideName}'s average score in the Explorer; ${side === "white" ? "Black's" : "White's"} thresholds are ${BLACK_TIER_OFFSET} points ${side === "white" ? "lower" : "higher"}.</p>
+    <p class="piece-legend__title">The piece: by expected evaluation, in pawns from White's point of view</p>
+    ${PIECES.map(
+      (p, i) => `<div class="piece-legend__row">${pieceBadgeHtml(tier, "sm", p.piece)}<span>${p.label} — ${
+        i === PIECES.length - 1
+          ? `${side === "white" ? "under" : "above"} ${formatExpectedEval(PIECES[i - 1].from * 100, side)}`
+          : `${formatExpectedEval(p.from * 100, side)} or ${side === "white" ? "higher" : "lower"}`
+      }</span></div>`,
+    ).join("")}
+    <p class="piece-legend__note">The same for both sides, with the sign reversed for Black. Before the expected evaluation is calculated, the piece is the pawn.</p>
+  </div>`;
+}
+
+function bindPieceLegend(): void {
+  document.getElementById("piece-badge")?.addEventListener("click", () => {
+    const legend = document.getElementById("piece-legend") as HTMLElement;
+    legend.hidden = !legend.hidden;
+  });
+}
+
+/** Someone's shared opening, as /api/community/studies/{id} gives it: its
+ * stats can be read here, not calculated. */
+interface SharedOpening {
+  id: number;
+  name: string;
+  side: "white" | "black";
+  owner: string | null; // null: an anonymous player
+  tree: StudyTree;
+  startNodeId: number | null;
+  stats: StudyStats | null;
+  // Why a result may no longer hold (the moves changed since), or null.
+  scoreFreshnessReason: string | null;
+  evalFreshnessReason: string | null;
+}
+
+async function fetchSharedOpening(id: number): Promise<SharedOpening | null> {
+  const res = await api(`/api/community/studies/${id}`);
+  return res.ok ? res.json() : null;
+}
+
+/** The stats of a shared opening that isn't yours, read-only: what its
+ * author calculated, as on their own Stats page, without the settings and
+ * the Recalculate buttons. Where a leaderboard card's badge leads. */
+function renderSharedPage(main: HTMLElement, opening: SharedOpening): void {
+  const stats = opening.stats;
+  const opponent = opening.side === "white" ? "Black" : "White";
+  const startPoint = describeStartPoint(opening.tree, opening.startNodeId);
+  const coverage = trimCoverageTail(stats?.coverage);
+  const author = opening.owner === null
+    ? "an anonymous player"
+    : `<a class="community-owner" href="/player.html?u=${encodeURIComponent(opening.owner)}">${escapeHtml(opening.owner)}</a>`;
+  const stale = (reason: string | null) => (reason ? `<p class="stat-stale">${escapeHtml(reason)}.</p>` : "");
+
+  main.innerHTML = `
+    <div class="stat-page">
+      ${pageHeadHtml(opening.name, opening.side, stats)}
+      <p class="stat-page__sub">
+        By ${author} ·
+        ${startPoint ? `calculated from ${escapeHtml(startPoint)} onward · ` : ""}
+        <a href="/opening.html?id=${opening.id}">View the opening</a>
+      </p>
+      ${pieceLegendHtml(opening.side, stats)}
+
+      <section class="stat-result">
+        <div class="stat-result__head"><h2>Expected score</h2></div>
+        <p class="stat-result__what">Wins plus half the draws, for a player who always plays this opening's moves while opponents reply as in the Explorer.</p>
+        ${scoreResultHtml(stats, false)}
+        ${stale(opening.scoreFreshnessReason)}
+      </section>
+
+      <section class="stat-result">
+        <div class="stat-result__head"><h2>Coverage by ${opponent}'s move number</h2></div>
+        <p class="stat-result__what">Share of games still following the opening's lines after each ${opponent} reply.${startPoint ? ` Move numbers start from ${escapeHtml(startPoint)}.` : ""}</p>
+        ${stale(opening.scoreFreshnessReason)}
+        <div class="coverage-chart-wrap">
+          ${coverage.length ? `<canvas id="coverage-chart"></canvas>` : `<p class="empty-state">No coverage data.</p>`}
+        </div>
+      </section>
+
+      <section class="stat-result">
+        <div class="stat-result__head"><h2>Expected evaluation</h2></div>
+        <p class="stat-result__what">Stockfish's evaluation where the preparation ends, averaged over the opponent's replies as weighted by the Explorer. It is measured in pawns, from White's point of view (negative when Black is better).</p>
+        ${evalResultHtml(stats, opening.side, false)}
+        ${stale(opening.evalFreshnessReason)}
+      </section>
+    </div>
+  `;
+
+  if (coverage.length) {
+    renderCoverageChart(document.getElementById("coverage-chart") as HTMLCanvasElement, coverage, nodeCountsByMove(opening.tree), opponent);
+  }
+  bindPieceLegend();
+}
+
+function renderPage(
+  main: HTMLElement,
+  study: Study,
+  explorerDefaults: ExplorerDefaults | null,
+  knowledge: number | null,
+  cache: EvaluationCache,
+  pending?: PendingRun,
+): void {
+  const opponent = study.side === "white" ? "Black" : "White";
+  const hasMoves = mainLineSans(study.tree).length > 0 || Object.keys(study.tree.nodes).length > 1;
+  const stats = study.stats;
+  const displayedCoverage = trimCoverageTail(stats?.coverage);
+  const settings = study.explorerSettings ?? { ...DEFAULT_EXPLORER_SETTINGS };
+  formSettings = { ...settings, speeds: [...settings.speeds] };
+  const formChoices = {
+    lirepAvailable: Boolean(explorerDefaults?.lirepAvailable),
+    ratingBuckets: explorerDefaults?.ratingBuckets ?? [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500],
+    speeds: explorerDefaults?.speeds ?? (["bullet", "blitz", "rapid", "classical"] as ExplorerSpeed[]),
+  };
+  const startPoint = describeStartPoint(study.tree, study.startNodeId);
+  const disabled = hasMoves ? "" : "disabled";
+
+  const scoreHtml = scoreResultHtml(stats, true);
+  const evalHtml = evalResultHtml(stats, study.side, true);
 
   const cacheNote = cache.server
     ? "Stockfish runs in this browser; evaluated positions are saved on this device and on the server, and reused."
@@ -587,38 +719,14 @@ function renderPage(
 
   main.innerHTML = `
     <div class="stat-page">
-      <div class="stat-page__header">
-        <h1>
-          <button type="button" id="piece-badge" class="piece-badge-btn" aria-label="Badge: ${TIER_LABELS[tier]} ${PIECE_LABELS[piece]} — click for details">
-            ${pieceBadgeHtml(tier, "", piece)}
-          </button>
-          ${escapeHtml(study.name)}
-        </h1>
-        <span class="stat-card__side">${sidePawn}${sideLabel}</span>
-      </div>
+      ${pageHeadHtml(study.name, study.side, stats)}
       <p class="stat-page__sub">
         ${startPoint ? `Calculated from ${escapeHtml(startPoint)} onward · ` : ""}
         <a href="/study.html?id=${study.id}">Edit the study</a> ·
         <a href="/practice-session.html?id=${study.id}">Practice</a> ·
         <a href="/games.html?id=${study.id}">Games</a>
       </p>
-      <div class="piece-legend" id="piece-legend" hidden>
-        <p class="piece-legend__title">The colour: score tiers for ${sideName}, by expected score</p>
-        ${TIERS.map(
-          (t) => `<div class="piece-legend__row">${pieceBadgeHtml(t.tier, "sm", piece)}<span>${t.label} — ${tierThreshold(t.white, study.side)}% or higher</span></div>`,
-        ).join("")}
-        <div class="piece-legend__row">${pieceBadgeHtml("none", "sm", piece)}<span>No tier — under ${tierThreshold(TIERS[TIERS.length - 1].white, study.side)}%, below ${sideName}'s average</span></div>
-        <p class="piece-legend__note">Bronze is about ${sideName}'s average score in the Explorer; ${study.side === "white" ? "Black's" : "White's"} thresholds are ${BLACK_TIER_OFFSET} points ${study.side === "white" ? "lower" : "higher"}.</p>
-        <p class="piece-legend__title">The piece: by expected evaluation, in pawns from White's point of view</p>
-        ${PIECES.map(
-          (p, i) => `<div class="piece-legend__row">${pieceBadgeHtml(tier, "sm", p.piece)}<span>${p.label} — ${
-            i === PIECES.length - 1
-              ? `${study.side === "white" ? "under" : "above"} ${formatExpectedEval(PIECES[i - 1].from * 100, study.side)}`
-              : `${formatExpectedEval(p.from * 100, study.side)} or ${study.side === "white" ? "higher" : "lower"}`
-          }</span></div>`,
-        ).join("")}
-        <p class="piece-legend__note">The same for both sides, with the sign reversed for Black. Before the expected evaluation is calculated, the piece is the pawn.</p>
-      </div>
+      ${pieceLegendHtml(study.side, stats)}
 
       <section class="calc-settings">
         <div class="calc-settings__head">
@@ -726,10 +834,7 @@ function renderPage(
     renderCoverageChart(canvas, displayedCoverage, nodeCountsByMove(study.tree), opponent);
   }
 
-  document.getElementById("piece-badge")?.addEventListener("click", () => {
-    const legend = document.getElementById("piece-legend") as HTMLElement;
-    legend.hidden = !legend.hidden;
-  });
+  bindPieceLegend();
 
   const settingsBody = document.getElementById("settings-body") as HTMLElement;
   const settingsToggle = document.getElementById("settings-toggle") as HTMLButtonElement;
@@ -1044,8 +1149,24 @@ async function init(): Promise<void> {
   const main = document.getElementById("stat-main");
   if (!main) return;
 
-  if (!me.authenticated || !me.username) {
-    main.innerHTML = `
+  const studyId = studyIdFromUrl();
+  const username = me.authenticated ? me.username : undefined;
+  const [study, explorerDefaults, knowledge] = await Promise.all([
+    username && studyId ? fetchStudy<Study>(studyId) : Promise.resolve(null),
+    username ? fetchExplorerDefaults() : Promise.resolve(null),
+    username && studyId ? loadPracticeKnowledge(studyId) : Promise.resolve(null),
+  ]);
+  if (!study || !username) {
+    // Not one of your studies, or signed out: someone's shared opening can
+    // still be read.
+    const shared = studyId ? await fetchSharedOpening(studyId) : null;
+    if (shared) {
+      renderSharedPage(main, shared);
+      return;
+    }
+    main.innerHTML = username
+      ? `<div class="empty-state"><p>Study not found.</p></div>`
+      : `
       <div class="empty-state">
         <p>Sign in with your Lichess account to see study stats.</p>
         <a class="btn btn-primary" href="/auth/login">Sign in</a>
@@ -1054,19 +1175,8 @@ async function init(): Promise<void> {
     return;
   }
 
-  const studyId = studyIdFromUrl();
-  const [study, explorerDefaults, knowledge] = await Promise.all([
-    studyId ? fetchStudy<Study>(studyId) : Promise.resolve(null),
-    fetchExplorerDefaults(),
-    studyId ? loadPracticeKnowledge(studyId) : Promise.resolve(null),
-  ]);
-  if (!study) {
-    main.innerHTML = `<div class="empty-state"><p>Study not found.</p></div>`;
-    return;
-  }
-
-  const cache = await openEvaluationCache(me.username);
-  await migrateLegacyEvals(study, cache, me.username);
+  const cache = await openEvaluationCache(username);
+  await migrateLegacyEvals(study, cache, username);
   renderPage(main, study, explorerDefaults, knowledge, cache);
 }
 
