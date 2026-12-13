@@ -1,0 +1,80 @@
+/* Full transparency, an experiment (Profile → Background; background.ts):
+   with a background picture, the pages whose content is mostly cards
+   (site-main--floats: the home page, Practice, Browse, Community, the
+   players) have no veil. Their cards float on the picture, and what is not
+   on a card gets a frosted backing of its own, as small as it can be: a
+   heading or a line of text in a chip, a row of controls in a bar. The
+   pages of text (the guide, the Tutorial, the Forum, the signed-out home
+   page…) keep their veil: there it is needed.
+
+   A new piece of text set outside a card on one of these pages needs a
+   backing here too, or it can't be read on the picture. */
+:root[data-background][data-transparency="full"] .site-main.site-main--floats:not(.site-main--cards, .site-main--board):not(:has(> .practice-session)):not(:has(.landing))::before {
+  display: none;
+}
+
+/* A page's tip is no wider than the cards under it: there is no veil for
+   it to line up with. */
+:root[data-background][data-transparency="full"].tips-on .site-main.site-main--floats:not(.site-main--cards, .site-main--board):not(:has(> .practice-session)) .tips-card:not([hidden]) {
+  margin: 0 0 28px;
+}
+
+/* The backing: the cards' colour, the picture showing through a little,
+   blurred. */
+:root[data-background][data-transparency="full"] .site-main--floats:not(:has(.landing)) :is(
+  .opening-group > :is(h2, h4),
+  .activity__title,
+  .practice-stats__title,
+  .doc-intro,
+  .community-note,
+  .leaderboard > .profile-subtitle,
+  .profile-section__heading,
+  .profile-header
+) {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* A heading, or a few lines of text: a chip, as wide as its words (its
+   left edge in line with the cards'). A group's heading loses the rule
+   under it, which ran across the picture. */
+:root[data-background][data-transparency="full"] .site-main--floats:not(:has(.landing)) :is(
+  .opening-group > :is(h2, h4),
+  .activity__title,
+  .practice-stats__title,
+  .doc-intro,
+  .community-note,
+  .leaderboard > .profile-subtitle,
+  .profile-header
+) {
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 14px;
+}
+
+:root[data-background][data-transparency="full"] .site-main--floats:not(:has(.landing)) .opening-group > :is(h2, h4) {
+  border-bottom: 0;
+}
+
+/* A section's heading, with the line under it: a chip too; with controls
+   beside it (the leaderboards' metric), a bar across the page. */
+:root[data-background][data-transparency="full"] .site-main--floats:not(:has(.landing)) .profile-section__heading {
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 14px;
+}
+
+:root[data-background][data-transparency="full"] .site-main--floats:not(:has(.landing)) .profile-section__heading.leaderboards-heading {
+  width: auto;
+}
+
+:root[data-background][data-transparency="full"] .site-main--floats:not(:has(.landing)) .profile-section__heading h2 {
+  margin-bottom: 0;
+}
+
+:root[data-background][data-transparency="full"] .site-main--floats:not(:has(.landing)) .profile-header {
+  padding: 10px 20px;
+}

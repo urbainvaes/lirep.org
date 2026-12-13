@@ -3,12 +3,16 @@ import { badgeIcons, badgeShine, ICONS, setBadgePrefs, SHINES, type BadgeIcons, 
 import {
   background,
   backgroundPosition,
+  backgroundTransparency,
   DAY_AND_NIGHT,
   DAY_PHASES,
   dayPhase,
   isOwnPicture,
   PICTURES,
   POSITIONS,
+  setBackgroundTransparency,
+  TRANSPARENCIES,
+  type BackgroundTransparency,
   setBackground,
   setBackgroundPosition,
   THEMES,
@@ -78,6 +82,12 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
         <legend>The picture fills the window. When it is taller than the window, show its</legend>
         ${POSITIONS.map(
           (p) => `<label><input type="radio" name="background-position" value="${p.value}" ${p.value === backgroundPosition() ? "checked" : ""} /> ${p.label.toLowerCase()}</label>`,
+        ).join("")}
+      </fieldset>
+      <fieldset class="background-position" id="background-transparency">
+        <legend>Over the picture, the pages' content sits</legend>
+        ${TRANSPARENCIES.map(
+          (t) => `<label><input type="radio" name="background-transparency" value="${t.value}" ${t.value === backgroundTransparency() ? "checked" : ""} /> ${t.label.toLowerCase()}</label>`,
         ).join("")}
       </fieldset>
       <p class="profile-subtitle background-credits" id="background-credit">${backgroundCreditHtml(background())}</p>
@@ -317,6 +327,9 @@ function bindBackground(): void {
   bindChoices();
   document.getElementById("background-position")?.addEventListener("change", async (e) => {
     report(await setBackgroundPosition((e.target as HTMLInputElement).value as BackgroundPosition));
+  });
+  document.getElementById("background-transparency")?.addEventListener("change", async (e) => {
+    report(await setBackgroundTransparency((e.target as HTMLInputElement).value as BackgroundTransparency));
   });
   document.getElementById("background-own")?.addEventListener("submit", async (e) => {
     e.preventDefault();

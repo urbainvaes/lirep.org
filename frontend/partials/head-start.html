@@ -20,5 +20,7 @@
         }
         var y = localStorage.getItem("lirep-background-position"); // which part shows: as background.ts
         if (y === "top" || y === "bottom") document.documentElement.style.setProperty("--bg-y", y === "top" ? "0%" : "100%");
+        // Content on the picture itself, not on a veil: as background.ts
+        if (localStorage.getItem("lirep-background-transparency") === "full") document.documentElement.dataset.transparency = "full";
       } catch (e) {}
     </script>

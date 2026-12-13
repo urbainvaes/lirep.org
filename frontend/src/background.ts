@@ -153,12 +153,16 @@ function keep(value: string): void {
 
 /** The account's preference, from /api/me: it replaces this browser's copy.
  * An account without one (one from before the default) has none. */
-export function syncBackground(account: { background?: string; backgroundPosition?: string } | undefined): void {
+export function syncBackground(
+  account: { background?: string; backgroundPosition?: string; backgroundTransparency?: string } | undefined,
+): void {
   if (!account) return;
   const wanted = isBackground(account.background) ? account.background : "none";
   if (wanted !== background()) keep(wanted);
   const position = isPosition(account.backgroundPosition) ? account.backgroundPosition : DEFAULT_POSITION;
   if (position !== backgroundPosition()) keepPosition(position);
+  const transparency = isTransparency(account.backgroundTransparency) ? account.backgroundTransparency : DEFAULT_TRANSPARENCY;
+  if (transparency !== backgroundTransparency()) keepTransparency(transparency);
 }
 
 /** Which part of a picture taller than the window shows. */
@@ -211,6 +215,56 @@ export function setBackgroundPosition(value: BackgroundPosition): Promise<boolea
   return sendJson("/api/profile/preferences", "PUT", { backgroundPosition: value }).then((res) => res.ok, () => false);
 }
 
+/** Over the picture, what the pages' content sits on: a veil of the page's
+ * colour behind the whole column, or (an experiment) the picture itself,
+ * with a backing only where text needs one (styles/transparent.css). */
+export const TRANSPARENCIES = [
+  { value: "veil", label: "On a veil" },
+  { value: "full", label: "On the picture itself (experimental)" },
+] as const;
+
+export type BackgroundTransparency = (typeof TRANSPARENCIES)[number]["value"];
+
+// Must match the inline script in every page's <head>, and the backend's
+// PreferencesIn.
+const TRANSPARENCY_KEY = "lirep-background-transparency";
+const DEFAULT_TRANSPARENCY: BackgroundTransparency = "veil";
+
+function isTransparency(value: unknown): value is BackgroundTransparency {
+  return TRANSPARENCIES.some((t) => t.value === value);
+}
+
+export function backgroundTransparency(): BackgroundTransparency {
+  try {
+    const kept = localStorage.getItem(TRANSPARENCY_KEY);
+    return isTransparency(kept) ? kept : DEFAULT_TRANSPARENCY;
+  } catch {
+    return DEFAULT_TRANSPARENCY;
+  }
+}
+
+function applyTransparency(value: BackgroundTransparency): void {
+  const root = document.documentElement;
+  if (value === DEFAULT_TRANSPARENCY) delete root.dataset.transparency;
+  else root.dataset.transparency = value;
+}
+
+function keepTransparency(value: BackgroundTransparency): void {
+  try {
+    localStorage.setItem(TRANSPARENCY_KEY, value);
+  } catch {
+    // Blocked storage: the choice lasts for this page.
+  }
+  applyTransparency(value);
+}
+
+/** A choice on the account page: applied at once, and saved with the
+ * account (false if that failed). */
+export function setBackgroundTransparency(value: BackgroundTransparency): Promise<boolean> {
+  keepTransparency(value);
+  return sendJson("/api/profile/preferences", "PUT", { backgroundTransparency: value }).then((res) => res.ok, () => false);
+}
+
 /** A choice on the account page: applied at once, and saved with the
  * account (false if that failed). */
 export function setBackground(value: string): Promise<boolean> {
@@ -231,6 +285,7 @@ try {
 }
 apply(atStart);
 applyPosition(backgroundPosition());
+applyTransparency(backgroundTransparency());
 
 // Day and night: the next time of the day's photo, when it comes (checked
 // every few minutes, so a page left open follows the day).

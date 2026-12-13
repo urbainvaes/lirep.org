@@ -226,7 +226,8 @@
   border-color: var(--primary);
 }
 
-/* Which part of the picture shows: a line of three choices. */
+/* Which part of the picture shows, and what the content sits on: a line
+   of choices each. */
 .background-position {
   display: flex;
   flex-wrap: wrap;

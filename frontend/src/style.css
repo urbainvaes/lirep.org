@@ -34,3 +34,4 @@
 @import "./styles/expected-score-doc.css"; /* The guide's expected-score page: its figures. */
 @import "./styles/about.css"; /* About: the opening section. */
 @import "./styles/changelog.css"; /* The Changelog page. */
+@import "./styles/transparent.css"; /* Full transparency: content on the background picture itself (an experiment). */

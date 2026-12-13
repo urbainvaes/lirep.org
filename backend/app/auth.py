@@ -384,6 +384,9 @@ class PreferencesIn(BaseModel):
     background: str | None = None
     # Which part of a background picture taller than the window shows.
     backgroundPosition: Literal["top", "center", "bottom"] | None = None
+    # Over a background picture: the pages' content on a veil, or (an
+    # experiment) on the picture itself, backed only where it needs it.
+    backgroundTransparency: Literal["veil", "full"] | None = None
 
     @field_validator("background")
     @classmethod
