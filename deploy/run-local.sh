@@ -118,11 +118,26 @@ http {
         etag off;
         if_modified_since off;
       }
+      # And its manifest, which names the app's icons.
+      location = /m/manifest.webmanifest {
+        add_header Cache-Control "no-cache";
+        etag off;
+        if_modified_since off;
+      }
     }
     # Rookie's drawings (tools/mascot.py) keep their names when they change
     # and, as every file of the store, their date: fetched afresh, as the
     # pages are, or a browser goes on showing the ones it kept.
     location /mascot/ {
+      add_header Cache-Control "no-cache";
+      etag off;
+      if_modified_since off;
+    }
+    # Likewise the app's icons (tools/mascot.py's too), the favicon and the
+    # site's manifest, which names the icons: with the store's date (1970)
+    # and no rule, a browser held its copy to be fresh for years, and a
+    # phone asked to add the site to its home screen offered the old icon.
+    location ~ ^/(icon-[a-z0-9-]+\.png|apple-touch-icon\.png|favicon\.(png|ico)|manifest\.webmanifest)\$ {
       add_header Cache-Control "no-cache";
       etag off;
       if_modified_since off;

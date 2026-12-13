@@ -7,6 +7,12 @@ in frontend/public, made with rsvg-convert (still: it leaves the animation
 out). Run it again after changing the drawing:
 
     python3 tools/mascot.py
+
+The icons keep their names: the server has browsers fetch them afresh
+(deploy/run-local.sh), and the mobile app's service worker asks the network
+first (mobile/public/sw.js), so a new drawing needs no new address. (The
+"?v=2" on them in the manifests and the pages is from before that rule:
+phones held the earlier, black icons to be fresh for years.)
 """
 import pathlib
 import subprocess
