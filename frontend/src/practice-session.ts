@@ -108,6 +108,23 @@ function lineFilterHtml(study: Study, start: number): string {
  * Above them, the whole study at the top level; deeper, a way back up and
  * all of the line filtered. Each with how often it's played and how well
  * it's known, filled in after (fillLineStats). */
+/** How many of your moves follow `from` in the study: the positions a
+ * practice from there asks for (as the backend's practice items: every
+ * move of the studied side after it, in every variation). */
+function preparedMoves(tree: StudyTree, from: number, side: "white" | "black"): number {
+  // Whose move it is after `from`: White's when an even number were played.
+  const whiteFirst = sanPathTo(tree, from).length % 2 === 0;
+  let count = 0;
+  const walk = (id: number, whiteToMove: boolean) => {
+    for (const child of tree.nodes[id].children) {
+      if (whiteToMove === (side === "white")) count += 1;
+      walk(child, !whiteToMove);
+    }
+  };
+  walk(from, whiteFirst);
+  return count;
+}
+
 function lineMenuHtml(study: Study, levels: number[]): string {
   const tree = study.tree;
   const at = levels[levels.length - 1];
@@ -115,15 +132,18 @@ function lineMenuHtml(study: Study, levels: number[]): string {
   const back = backToStudy ? "&back=study" : "";
   const base = `/practice-session.html?id=${study.id}`;
   const label = (id: number) => lastMoveLabel(sanPathTo(tree, id));
-  const item = (href: string, name: string, current: boolean, line: number | "all", deeper: boolean) =>
-    `<div class="line-filter__row" data-line="${line}">
+  // After each line's name, in grey: how many of your moves it holds.
+  const item = (href: string, name: string, current: boolean, line: number | "all", deeper: boolean) => {
+    const prepared = preparedMoves(tree, line === "all" ? at : line, study.side);
+    return `<div class="line-filter__row" data-line="${line}">
       <a class="line-filter__item${current ? " line-filter__item--current" : ""}" role="menuitemradio" aria-checked="${current}" href="${href}">
-        <span class="line-filter__name">${escapeHtml(name)}</span>
+        <span class="line-filter__name">${escapeHtml(name)} <span class="line-filter__count" title="Your prepared moves in this line">(${prepared})</span></span>
         <span class="line-figure line-filter__share" title="How often it's played, in the Opening Explorer">${line === "all" || line === at ? "" : figureHtml("share")}</span>
         <span class="line-figure line-filter__known" title="How well you know it">${figureHtml("known")}</span>
       </a>
       ${deeper ? `<button class="line-filter__deeper" type="button" data-deeper="${line}" title="Filter further: its own lines" aria-label="Filter further, within ${escapeHtml(name)}">›</button>` : ""}
     </div>`;
+  };
   const top = levels.length === 1;
   const up = top ? "" : levels.length === 2 ? "All lines" : `After ${label(levels[levels.length - 2])}`;
   return `${top ? "" : `<button class="line-filter__back" type="button" data-back>‹ ${escapeHtml(up)}</button>`}

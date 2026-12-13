@@ -89,6 +89,10 @@
   grid-template-columns: minmax(4.5em, auto) auto auto 28px;
   column-gap: 14px;
   row-gap: 2px;
+  /* As wide as its rows: placed absolutely beside a small button, it would
+     otherwise take its narrowest width, the names' column at 4.5em. */
+  width: max-content;
+  max-width: calc(100vw - 32px);
   min-width: 150px;
   padding: 6px;
   background: var(--panel-bg);
@@ -113,7 +117,10 @@
   grid-column: 1 / 4;
   grid-template-columns: subgrid;
   align-items: center;
-  padding: 6px 10px 6px 28px;
+  /* (The room for the current line's check mark is the name's own, below:
+     the grid then counts it in the name's column, which a padding here it
+     doesn't, letting a long name run into the next column.) */
+  padding: 6px 10px 6px 0;
   border-radius: 5px;
   color: var(--text);
   text-decoration: none;
@@ -124,6 +131,16 @@
 .line-filter__item:hover {
   background: var(--card-nested-bg);
   color: var(--text-strong);
+}
+
+.line-filter__name {
+  padding-left: 28px;
+}
+
+/* After a line's name: how many of your moves it holds, in grey. */
+.line-filter__count {
+  color: var(--text-dim);
+  font-weight: 400;
 }
 
 .line-filter__share,
