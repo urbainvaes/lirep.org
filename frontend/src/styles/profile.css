@@ -285,26 +285,36 @@
 
 /* Which part of the picture shows, and what the content sits on: a line
    of choices each, above the pictures. */
-.background-position {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
-  margin: 0 0 8px;
+/* The Background section's options (Position, Transparency, Picture): each
+   its name in bold, what it does after it, and its choices on a line of
+   their own; some room between one option and the next. */
+.background-option {
+  margin: 0 0 22px;
   padding: 0;
   border: 0;
-  color: var(--text-strong);
   font-size: 0.9rem;
 }
 
-.background-position legend {
-  float: left;
+.background-option > legend,
+.background-option__label {
+  margin: 0 0 8px;
   padding: 0;
-  margin-right: 4px;
   color: var(--text-dim);
 }
 
-.background-position label {
+.background-option > legend strong,
+.background-option__label strong {
+  color: var(--text-strong);
+}
+
+.background-option__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--text-strong);
+}
+
+.background-option__choices label {
   display: inline-flex;
   align-items: center;
   gap: 5px;

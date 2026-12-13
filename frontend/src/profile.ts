@@ -68,22 +68,28 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
       <div class="profile-section__heading">
         <div>
           <h2>Background</h2>
-          <p class="profile-subtitle">A picture around the website's pages, on all your devices.</p>
         </div>
       </div>
-      <fieldset class="background-position" id="background-position">
-        <legend>The picture fills the window. When it is taller than the window, show its</legend>
-        ${POSITIONS.map(
-          (p) => `<label><input type="radio" name="background-position" value="${p.value}" ${p.value === backgroundPosition() ? "checked" : ""} /> ${p.label.toLowerCase()}</label>`,
-        ).join("")}
+      <fieldset class="background-option" id="background-position">
+        <legend><strong>Position:</strong> the picture fills the window. When it is taller than the window, show its</legend>
+        <div class="background-option__choices">
+          ${POSITIONS.map(
+            (p) => `<label><input type="radio" name="background-position" value="${p.value}" ${p.value === backgroundPosition() ? "checked" : ""} /> ${p.label.toLowerCase()}</label>`,
+          ).join("")}
+        </div>
       </fieldset>
-      <fieldset class="background-position" id="background-transparency">
-        <legend>Over the picture, the pages' content has</legend>
-        ${TRANSPARENCIES.map(
-          (t) => `<label><input type="radio" name="background-transparency" value="${t.value}" ${t.value === backgroundTransparency() ? "checked" : ""} /> ${t.label.toLowerCase()}</label>`,
-        ).join("")}
+      <fieldset class="background-option" id="background-transparency">
+        <legend><strong>Transparency:</strong> over the picture, the pages' content has</legend>
+        <div class="background-option__choices">
+          ${TRANSPARENCIES.map(
+            (t) => `<label><input type="radio" name="background-transparency" value="${t.value}" ${t.value === backgroundTransparency() ? "checked" : ""} /> ${t.label.toLowerCase()}</label>`,
+          ).join("")}
+        </div>
       </fieldset>
-      ${backgroundChoicesHtml()}
+      <div class="background-option">
+        <p class="background-option__label"><strong>Picture:</strong> choose a picture around the website's pages, on all your devices.</p>
+        ${backgroundChoicesHtml()}
+      </div>
       <p class="profile-subtitle background-credits" id="background-credit">${backgroundCreditHtml(background())}</p>
       <span id="profile-background-status" class="profile-subtitle" role="status"></span>
     </section>
