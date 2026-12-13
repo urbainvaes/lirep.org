@@ -1,7 +1,12 @@
 .doc-main {
   --main-pad-top: 40px;
-  max-width: 900px;
   padding-top: var(--main-pad-top);
+}
+
+/* A column for reading: narrower than the site's (.site-main), except on
+   the About page, which is as wide as the Studies and Practice pages. */
+.doc-main:not(.about-main) {
+  max-width: 900px;
 }
 
 .doc-intro {

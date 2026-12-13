@@ -1,9 +1,7 @@
 /* The Tutorial: a contents list by tab, then per tab a short text and a
    screenshot whose numbered markers (an SVG over the image, see
-   tutorial.html) the legend under it explains. */
-.tut-page {
-  max-width: 980px;
-}
+   tutorial.html) the legend under it explains. As wide as the Studies and
+   Practice pages (the site's column: .site-main). */
 
 /* Links as in the documentation; the contents' pills keep their own. */
 .tut-page a {
