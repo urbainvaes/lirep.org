@@ -147,12 +147,66 @@
   border: 0;
 }
 
-.background-choices__theme {
-  margin: 14px 0 6px;
-  color: var(--text-dim);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+/* The background: its categories, one open at a time, in a row of pills;
+   under them, the open one's pictures. */
+.background-categories,
+.background-list {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.background-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 12px;
+}
+
+.background-category {
+  position: relative;
+  padding: 5px 13px;
+  background: var(--card-nested-bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-strong);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.background-category:hover {
+  border-color: var(--primary);
+}
+
+.background-category:has(input:checked) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.background-category:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.background-category input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The category of the picture in use: a dot, to find it again when
+   another one is open. */
+.background-category--in-use::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
 }
 
 .background-choices__row {
@@ -206,7 +260,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
+}
+
+.background-choices__row + .background-own {
+  margin-top: 12px;
 }
 
 .background-own input {
@@ -227,13 +284,13 @@
 }
 
 /* Which part of the picture shows, and what the content sits on: a line
-   of choices each. */
+   of choices each, above the pictures. */
 .background-position {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 16px;
-  margin: 14px 0 0;
+  margin: 0 0 8px;
   padding: 0;
   border: 0;
   color: var(--text-strong);

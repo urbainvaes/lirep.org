@@ -71,13 +71,6 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
           <p class="profile-subtitle">A picture around the website's pages, on all your devices.</p>
         </div>
       </div>
-      ${backgroundChoicesHtml()}
-      <form id="background-own" class="background-own">
-        <label for="background-own-url">Your own picture</label>
-        <input id="background-own-url" type="url" inputmode="url" placeholder="https://…" maxlength="500"
-          value="${isOwnPicture(background()) ? escapeHtml(background()) : ""}" />
-        <button class="btn btn-secondary" type="submit">Use it</button>
-      </form>
       <fieldset class="background-position" id="background-position">
         <legend>The picture fills the window. When it is taller than the window, show its</legend>
         ${POSITIONS.map(
@@ -90,6 +83,7 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
           (t) => `<label><input type="radio" name="background-transparency" value="${t.value}" ${t.value === backgroundTransparency() ? "checked" : ""} /> ${t.label.toLowerCase()}</label>`,
         ).join("")}
       </fieldset>
+      ${backgroundChoicesHtml()}
       <p class="profile-subtitle background-credits" id="background-credit">${backgroundCreditHtml(background())}</p>
       <span id="profile-background-status" class="profile-subtitle" role="status"></span>
     </section>
@@ -285,8 +279,28 @@ function backgroundCreditHtml(value: string): string {
     <a href="${picture.source}" target="_blank" rel="noopener noreferrer">source</a>`;
 }
 
-// None, the site's pictures by theme, and your own when it's the one chosen.
-function backgroundChoicesHtml(): string {
+// The background is chosen in two steps: a category (no picture, one of
+// the site's themes, or a picture of your own), then, under the categories,
+// one of that category's pictures. Day and night, the Delicate Arch by the
+// hour, is with the Desert's.
+type BackgroundCategory = "none" | (typeof THEMES)[number] | "own";
+
+const CATEGORIES: { value: BackgroundCategory; label: string }[] = [
+  { value: "none", label: "None" },
+  ...THEMES.map((theme) => ({ value: theme, label: theme })),
+  { value: "own", label: "Your own" },
+];
+const DAY_AND_NIGHT_THEME: BackgroundCategory = "Desert";
+
+function categoryOf(value: string): BackgroundCategory {
+  if (value === "none") return "none";
+  if (value === DAY_AND_NIGHT) return DAY_AND_NIGHT_THEME;
+  return PICTURES.find((p) => p.value === value)?.theme ?? "own";
+}
+
+/** A category's pictures (for "none", the one choice of no picture; for
+ * "own", the field for its address). */
+function backgroundListHtml(category: BackgroundCategory): string {
   const current = background();
   const card = (value: string, label: string, thumb: string | null) => `
     <label class="background-choice">
@@ -294,21 +308,37 @@ function backgroundChoicesHtml(): string {
       <span class="background-choice__thumb" aria-hidden="true"${thumb ? ` style="background-image:url('${thumb}')"` : ""}></span>
       <span class="background-choice__name">${escapeHtml(label)}</span>
     </label>`;
+  if (category === "none") return `<div class="background-choices__row">${card("none", "No picture", null)}</div>`;
+  if (category === "own") {
+    return `
+      ${isOwnPicture(current) ? `<div class="background-choices__row">${card(current, "Your own", current)}</div>` : ""}
+      <form id="background-own" class="background-own">
+        <label for="background-own-url">The picture's address</label>
+        <input id="background-own-url" type="url" inputmode="url" placeholder="https://…" maxlength="500"
+          value="${isOwnPicture(current) ? escapeHtml(current) : ""}" />
+        <button class="btn btn-secondary" type="submit">Use it</button>
+      </form>`;
+  }
+  return `<div class="background-choices__row">
+      ${category === DAY_AND_NIGHT_THEME ? card(DAY_AND_NIGHT, "Day and night", `/backgrounds/arch-${dayPhase()}-thumb.webp`) : ""}
+      ${PICTURES.filter((p) => p.theme === category).map((p) => card(p.value, p.label, `/backgrounds/${p.value}-thumb.webp`)).join("")}
+    </div>`;
+}
+
+// The categories, the one of the picture in use open, and its pictures.
+function backgroundChoicesHtml(): string {
+  const open = categoryOf(background());
   return `
-    <fieldset class="background-choices" id="background-choices" aria-label="Background">
-      <div class="background-choices__row">
-        ${card("none", "None", null)}
-        ${card(DAY_AND_NIGHT, "Day and night", `/backgrounds/arch-${dayPhase()}-thumb.webp`)}
-        ${isOwnPicture(current) ? card(current, "Your own", current) : ""}
-      </div>
-      ${THEMES.map((theme) => {
-        const pictures = PICTURES.filter((p) => p.theme === theme);
-        return pictures.length
-          ? `<p class="background-choices__theme">${theme}</p>
-            <div class="background-choices__row">${pictures.map((p) => card(p.value, p.label, `/backgrounds/${p.value}-thumb.webp`)).join("")}</div>`
-          : "";
-      }).join("")}
-    </fieldset>`;
+    <div class="background-choices" id="background-choices">
+      <fieldset class="background-categories" aria-label="Background: category">
+        ${CATEGORIES.map(
+          (c) => `<label class="background-category${c.value === open ? " background-category--in-use" : ""}">
+            <input type="radio" name="background-category" value="${c.value}" ${c.value === open ? "checked" : ""} />${c.label}
+          </label>`,
+        ).join("")}
+      </fieldset>
+      <fieldset class="background-list" id="background-list" aria-label="Background: picture">${backgroundListHtml(open)}</fieldset>
+    </div>`;
 }
 
 // The background: applied at once, to this page too.
@@ -317,34 +347,43 @@ function bindBackground(): void {
   const report = (saved: boolean) => {
     if (status) status.textContent = saved ? "" : "Shown in this browser, but not saved with your account. Please try again.";
   };
-  const bindChoices = () =>
-    document.getElementById("background-choices")?.addEventListener("change", async (e) => {
-      const value = (e.target as HTMLInputElement).value;
-      const credit = document.getElementById("background-credit");
-      if (credit) credit.innerHTML = backgroundCreditHtml(value);
-      report(await setBackground(value));
-    });
-  bindChoices();
-  document.getElementById("background-position")?.addEventListener("change", async (e) => {
-    report(await setBackgroundPosition((e.target as HTMLInputElement).value as BackgroundPosition));
+  const choices = document.getElementById("background-choices");
+  const list = document.getElementById("background-list") as HTMLElement;
+  const credit = document.getElementById("background-credit") as HTMLElement;
+  // The picture in use changed: its credit, and which category it is in.
+  const chosen = async (value: string) => {
+    const saved = setBackground(value);
+    credit.innerHTML = backgroundCreditHtml(value);
+    for (const input of choices?.querySelectorAll<HTMLInputElement>('input[name="background-category"]') ?? []) {
+      input.parentElement?.classList.toggle("background-category--in-use", input.value === categoryOf(value));
+    }
+    report(await saved);
+  };
+  choices?.addEventListener("change", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.name === "background") {
+      void chosen(input.value);
+    } else if (input.name === "background-category") {
+      // A category only opens its pictures: nothing is chosen yet.
+      list.innerHTML = backgroundListHtml(input.value as BackgroundCategory);
+      if (status) status.textContent = "";
+    }
   });
-  document.getElementById("background-transparency")?.addEventListener("change", async (e) => {
-    report(await setBackgroundTransparency((e.target as HTMLInputElement).value as BackgroundTransparency));
-  });
-  document.getElementById("background-own")?.addEventListener("submit", async (e) => {
+  choices?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const url = (document.getElementById("background-own-url") as HTMLInputElement).value.trim();
     if (!/^https:\/\/[^\s"'()\\<>]+$/.test(url) || url.length > 500) {
       if (status) status.textContent = "Give the picture's address, starting with https://.";
       return;
     }
-    const saved = await setBackground(url);
-    const choices = document.getElementById("background-choices");
-    if (choices) choices.outerHTML = backgroundChoicesHtml();
-    const credit = document.getElementById("background-credit");
-    if (credit) credit.innerHTML = "";
-    bindChoices();
-    report(saved);
+    await chosen(url);
+    list.innerHTML = backgroundListHtml("own");
+  });
+  document.getElementById("background-position")?.addEventListener("change", async (e) => {
+    report(await setBackgroundPosition((e.target as HTMLInputElement).value as BackgroundPosition));
+  });
+  document.getElementById("background-transparency")?.addEventListener("change", async (e) => {
+    report(await setBackgroundTransparency((e.target as HTMLInputElement).value as BackgroundTransparency));
   });
 }
 
