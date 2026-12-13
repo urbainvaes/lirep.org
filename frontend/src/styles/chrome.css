@@ -219,13 +219,19 @@ body {
   }
 }
 
-:root[data-background] .site-main--cards .profile-header {
+/* The profile page's heading: centred over its cards, with a background
+   picture or without, so that it doesn't move when one is chosen. */
+.site-main--cards .profile-header {
   width: fit-content;
-  /* Centred over the cards; the padding taken from above and below it, so
-     the cards stay where they were. */
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* With a picture, in a frosted box: its padding taken from above and
+   below it, so the heading and the cards stay where they were. */
+:root[data-background] .site-main--cards .profile-header {
   margin: -10px auto 14px;
   padding: 10px 20px;
-  text-align: center;
   border-radius: 10px;
   background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
   -webkit-backdrop-filter: blur(12px);
