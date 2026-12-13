@@ -79,6 +79,26 @@ class CommunityFreshnessTests(unittest.TestCase):
                     self.assertEqual(counts["lirepOpenings"], 0)
 
 
+class MovesLeaderboardTests(unittest.TestCase):
+    def test_ranked_by_moves_per_side_whatever_the_stats(self):
+        def study(id_, side, moves):
+            nodes = {"0": {"san": None, "parentId": None, "children": [1] if moves else []}}
+            for n in range(1, moves + 1):
+                nodes[str(n)] = {"san": "x", "parentId": n - 1, "children": [n + 1] if n < moves else []}
+            return {"id": id_, "name": f"S{id_}", "side": side, "startNodeId": None, "tree": {"rootId": 0, "nodes": nodes},
+                    "explorerSettings": {}, "stats": None}
+        shared = [("alice", study(1, "white", 3)), ("bob", study(2, "white", 7)), ("carol", study(3, "black", 5))]
+        request = Request({"type": "http", "session": {}})
+        with (
+            patch.object(community.store, "list_shared_studies", return_value=shared),
+            patch.object(community, "_names", return_value=community._Names()),
+            patch.object(community, "_main_line", return_value=[]),
+            patch.object(community, "start_line", return_value=[]),
+        ):
+            rows = community.openings_by_moves(request)
+        self.assertEqual([(r["id"], r["rank"], r["moves"]) for r in rows], [(2, 1, 7), (1, 2, 3), (3, 1, 5)])
+
+
 if __name__ == "__main__":
     unittest.main()
 

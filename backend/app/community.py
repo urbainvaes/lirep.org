@@ -533,6 +533,34 @@ def openings_by_eval(request: Request, source: Source = "lichess") -> list[dict]
     return shown
 
 
+@router.get("/api/community/openings-by-moves")
+def openings_by_moves(request: Request) -> list[dict]:
+    """Like /api/community/openings, ranked by the number of moves in the
+    study (the cards' count: every move of the tree, yours and the replies,
+    in every variation), most first; ties by lines, most first. Every shared
+    study is ranked, whatever its stats: the count needs no Explorer."""
+    me = request.session.get("username")
+    names = _names()
+    entries = [
+        {
+            "id": study["id"],
+            "name": study["name"],
+            "side": study["side"],
+            **_owner_fields(owner, me, names),
+            **_card_fields(study, owner, me, names),
+            "rank": None,
+        }
+        for owner, study in store.list_shared_studies()
+    ]
+    shown: list[dict] = []
+    for side in ("white", "black"):
+        ranked = sorted((e for e in entries if e["side"] == side), key=lambda e: (-e["moves"], -e["lines"], e["id"]))
+        for rank, entry in enumerate(ranked[:LEADERBOARD_SIZE], start=1):
+            entry["rank"] = rank
+            shown.append(entry)
+    return shown
+
+
 @router.post("/api/community/import/{study_id}")
 def import_study(study_id: int, request: Request) -> dict:
     me = request.session.get("username")

@@ -54,6 +54,13 @@ interface Badge {
   evalFreshnessReason: string | null;
 }
 
+// A row of the leaderboard by number of moves (/api/community/openings-by-moves):
+// every shared study, its size the metric; the card's fields, nothing more.
+type MovesOpening = Pick<
+  Opening,
+  "rank" | "id" | "name" | "side" | "owner" | "anonymous" | "mine" | "moves" | "lines" | "games" | "startLine" | "mainLine" | "badge"
+>;
+
 // A row of the leaderboard by expected evaluation (/api/community/openings-by-eval).
 interface EvalOpening {
   rank: number;
@@ -158,8 +165,9 @@ interface Leaderboard<T> {
   /** How it ranks: said under the leaderboards' title, with it and the
    * switches in one heading, while this leaderboard is the one shown. */
   description: string;
-  /** The value of the expected result it ranks by, in bold on its cards. */
-  ranked: "score" | "eval";
+  /** What it ranks by, in bold on its cards: a value of the expected
+   * result, or the number of moves. */
+  ranked: "score" | "eval" | "moves";
   settings: (opening: T) => Setting[];
   empty: (side: string) => string;
 }
@@ -193,6 +201,18 @@ const BY_EXPECTED_SCORE: Leaderboard<Opening> = {
   empty: (side) => `No ranked openings for ${side} yet.`,
 };
 
+const BY_NUMBER_OF_MOVES: Leaderboard<MovesOpening> = {
+  id: "leaderboard-moves",
+  title: "By number of moves",
+  description:
+    "Ranked by the number of moves in the study, yours and the replies you prepared, in every variation: the largest " +
+    "preparations first. Every shared study is ranked, whatever its stats.",
+  ranked: "moves",
+  // The count needs no Explorer: no settings to show.
+  settings: () => [],
+  empty: (side) => `No shared openings for ${side} yet.`,
+};
+
 const BY_EXPECTED_EVALUATION: Leaderboard<EvalOpening> = {
   id: "leaderboard-eval",
   title: "By expected evaluation",
@@ -223,6 +243,8 @@ function gamesHref(opening: LeaderboardRow): string {
 // line (its games open read-only, or in the Games page for your own), and
 // at the bottom the author, then Import.
 function renderCard<T extends LeaderboardRow>(board: Leaderboard<T>, opening: T, signedIn: boolean): string {
+  const settings = board.settings(opening);
+  const size = studySizeHtml({ moves: opening.moves, lines: opening.lines, games: { count: opening.games, href: gamesHref(opening) } });
   return `
     <article class="study-card study-card--summary">
       ${studyCardBodyHtml({
@@ -230,18 +252,18 @@ function renderCard<T extends LeaderboardRow>(board: Leaderboard<T>, opening: T,
         titleText: opening.name,
         headerEnd: `<span class="study-card__header-end">${studyBadgeHtml(opening.badge, opening.side, opening.id)}</span>`,
         stats: opening.badge,
-        ranked: board.ranked,
+        ranked: board.ranked === "moves" ? undefined : board.ranked,
         afterResult: `${opening.badge.scoreFreshnessReason ? `<p class="study-card__meta">Expected score: ${escapeHtml(opening.badge.scoreFreshnessReason)}</p>` : ""}
           ${opening.badge.evalFreshnessReason ? `<p class="study-card__meta">Expected evaluation: ${escapeHtml(opening.badge.evalFreshnessReason)}</p>` : ""}
-          <details class="study-card__meta study-card__settings">
+          ${settings.length ? `<details class="study-card__meta study-card__settings">
           <summary>Calculation settings</summary>
-          <div class="study-card__settings-list">${settingsHtml(board.settings(opening))}</div>
-        </details>`,
+          <div class="study-card__settings-list">${settingsHtml(settings)}</div>
+        </details>` : ""}`,
         startLine: opening.startLine,
         board: { mainLine: opening.mainLine },
         side: opening.side,
       })}
-      <p class="study-card__meta">${studySizeHtml({ moves: opening.moves, lines: opening.lines, games: { count: opening.games, href: gamesHref(opening) } })}</p>
+      <p class="study-card__meta">${board.ranked === "moves" ? size.replace(/^\d+ moves?/, "<strong>$&</strong>") : size}</p>
       <div class="study-card__footer">
         <span class="study-card__author">by ${ownerHtml(opening)}</span>
         ${actionsHtml(opening, signedIn)}
@@ -375,6 +397,7 @@ function render(
   summary: Summary,
   openings: Opening[],
   evalOpenings: EvalOpening[],
+  movesOpenings: MovesOpening[],
   signedIn: boolean,
 ): void {
   main.innerHTML = `
@@ -390,6 +413,7 @@ function render(
             <span class="source-switch__label">Metric</span>
             <button type="button" data-metric="score" aria-pressed="true">Expected score</button>
             <button type="button" data-metric="eval" aria-pressed="false">Expected evaluation</button>
+            <button type="button" data-metric="moves" aria-pressed="false">Number of moves</button>
           </div>
           <div class="source-switch" role="group" aria-label="Explorer data" ${summary.lirepOpenings ? "" : "hidden"}>
             <span class="source-switch__label">Explorer data</span>
@@ -403,6 +427,7 @@ function render(
       <div class="leaderboards">
         ${renderLeaderboard(BY_EXPECTED_SCORE, openings, signedIn)}
         ${renderLeaderboard(BY_EXPECTED_EVALUATION, evalOpenings, signedIn)}
+        ${renderLeaderboard(BY_NUMBER_OF_MOVES, movesOpenings, signedIn)}
       </div>
     </section>
 
@@ -478,20 +503,21 @@ function render(
 
   switchButtons.forEach((b) => b.addEventListener("click", () => void show(b.dataset.source as Source)));
 
-  // One leaderboard at a time; both are already loaded, so switching is instant.
+  // One leaderboard at a time; all are already loaded, so switching is instant.
   const metricButtons = [...main.querySelectorAll<HTMLButtonElement>(".source-switch [data-metric]")];
+  const boards = { score: BY_EXPECTED_SCORE, eval: BY_EXPECTED_EVALUATION, moves: BY_NUMBER_OF_MOVES };
   const sections = {
     score: main.querySelector<HTMLElement>(`#${BY_EXPECTED_SCORE.id}-section`)!,
     eval: main.querySelector<HTMLElement>(`#${BY_EXPECTED_EVALUATION.id}-section`)!,
+    moves: main.querySelector<HTMLElement>(`#${BY_NUMBER_OF_MOVES.id}-section`)!,
   };
   const ranked = main.querySelector<HTMLElement>("#leaderboards-ranked")!;
   metricButtons.forEach((button) =>
     button.addEventListener("click", () => {
       const metric = button.dataset.metric as keyof typeof sections;
       metricButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-      sections.score.hidden = metric !== "score";
-      sections.eval.hidden = metric !== "eval";
-      ranked.textContent = (metric === "score" ? BY_EXPECTED_SCORE : BY_EXPECTED_EVALUATION).description;
+      for (const [key, section] of Object.entries(sections)) section.hidden = key !== metric;
+      ranked.textContent = boards[metric].description;
     }),
   );
 }
@@ -506,13 +532,14 @@ async function init(): Promise<void> {
   void applyBoardTheme();
 
   try {
-    const [summaryRes, openingsRes, evalRes] = await Promise.all([
+    const [summaryRes, openingsRes, evalRes, movesRes] = await Promise.all([
       api("/api/community/summary"),
       api("/api/community/openings"),
       api("/api/community/openings-by-eval"),
+      api("/api/community/openings-by-moves"),
     ]);
-    checked(summaryRes, openingsRes, evalRes);
-    render(main, await summaryRes.json(), await openingsRes.json(), await evalRes.json(), me.authenticated);
+    checked(summaryRes, openingsRes, evalRes, movesRes);
+    render(main, await summaryRes.json(), await openingsRes.json(), await evalRes.json(), await movesRes.json(), me.authenticated);
   } catch (err) {
     main.innerHTML = `<div class="empty-state"><p>${escapeHtml(failure("Could not load the community page.", err))}</p></div>`;
   }
