@@ -18,7 +18,6 @@ import {
   THEMES,
   type BackgroundPosition,
 } from "./background";
-import { setTexture, texture, TEXTURES, type Texture } from "./texture";
 import { palette, PALETTES, setPalette, type Palette } from "./palette";
 import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
 import { ratingGridHtml, type Ratings } from "./ratings";
@@ -82,12 +81,6 @@ function renderProfile(main: HTMLElement, profile: ProfileResponse): void {
         <legend>Over the picture, the pages' content has</legend>
         ${TRANSPARENCIES.map(
           (t) => `<label><input type="radio" name="background-transparency" value="${t.value}" ${t.value === backgroundTransparency() ? "checked" : ""} /> ${t.label.toLowerCase()}</label>`,
-        ).join("")}
-      </fieldset>
-      <fieldset class="background-position" id="texture">
-        <legend>The header, and the veil over the picture, have the texture</legend>
-        ${TEXTURES.map(
-          (t) => `<label><input type="radio" name="texture" value="${t.value}" ${t.value === texture() ? "checked" : ""} /> ${t.label.toLowerCase()}</label>`,
         ).join("")}
       </fieldset>
       ${backgroundChoicesHtml()}
@@ -391,9 +384,6 @@ function bindBackground(): void {
   });
   document.getElementById("background-transparency")?.addEventListener("change", async (e) => {
     report(await setBackgroundTransparency((e.target as HTMLInputElement).value as BackgroundTransparency));
-  });
-  document.getElementById("texture")?.addEventListener("change", async (e) => {
-    report(await setTexture((e.target as HTMLInputElement).value as Texture));
   });
 }
 

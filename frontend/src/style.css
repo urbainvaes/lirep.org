@@ -35,4 +35,3 @@
 @import "./styles/about.css"; /* About: the opening section. */
 @import "./styles/changelog.css"; /* The Changelog page. */
 @import "./styles/transparent.css"; /* Full transparency: content on the background picture itself (an experiment). */
-@import "./styles/textures.css"; /* A texture on the header and the veil. */
