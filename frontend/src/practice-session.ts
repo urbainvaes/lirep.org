@@ -14,7 +14,7 @@ import type { ExplorerSettings } from "./explorer";
 import { escapeHtml, fetchMe, renderAuthArea, renderSignedOut } from "./layout";
 import { PracticeRun, type PracticeQueue } from "./practiceRun";
 import { buildSteps, PRACTICE_ANIMATION_MS } from "./practiceSteps";
-import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, numberedLine, pathTo, positionAt, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
+import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, numberedLine, pathTo, positionAt, preparedMoves, sanPathTo, setLichessOrientation, type StudyTree } from "./tree";
 
 interface Study {
   id: number;
@@ -108,23 +108,6 @@ function lineFilterHtml(study: Study, start: number): string {
  * Above them, the whole study at the top level; deeper, a way back up and
  * all of the line filtered. Each with how often it's played and how well
  * it's known, filled in after (fillLineStats). */
-/** How many of your moves follow `from` in the study: the positions a
- * practice from there asks for (as the backend's practice items: every
- * move of the studied side after it, in every variation). */
-function preparedMoves(tree: StudyTree, from: number, side: "white" | "black"): number {
-  // Whose move it is after `from`: White's when an even number were played.
-  const whiteFirst = sanPathTo(tree, from).length % 2 === 0;
-  let count = 0;
-  const walk = (id: number, whiteToMove: boolean) => {
-    for (const child of tree.nodes[id].children) {
-      if (whiteToMove === (side === "white")) count += 1;
-      walk(child, !whiteToMove);
-    }
-  };
-  walk(from, whiteFirst);
-  return count;
-}
-
 function lineMenuHtml(study: Study, levels: number[]): string {
   const tree = study.tree;
   const at = levels[levels.length - 1];

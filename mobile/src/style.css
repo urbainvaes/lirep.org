@@ -964,6 +964,12 @@ a {
   text-overflow: ellipsis;
 }
 
+/* After a line's name: how many of your moves it holds, in grey. */
+.lines__count {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
 /* The lines' card: wider than the end's, and held high rather than
    centred, so its top stays put going into a line's own lines. */
 #lines {

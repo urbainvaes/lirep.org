@@ -75,6 +75,23 @@ export function sanPathTo(tree: StudyTree, nodeId: number): string[] {
     .filter((san): san is string => san !== null);
 }
 
+/** How many of your moves follow `from` in the study: the positions a
+ * practice from there asks for (as the backend's practice items: every
+ * move of the studied side after it, in every variation). */
+export function preparedMoves(tree: StudyTree, from: number, side: "white" | "black"): number {
+  // Whose move it is after `from`: White's when an even number were played.
+  const whiteFirst = sanPathTo(tree, from).length % 2 === 0;
+  let count = 0;
+  const walk = (id: number, whiteToMove: boolean) => {
+    for (const child of tree.nodes[id].children) {
+      if (whiteToMove === (side === "white")) count += 1;
+      walk(child, !whiteToMove);
+    }
+  };
+  walk(from, whiteFirst);
+  return count;
+}
+
 /** The study's main lines, for practising one alone: from `start`, along
  * its only moves, the moves at the first position with more than one, in
  * the tree's order; none if it never branches. */

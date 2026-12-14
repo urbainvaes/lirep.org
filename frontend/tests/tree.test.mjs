@@ -45,6 +45,17 @@ test("the practice filter's lines: where the tree first branches, level by level
   assert.deepEqual(tree.lineLevels(t, t.rootId, 8), [0, 5]);
 });
 
+test("the moves prepared in a line: the studied side's, in every variation after it", async () => {
+  const t = await study();
+  // White's: 1.e4 and 2.Nf3 twice; Black's: every reply.
+  assert.equal(tree.preparedMoves(t, t.rootId, "white"), 3);
+  assert.equal(tree.preparedMoves(t, t.rootId, "black"), 6);
+  // After 1...c5: 2.Nf3 for White; 2...d6 and 2...Nc6 for Black.
+  assert.equal(tree.preparedMoves(t, 5, "white"), 1);
+  assert.equal(tree.preparedMoves(t, 5, "black"), 2);
+  assert.equal(tree.preparedMoves(t, 9, "white"), 0);
+});
+
 test("the next and the previous variation at the nearest branching", async () => {
   const t = await study();
   assert.equal(tree.siblingVariation(t, 2, 1), 5);

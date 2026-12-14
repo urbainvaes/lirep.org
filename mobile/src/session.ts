@@ -13,7 +13,7 @@ import { computeDests, createBoard, playMoveSound, playTreeMoveSound, toColor, t
 import { escapeHtml } from "@web/layout";
 import { PracticeRun } from "@web/practiceRun";
 import { PRACTICE_ANIMATION_MS } from "@web/practiceSteps";
-import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, positionAt, sanPathTo } from "@web/tree";
+import { lastMoveAt, lastMoveLabel, lineLevels, mainLines, positionAt, preparedMoves, sanPathTo } from "@web/tree";
 
 import { openAnalysis } from "./analysis";
 import { ANALYSIS_ICON, FILTER_ICON, FLIP_ICON, PREVIOUS_ICON } from "./icons";
@@ -56,12 +56,13 @@ export async function renderSession(
   // lines, each with a button to filter further among its own lines if it
   // has some; above them the whole study, or, deeper, a way back up and all
   // of the line filtered. Each with how often it's played and how well it's
-  // known, filled in after (fillLines).
+  // known, filled in after (fillLines); after its name, in grey, how many
+  // of your moves it holds.
   const levels = lineLevels(tree, studyStart(study), variation);
   const lineLink = (href: string, text: string, current: boolean, line: number | "all", deeper: boolean) =>
     `<div class="lines__row" data-line="${line}">
       <a class="lines__item${current ? " lines__item--current" : ""}" href="${href}" aria-current="${current}">
-        <span class="lines__name">${escapeHtml(text)}</span>
+        <span class="lines__name">${escapeHtml(text)} <span class="lines__count" aria-label="Your prepared moves in this line">(${preparedMoves(tree, line === "all" ? studyStart(study) : line, study.side)})</span></span>
         <span class="lines__figures">${line === "all" || line === levels[levels.length - 1] ? "" : `<span class="line-figure lines__share" aria-label="How often it's played">${figureHtml("share")}</span>`}<span class="line-figure lines__known" aria-label="How well you know it">${figureHtml("known")}</span></span>
       </a>
       ${deeper ? `<button class="lines__deeper" type="button" data-deeper="${line}" aria-label="Filter further, within ${escapeHtml(text)}">›</button>` : `<span class="lines__deeper lines__deeper--none" aria-hidden="true"></span>`}
