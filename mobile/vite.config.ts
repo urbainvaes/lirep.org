@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { cpSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
@@ -30,6 +30,19 @@ function cspScriptHashes(): Plugin {
   };
 }
 
+// Stockfish, the website's own copy (frontend/public/engine), under /m/ too:
+// the app's service worker only sees what is asked from there (public/sw.js),
+// a worker's script and what it loads included, and so keeps it for offline.
+function engineFiles(): Plugin {
+  return {
+    name: "lirep-engine-files",
+    apply: "build",
+    writeBundle(options) {
+      cpSync(fileURLToPath(new URL("../frontend/public/engine", import.meta.url)), resolve(options.dir as string, "engine"), { recursive: true });
+    },
+  };
+}
+
 // What the dev server passes on: /api and /auth to the backend, the site's
 // own files to the website's dev server. (Others than the usual ones for
 // tools/tour, which runs its own.)
@@ -37,7 +50,7 @@ const backend = process.env.LIREP_BACKEND ?? "http://127.0.0.1:8000";
 const website = process.env.LIREP_WEBSITE ?? "http://127.0.0.1:5173";
 
 export default defineConfig({
-  plugins: [cspScriptHashes()],
+  plugins: [cspScriptHashes(), engineFiles()],
   base: "/m/",
   resolve: {
     alias: { "@web": fileURLToPath(new URL("../frontend/src", import.meta.url)) },
@@ -52,6 +65,8 @@ export default defineConfig({
       "/auth": backend,
       // The site's own files the app uses: its fonts and icons.
       "^/(fonts|icon-|apple-touch-icon|favicon)": website,
+      // And Stockfish, which the build copies under /m/ (engineFiles).
+      "^/m/engine/": { target: website, rewrite: (path) => path.replace(/^\/m/, "") },
     },
   },
   build: { outDir: "dist", emptyOutDir: true },

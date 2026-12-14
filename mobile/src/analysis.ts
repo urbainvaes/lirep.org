@@ -34,7 +34,7 @@ import { cachedExplorerData, errorMessage, fetchExplorerData } from "@web/explor
 import { escapeHtml } from "@web/layout";
 import { pathTo, type StudyTree } from "@web/tree";
 
-import { addToPrep, replacePrep } from "./api";
+import { addToPrep, ENGINE_DIR, replacePrep } from "./api";
 import { FLIP_ICON, PRACTICE_ICON } from "./icons";
 
 export interface AnalysisOptions {
@@ -366,8 +366,10 @@ export function openAnalysis(o: AnalysisOptions): () => void {
     if (at !== run) return;
     if (tools.has("explorer") && data) showExplorer(data);
     if (!tools.has("engine") || chess.isGameOver()) return;
-    engine ??= new Engine();
     engineEl.innerHTML = `<p class="analysis__note">Stockfish…</p>`;
+    engine ??= new Engine(ENGINE_DIR, () => {
+      engineEl.innerHTML = `<p class="analysis__note">${navigator.onLine ? "Stockfish couldn't start." : "You're offline, and Stockfish isn't kept on this phone yet: open the app online once to keep it."}</p>`;
+    });
     const shares = moveShares(chess, data);
     const analysis = await engine.analyze(chess.fen(), depth);
     if (at !== run) return;

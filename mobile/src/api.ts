@@ -3,6 +3,7 @@
 
 import type { PracticeSummary } from "@web/api";
 import type { BulletStats } from "@web/bulletStats";
+import { ENGINE_FILES } from "@web/engine";
 import type { ExplorerSettings } from "@web/explorer";
 import { addMove, deleteSubtree, type StudyTree } from "@web/tree";
 
@@ -118,15 +119,23 @@ export function prefetch(): void {
   for (const load of [studies, practiceSummary, () => leaderboard("score")]) void load().catch(() => {});
 }
 
+/** Where the app has Stockfish's files: under /m/, so that the service
+ * worker sees them asked for and keeps them (vite.config.ts, sw.js). */
+export const ENGINE_DIR = "/m/engine/";
+
 /** Fetches each study the service worker doesn't keep yet, and its
  * practice queue, so that it keeps them (sw.js): a study never opened on
- * the phone can then be practised offline too. */
+ * the phone can then be practised offline too. Stockfish likewise, for the
+ * analysis offline. */
 export async function keepForOffline(): Promise<void> {
   try {
     for (const { id } of await studies()) {
       if (await caches.match(`/api/studies/${id}/practice/queue`)) continue;
       await study(id);
       await studyQueue(id);
+    }
+    for (const file of ENGINE_FILES) {
+      if (!(await caches.match(ENGINE_DIR + file))) await (await fetch(ENGINE_DIR + file)).arrayBuffer();
     }
   } catch {
     // Offline, or signed out: next time.

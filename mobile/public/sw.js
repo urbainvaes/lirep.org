@@ -2,9 +2,10 @@
 // keeps what the app last loaded, so that it opens and works offline.
 //
 // - The app's page: from the network, else the copy kept.
-// - Its scripts and styles (hashed names), the site's fonts, Stockfish, and
-//   the board's images and sounds from Lichess's CDN: kept once fetched,
-//   then served from the copy.
+// - Its scripts and styles (hashed names), the site's fonts, Stockfish
+//   (/m/engine/: a worker's requests only come here if its script is under
+//   /m/), and the board's images and sounds from Lichess's CDN: kept once
+//   fetched, then served from the copy.
 // - The site's icons, which keep their names when they change
 //   (tools/mascot.py): from the network, else the copy kept.
 // - The API's answers (studies, practice, queues): from the network, else,
@@ -126,7 +127,7 @@ self.addEventListener("fetch", (event) => {
       if (cachedApi(url.pathname)) event.respondWith(fromNetworkFirst(request, DATA, API_TIMEOUT_MS, undefined, event));
       return;
     }
-    if (/^\/(m\/assets|fonts|engine)\//.test(url.pathname)) {
+    if (/^\/(m\/(assets|engine)|fonts)\//.test(url.pathname)) {
       event.respondWith(fromCacheFirst(request));
       return;
     }

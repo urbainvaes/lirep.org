@@ -1,7 +1,8 @@
 #!/usr/bin/env sh
 # Deploy Lirep's mobile app to the server in one step, apart from the site:
 #   1. copy over what the app is built from: mobile/, the website's code it
-#      shares (frontend/src/) and deploy/ (its Guix package and scripts)
+#      shares (frontend/src/), Stockfish (frontend/public/engine/) and
+#      deploy/ (its Guix package and scripts)
 #   2. build it there and put it live at /m/ (deploy/build-mobile.sh), with
 #      no restart: the site keeps running
 #
@@ -46,7 +47,7 @@ echo "== Copying the mobile app's sources"
 # -R keeps the paths below "./": mobile/ lands in <remote_dir>/mobile/.
 rsync -aR --delete $dry --itemize-changes \
   --exclude=node_modules/ --exclude=/mobile/dist/ --exclude=__pycache__/ \
-  "$root/./mobile/" "$root/./frontend/src/" "$root/./deploy/" \
+  "$root/./mobile/" "$root/./frontend/src/" "$root/./frontend/public/engine/" "$root/./deploy/" \
   "$host:$remote_dir/"
 [ -n "$dry" ] && exit 0
 

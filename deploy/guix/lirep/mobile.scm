@@ -22,8 +22,9 @@
   (dirname (dirname (dirname (dirname (canonicalize-path (search-path %load-path "lirep/mobile.scm")))))))
 
 (define %mobile-source
-  ;; The repository's mobile/ and frontend/src/, nothing else: a change
-  ;; elsewhere doesn't rebuild the app.
+  ;; The repository's mobile/, frontend/src/ and Stockfish's files (which
+  ;; the build copies into the app), nothing else: a change elsewhere
+  ;; doesn't rebuild the app.
   (local-file %repository-root "lirep-mobile-source"
               #:recursive? #t
               #:select?
@@ -36,7 +37,10 @@
                            (string-prefix? "/mobile/" path)
                            (string=? path "/frontend")
                            (string=? path "/frontend/src")
-                           (string-prefix? "/frontend/src/" path)))))))
+                           (string-prefix? "/frontend/src/" path)
+                           (string=? path "/frontend/public")
+                           (string=? path "/frontend/public/engine")
+                           (string-prefix? "/frontend/public/engine/" path)))))))
 
 ;; npm needs the network, so the dependencies are fetched in a fixed-output
 ;; derivation, as for the website (packages.scm).  Update the hash whenever

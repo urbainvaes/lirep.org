@@ -3,7 +3,9 @@
 // stronger than any human). Served from public/engine/, see its LICENSE.txt
 // (GPLv3) for attribution.
 
-const ENGINE_URL = "/engine/stockfish-19-lite-single.js";
+// Its files: the worker's script, and the WebAssembly it loads from beside
+// it.
+export const ENGINE_FILES = ["stockfish-19-lite-single.js", "stockfish-19-lite-single.wasm"] as const;
 export const DEFAULT_SEARCH_DEPTH = 16;
 export const MULTIPV = 5;
 
@@ -39,8 +41,12 @@ export class Engine {
   private linesByRank: Map<number, EngineLine> = new Map();
   private latestDepth = 0;
 
-  constructor() {
-    this.worker = new Worker(ENGINE_URL);
+  /** `dir`: where its files are served from (the mobile app has them
+   * under /m/). `onFail`: called if the worker can't start or breaks, as
+   * when its files can't be fetched. */
+  constructor(dir = "/engine/", onFail?: () => void) {
+    this.worker = new Worker(dir + ENGINE_FILES[0]);
+    if (onFail) this.worker.addEventListener("error", onFail);
     this.readyPromise = new Promise((resolve) => {
       const onHandshake = (event: MessageEvent<string>): void => {
         if (event.data === "uciok") {
