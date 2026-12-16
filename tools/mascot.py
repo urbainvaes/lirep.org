@@ -138,17 +138,13 @@ ICONS = {
     "apple-touch-icon.png": (180, (30, 6, 340)),
     "icon-maskable-512.png": (512, (-40, -54, 480)),
 }
-# The logo inside the mobile app (its top bar, its welcome screen): the same
-# head with nothing behind it, on the app's own colours. (Named as an icon:
-# the app's dev server, its service worker and the site's nginx know icons.)
-LOGO = "icon-rookie-192.png"
 
-def icon(left, top, side, sky=True):
+def icon(left, top, side):
     rook = mascot(*MOODS["happy"]).replace("<svg ", '<svg width="400" height="450" ', 1)
-    gradient = (f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'
-                f'<stop offset="0" stop-color="{ICON_SKY[0]}"/><stop offset="1" stop-color="{ICON_SKY[1]}"/></linearGradient>')
-    behind = f'<defs>{gradient}</defs><rect x="{left}" y="{top}" width="{side}" height="{side}" fill="url(#sky)"/>' if sky else ""
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left} {top} {side} {side}">{behind}{rook}</svg>'
+    sky = (f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'
+           f'<stop offset="0" stop-color="{ICON_SKY[0]}"/><stop offset="1" stop-color="{ICON_SKY[1]}"/></linearGradient>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left} {top} {side} {side}"><defs>{sky}</defs>'
+            f'<rect x="{left}" y="{top}" width="{side}" height="{side}" fill="url(#sky)"/>{rook}</svg>')
 
 public = pathlib.Path(__file__).resolve().parent.parent / "frontend/public"
 out = public / "mascot"
@@ -157,5 +153,4 @@ for mood, parts in MOODS.items():
     (out / f"{mood}.svg").write_text(mascot(*parts))
 for name, (pixels, window) in ICONS.items():
     subprocess.run(["rsvg-convert", "-w", str(pixels), "-h", str(pixels), "-o", str(public / name)], input=icon(*window).encode(), check=True)
-subprocess.run(["rsvg-convert", "-w", "192", "-h", "192", "-o", str(public / LOGO)], input=icon(*ICONS["icon-192.png"][1], sky=False).encode(), check=True)
-print(f"{len(MOODS)} moods written to {out}, {len(ICONS)} icons and the logo to {public}")
+print(f"{len(MOODS)} moods written to {out}, {len(ICONS)} icons to {public}")
