@@ -121,6 +121,8 @@ function api() {
   };
   context.require = (name) => {
     if (name === "./practiceQueue") return rules();
+    // Offline mode, when the test turns it on.
+    if (name === "./network") return { offlineMode: () => Boolean(context.offlineMode) };
     // The copies kept in memory, as in the app.
     if (name === "./kept") {
       const kept = { exports: {}, Date };
@@ -212,4 +214,31 @@ test("offline, the summary kept from before counts the answers made since", asyn
   ctx.fetch = async () => Response.json(summary, { headers: { Date: new Date(now + 120_000).toUTCString() } });
   await ctx.exports.recordAttempt(7, 2, true); // drops the summary kept in memory
   assert.equal((await ctx.exports.practiceSummary())["7"].newCount, 2);
+});
+
+test("in offline mode, what is kept on the phone is read there, and the network asked nothing", async () => {
+  const ctx = api();
+  const summary = { 7: { totalItems: 2, dueCount: 1, newCount: 1, aggregateKnowledge: 0.5 } };
+  const asked = [];
+  ctx.fetch = async (url) => {
+    asked.push(url);
+    return Response.json({});
+  };
+  // The service worker's copies: the summary, not the studies.
+  ctx.caches = { match: async (url) => (url === "/api/practice/summary" ? Response.json(summary) : undefined) };
+  ctx.offlineMode = true;
+  assert.equal((await ctx.exports.practiceSummary())["7"].dueCount, 1);
+  // (NotKept, which names what is missing.)
+  await assert.rejects(ctx.exports.studies(), { message: "/api/studies" });
+  // Nothing is saved either: a study's prep is left as it is.
+  await assert.rejects(ctx.exports.replacePrep(7, ["e4"]), /Offline mode/);
+  assert.deepEqual(asked, []);
+  // Off again: the server is asked.
+  ctx.offlineMode = false;
+  ctx.fetch = async (url) => {
+    asked.push(url);
+    return Response.json([]);
+  };
+  assert.deepEqual([...(await ctx.exports.studies())], []);
+  assert.deepEqual(asked, ["/api/studies"]);
 });

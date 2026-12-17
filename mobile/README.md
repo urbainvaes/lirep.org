@@ -81,6 +81,15 @@ The app works offline, from what it last loaded:
   browser.
 - The Explorer's data and Stockfish's evaluations are the browser's caches,
   as on the website.
+- **Offline mode**, for a connection that comes and goes: the dot at the
+  top right of the tabs' screens (green online, grey with no connection)
+  turns it on with a tap, and goes orange; a note above the bottom bar says
+  "Offline mode". No screen then waits for the network: the app reads the
+  service worker's copies itself (`src/api.ts`), answers and runs wait in
+  the outbox, and what isn't kept on the phone says so, with a button to
+  turn the mode off. It stays on, the app closed or not, until the dot is
+  tapped again (`src/network.ts`): what waited then goes out, and the list
+  on the screen is asked of the server again.
 
 The site's nginx serves `sw.js` without validators, like the pages, so that
 browsers see a new one.

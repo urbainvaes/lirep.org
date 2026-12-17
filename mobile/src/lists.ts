@@ -7,6 +7,7 @@ import { escapeHtml } from "@web/layout";
 import { evalPiece, formatExpectedEval, pieceBadgeHtml, scoreTier } from "@web/scoreTiers";
 
 import { leaderboard, practiceSummary, studies, type PracticeSummary, type Ranked, type StudyListItem as Study } from "./api";
+import { net, type Net } from "./network";
 
 type Tab = "studies" | "practice" | "community" | "profile";
 
@@ -14,6 +15,20 @@ const STUDIES_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none
 const COMMUNITY_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
 const PROFILE_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
 const PRACTICE_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>`;
+
+const NET_LABELS: Record<Net, string> = {
+  online: "Online. Tap for offline mode.",
+  offline: "No connection. Tap for offline mode.",
+  held: "Offline mode. Tap to go back online.",
+};
+
+/** The dot at the top right of a tab's screen: green online, grey with no
+ * connection, orange in offline mode (network.ts), which a tap turns on
+ * and off (main.ts). */
+export function netDot(): string {
+  const state = net();
+  return `<button class="bar__net" type="button" data-net="${state}" aria-pressed="${state === "held"}" aria-label="${NET_LABELS[state]}" title="${NET_LABELS[state]}"></button>`;
+}
 
 export function shell(tab: Tab, title: string, aside: string, body: string, back?: string): string {
   const link = (to: Tab, href: string, icon: string, label: string) =>
@@ -24,6 +39,7 @@ export function shell(tab: Tab, title: string, aside: string, body: string, back
         ${back ? `<a class="bar__back" href="${back}" aria-label="Back to Studies">‹</a>` : '<span class="bar__logo" aria-hidden="true"></span>'}
         <h1 class="bar__title">${title}</h1>
         <span class="bar__aside">${aside}</span>
+        ${netDot()}
       </header>
       <main class="list">${body}</main>
       <nav class="tabs" aria-label="Screens">

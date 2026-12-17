@@ -47,6 +47,27 @@ test("empty startup flush does not prevent later offline/reconnect sync", async 
   assert.equal(sent, 2);
 });
 
+test("held (offline mode), nothing is sent and it waits; let go, it goes out", async () => {
+  const box = outbox();
+  let sent = 0;
+  box.context.fetch = async () => {
+    sent += 1;
+    return Response.json({});
+  };
+  box.hold(true);
+  assert.equal((await box.send("/attempt", { nodeId: 1, correct: true })).status, "offline");
+  assert.equal((await box.send("/attempt", { nodeId: 2, correct: false })).status, "offline");
+  // Not even when the phone says the connection is back.
+  box.listeners.online();
+  await box.flush();
+  assert.equal(sent, 0);
+  assert.equal(JSON.parse(box.storage.get("lirep-m-outbox")).length, 2);
+  box.hold(false);
+  await box.flush();
+  assert.equal(sent, 2);
+  assert.equal(box.storage.get("lirep-m-outbox"), "[]");
+});
+
 test("what is sent again carries the same id, so the server counts it once", async () => {
   const box = outbox();
   const bodies = [];

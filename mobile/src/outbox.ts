@@ -115,7 +115,18 @@ type Result = { status: "sent"; data: unknown } | { status: "refused" } | { stat
 
 type Posted = { status: "sent"; data: unknown } | { status: "refused" } | { status: "offline" };
 
+// Held (offline mode, chosen by hand: network.ts): nothing is sent, and
+// everything waits, as with no connection.
+let held = false;
+
+/** Holds what is to be sent, or lets it go again (and sends what waits). */
+export function hold(on: boolean): void {
+  held = on;
+  if (!on) void flush();
+}
+
 async function post(item: Item): Promise<Posted> {
+  if (held) return { status: "offline" };
   let res: Response;
   try {
     res = await fetch(item.url, {
@@ -151,6 +162,7 @@ function remove(item: Item): void {
 }
 
 async function drain(): Promise<void> {
+  if (held) return;
   // Only the signed-in account's, and only once it is known who that is.
   const user = await identify();
   if (!user) return;

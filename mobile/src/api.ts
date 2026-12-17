@@ -8,6 +8,7 @@ import type { ExplorerSettings } from "@web/explorer";
 import { addMove, deleteSubtree, type StudyTree } from "@web/tree";
 
 import { drop, keptGet } from "./kept";
+import { offlineMode } from "./network";
 import { send } from "./outbox";
 import { applyAnswer, buildQueue, type PracticeState, seenAt, studyKnowledge, summarize } from "./practiceQueue";
 
@@ -77,8 +78,12 @@ export class ServerError extends Error {
   }
 }
 
+/** Thrown in offline mode (network.ts) for what isn't kept on the phone. */
+export class NotKept extends Error {}
+
 /** Why loading failed, in short, for the screen. */
 export function loadFailure(err: unknown): string {
+  if (err instanceof NotKept) return "Offline mode is on, and this isn't kept on this phone yet.";
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "No internet connection.";
   if (err instanceof ServerError) {
     return err.status >= 500 ? `Lirep's server failed (${err.status}); try again later.` : `Lirep refused the request (${err.status}).`;
@@ -87,6 +92,14 @@ export function loadFailure(err: unknown): string {
 }
 
 async function fetchOk(url: string): Promise<Response> {
+  // Offline mode: the copy the service worker keeps (public/sw.js), read
+  // here, and no request at all (through the worker, the network would be
+  // waited for first).
+  if (offlineMode()) {
+    const copy = await globalThis.caches?.match(url).catch(() => undefined);
+    if (!copy) throw new NotKept(url);
+    return copy;
+  }
   const res = await fetch(url, { credentials: "same-origin" });
   if (res.status === 401) {
     drop();
@@ -119,6 +132,7 @@ export const ENGINE_DIR = "/m/engine/";
  * the phone can then be practised offline too. Stockfish likewise, for the
  * analysis offline. */
 export async function keepForOffline(): Promise<void> {
+  if (offlineMode()) return; // nothing is asked of the network
   try {
     for (const { id } of await studies()) {
       if (await caches.match(`/api/studies/${id}/practice/queue`)) continue;
@@ -168,6 +182,7 @@ export const replacePrep = (id: number, line: string[]) => changePrep(id, line, 
 export const addToPrep = (id: number, line: string[]) => changePrep(id, line, "add");
 
 async function changePrep(id: number, line: string[], how: "replace" | "add"): Promise<StudyTree> {
+  if (offlineMode()) throw new Error("Offline mode is on: nothing was saved.");
   const study = await get<Study>(`/api/studies/${id}`);
   const tree = study.tree;
   let nodeId = tree.rootId;

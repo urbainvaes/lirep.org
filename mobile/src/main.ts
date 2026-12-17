@@ -20,11 +20,12 @@ import "./style.css";
 
 
 import { applyBoardLook } from "./boardLook";
-import { SignedOut, keepForOffline, loadFailure, me, prefetch, signInUrl } from "./api";
-import { onRenewed } from "./kept";
-import { flush, onWaiting, setUser } from "./outbox";
+import { NotKept, SignedOut, keepForOffline, loadFailure, me, prefetch, signInUrl } from "./api";
+import { expire, onRenewed } from "./kept";
+import { net, offlineMode, onOfflineMode, setOfflineMode } from "./network";
+import { flush, hold, onWaiting, setUser } from "./outbox";
 import { renderBullet } from "./bullet";
-import { renderCommunity, renderPracticeList, renderStudies } from "./lists";
+import { netDot, renderCommunity, renderPracticeList, renderStudies } from "./lists";
 import { renderProfile } from "./profile";
 import { renderSession } from "./session";
 import { renderStats } from "./stats";
@@ -95,17 +96,25 @@ async function route(): Promise<void> {
   } catch (err) {
     if (!isCurrent()) return;
     if (err instanceof SignedOut) return signedOut();
+    // In offline mode, what isn't kept on the phone: the way out is to
+    // turn the mode off (this screen has no dot).
+    const held = err instanceof NotKept;
     app.innerHTML = `
       <main class="welcome">
         <p>${
-          navigator.onLine
-            ? loadFailure(err)
-            : "You're offline, and this page isn't kept on this phone yet: open the app online once to keep it."
+          held
+            ? "Offline mode is on, and this page isn't kept on this phone yet."
+            : navigator.onLine
+              ? loadFailure(err)
+              : "You're offline, and this page isn't kept on this phone yet: open the app online once to keep it."
         }</p>
-        <button class="button" type="button" id="retry">Try again</button>
+        <button class="button" type="button" id="retry">${held ? "Turn offline mode off" : "Try again"}</button>
       </main>
     `;
-    document.getElementById("retry")?.addEventListener("click", () => void route());
+    document.getElementById("retry")?.addEventListener("click", () => {
+      if (held) setOfflineMode(false);
+      void route();
+    });
   }
 }
 
@@ -140,7 +149,27 @@ onRenewed((_url, failure) => {
   } else if (!failure) void redrawList();
 });
 
-// Offline, or answers waiting to be sent: a small note above the bottom bar.
+// Offline mode (network.ts): a tap on the dot at the top right of a tab's
+// screen turns it on and off. On, nothing is sent (the outbox holds it) and
+// the screens are read off the phone (api.ts). Off again, what waited goes
+// out, then the list on the screen is asked of the server again, and what
+// isn't kept on the phone yet is fetched.
+hold(offlineMode());
+app.addEventListener("click", (e) => {
+  if ((e.target as HTMLElement).closest(".bar__net")) setOfflineMode(!offlineMode());
+});
+onOfflineMode(() => {
+  hold(offlineMode());
+  if (offlineMode()) return;
+  void flush().then(() => {
+    expire();
+    void redrawList();
+    void keepForOffline();
+  });
+});
+
+// Offline, or answers waiting to be sent: a small note above the bottom
+// bar. And the dot at the top right, which says the same.
 function showNetwork(): void {
   const note = document.createElement("div");
   note.className = "net";
@@ -151,9 +180,10 @@ function showNetwork(): void {
   const show = () => {
     // (Not stored: the phone's storage is full or blocked; see outbox.ts.)
     const toSend = waiting ? `${waiting} to send${stored ? "" : " (not stored: keep the app open)"}` : "";
-    const parts = [navigator.onLine ? "" : "Offline", toSend].filter(Boolean);
+    const parts = [{ online: "", offline: "Offline", held: "Offline mode" }[net()], toSend].filter(Boolean);
     note.textContent = parts.join(" · ");
     note.hidden = !parts.length;
+    document.querySelectorAll(".bar__net").forEach((dot) => (dot.outerHTML = netDot()));
   };
   onWaiting((count, kept) => {
     waiting = count;
@@ -162,6 +192,7 @@ function showNetwork(): void {
   });
   window.addEventListener("online", show);
   window.addEventListener("offline", show);
+  onOfflineMode(show);
 }
 
 async function start(): Promise<void> {

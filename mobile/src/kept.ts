@@ -62,6 +62,12 @@ export function drop(url?: string): void {
   else kept.delete(url);
 }
 
+/** Every copy is an old one from now on: still given to who takes old
+ * ones, and renewed. (Back online: the copies were read off the phone.) */
+export function expire(): void {
+  for (const copy of kept.values()) copy.at = -Infinity;
+}
+
 /** `tell` is called when an old copy's renewal has come (`url`), or has
  * failed (`failure`: why). */
 export function onRenewed(tell: (url: string, failure?: unknown) => void): void {

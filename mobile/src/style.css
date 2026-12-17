@@ -184,6 +184,38 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+/* The connection's dot (lists.ts), a button as wide as a finger around
+   it: green online, grey with no connection, orange in offline mode. */
+.bar__net {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: -4px -12px -4px -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.bar__net::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--good);
+  content: "";
+}
+
+.bar__net[data-net="offline"]::before {
+  background: var(--text-dim);
+}
+
+.bar__net[data-net="held"]::before {
+  background: var(--warn);
+}
+
 .bar__back {
   display: inline-flex;
   align-items: center;
