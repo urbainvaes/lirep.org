@@ -83,7 +83,8 @@ function appearance(): string {
 
 /** Returns what to undo on leaving: the choices' listener. */
 export async function renderProfile(app: HTMLElement, isCurrent = () => true): Promise<() => void> {
-  const account = await me();
+  // Who is signed in, as the app's start had it: no wait for the server.
+  const account = await me(true);
   // Another screen was asked for meanwhile: nothing is drawn.
   if (!isCurrent()) return () => {};
   const name = account.displayName ?? "";

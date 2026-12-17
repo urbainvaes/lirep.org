@@ -121,6 +121,12 @@ function api() {
   };
   context.require = (name) => {
     if (name === "./practiceQueue") return rules();
+    // The copies kept in memory, as in the app.
+    if (name === "./kept") {
+      const kept = { exports: {}, Date };
+      vm.runInNewContext(transpile("kept"), kept);
+      return kept.exports;
+    }
     if (name === "./outbox") {
       return {
         send: async (url, body) => {

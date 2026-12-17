@@ -71,7 +71,7 @@ const empty = (text: string) => `<p class="list__empty">${text}<br><a href="/">l
 
 /** The studies: badge, name, expected score and evaluation. */
 export async function renderStudies(app: HTMLElement, isCurrent = () => true): Promise<void> {
-  const list = await studies();
+  const list = await studies(true);
   if (!isCurrent()) return;
   const studyRow = (study: Study) => {
     const score = study.stats?.winProbability;
@@ -96,7 +96,7 @@ function knowledgeRing(knowledge: number | null): string {
 /** Practice: what's due in all, then each study's knowledge and dues, in
  * the Studies tab's order. */
 export async function renderPracticeList(app: HTMLElement, isCurrent = () => true): Promise<void> {
-  const [list, summaries] = await Promise.all([studies(), practiceSummary()]);
+  const [list, summaries] = await Promise.all([studies(true), practiceSummary(true)]);
   if (!isCurrent()) return;
   const summary = (study: Study): PracticeSummary | undefined => summaries[String(study.id)];
   const due = (study: Study) => summary(study)?.dueCount ?? 0;
@@ -122,7 +122,7 @@ export async function renderPracticeList(app: HTMLElement, isCurrent = () => tru
  * White's then Black's: rank, badge, name, value and author. A row opens
  * the study on the website's read-only page. */
 export async function renderCommunity(app: HTMLElement, by: "score" | "eval", isCurrent = () => true): Promise<void> {
-  const rows = await leaderboard(by);
+  const rows = await leaderboard(by, true);
   if (!isCurrent()) return;
   const rowOf = (r: Ranked) => {
     const stats = r.badge ?? { winProbability: r.winProbability ?? undefined, evalCp: r.evalCp ?? undefined };

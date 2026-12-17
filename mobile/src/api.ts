@@ -7,6 +7,7 @@ import { ENGINE_FILES } from "@web/engine";
 import type { ExplorerSettings } from "@web/explorer";
 import { addMove, deleteSubtree, type StudyTree } from "@web/tree";
 
+import { drop, keptGet } from "./kept";
 import { send } from "./outbox";
 import { applyAnswer, buildQueue, type PracticeState, seenAt, studyKnowledge, summarize } from "./practiceQueue";
 
@@ -88,7 +89,7 @@ export function loadFailure(err: unknown): string {
 async function fetchOk(url: string): Promise<Response> {
   const res = await fetch(url, { credentials: "same-origin" });
   if (res.status === 401) {
-    kept.clear();
+    drop();
     throw new SignedOut();
   }
   if (!res.ok) throw new ServerError(res.status, url);
@@ -99,20 +100,10 @@ async function get<T>(url: string): Promise<T> {
   return (await fetchOk(url)).json() as Promise<T>;
 }
 
-// The lists' answers are kept a minute in memory, so that going back to a
-// tab doesn't wait for the network. What the app changes itself (answers,
-// runs) drops the copies it makes stale.
-const KEEP_MS = 60_000;
-const kept = new Map<string, { at: number; data: Promise<unknown> }>();
-
-function keptGet<T>(url: string, load: (url: string) => Promise<T> = get): Promise<T> {
-  const copy = kept.get(url);
-  if (copy && Date.now() - copy.at < KEEP_MS) return copy.data as Promise<T>;
-  const data = load(url);
-  kept.set(url, { at: Date.now(), data });
-  data.catch(() => kept.get(url)?.data === data && kept.delete(url));
-  return data;
-}
+// What the tabs are drawn from is kept in memory (kept.ts), so that a tap
+// on a tab doesn't wait for the network. `old`, below: a copy over a
+// minute old will do, for a screen that is drawn again once the server's
+// answer has come (main.ts).
 
 /** Fetches the main tabs' data ahead, so the first switch is quick too. */
 export function prefetch(): void {
@@ -142,19 +133,26 @@ export async function keepForOffline(): Promise<void> {
   }
 }
 
-export async function me(): Promise<{ authenticated: boolean; username?: string; displayName?: string; preferences?: { badgeShine?: string; badgeIcons?: string } }> {
-  return get("/api/me");
+export interface Account {
+  authenticated: boolean;
+  username?: string;
+  displayName?: string;
+  preferences?: { badgeShine?: string; badgeIcons?: string };
 }
+
+/** Who is signed in: asked at the app's start; `old`, as the start had it
+ * (the Profile tab, which then needn't wait). */
+export const me = (old = false) => keptGet<Account>("/api/me", get, old);
 
 /** A study as the server lists it: without its tree. */
 export type StudyListItem = Omit<Study, "tree">;
 
 /** The account's studies, in its order, without the archived ones. */
-export async function studies(): Promise<StudyListItem[]> {
-  return (await keptGet<StudyListItem[]>("/api/studies")).filter((study) => !study.archived);
+export async function studies(old = false): Promise<StudyListItem[]> {
+  return (await keptGet<StudyListItem[]>("/api/studies", get, old)).filter((study) => !study.archived);
 }
 
-export const study = (id: number) => keptGet<Study>(`/api/studies/${id}`);
+export const study = (id: number) => keptGet<Study>(`/api/studies/${id}`, get);
 
 /** Puts `line` (from the initial position) into study `id` in place of
  * the move of yours where it leaves the prep, and of everything after that
@@ -204,20 +202,20 @@ async function changePrep(id: number, line: string[], how: "replace" | "add"): P
   if (res.status === 401) throw new Error("Signed out: sign in again to save.");
   if (res.status === 409) throw new Error("The study has changed meanwhile. Nothing was saved: try again.");
   if (!res.ok) throw new Error("The study couldn't be saved.");
-  kept.delete(`/api/studies/${id}`);
-  kept.delete("/api/studies");
+  drop(`/api/studies/${id}`);
+  drop("/api/studies");
   return tree;
 }
 
 /** Each study's practice summary, by id. A study with answers made here
  * since the summary was (a copy kept offline) has it worked out here, from
  * the states, as the server will have it. */
-export async function practiceSummary(): Promise<Record<string, PracticeSummary>> {
+export async function practiceSummary(old = false): Promise<Record<string, PracticeSummary>> {
   const { summaries, madeAt } = await keptGet("/api/practice/summary", async (url) => {
     const res = await fetchOk(url);
     const summaries = (await res.json()) as Record<string, PracticeSummary>;
     return { summaries, madeAt: Date.parse(res.headers.get("Date") ?? "") || 0 };
-  });
+  }, old);
   const now = Date.now();
   const result = { ...summaries };
   for (const [id, mine] of Object.entries(readLocal())) {
@@ -361,7 +359,7 @@ export async function recordAttempt(id: number, nodeId: number, correct: boolean
     writeLocal(local);
   }
   const result = await send(`/api/studies/${id}/practice/attempt`, { nodeId, correct, answeredAt: at });
-  kept.delete("/api/practice/summary");
+  drop("/api/practice/summary");
   if (result.status === "offline") return { streak, later: true, unstored: !result.stored };
   if (result.status === "sent") return result.data as Attempt;
   const local = readLocal();
@@ -374,7 +372,7 @@ export async function recordAttempt(id: number, nodeId: number, correct: boolean
  * (offline: it waits in the outbox). */
 export async function recordRun(id: number, run: object): Promise<BulletStats | null> {
   const result = await send(`/api/studies/${id}/bullet/runs`, run);
-  kept.delete("/api/practice/summary");
+  drop("/api/practice/summary");
   return result.status === "sent" ? (result.data as BulletStats) : null;
 }
 
@@ -393,8 +391,8 @@ export interface Ranked {
 }
 
 /** The leaderboard by expected score ("score") or evaluation ("eval"). */
-export const leaderboard = (by: "score" | "eval") =>
-  keptGet<Ranked[]>(by === "score" ? "/api/community/openings" : "/api/community/openings-by-eval");
+export const leaderboard = (by: "score" | "eval", old = false) =>
+  keptGet<Ranked[]>(by === "score" ? "/api/community/openings" : "/api/community/openings-by-eval", get, old);
 
 /** Signing in with Lichess, then back to where the app was. */
 export function signInUrl(): string {

@@ -21,6 +21,7 @@ import "./style.css";
 
 import { applyBoardLook } from "./boardLook";
 import { SignedOut, keepForOffline, loadFailure, me, prefetch, signInUrl } from "./api";
+import { onRenewed } from "./kept";
 import { flush, onWaiting, setUser } from "./outbox";
 import { renderBullet } from "./bullet";
 import { renderCommunity, renderPracticeList, renderStudies } from "./lists";
@@ -37,6 +38,19 @@ let leave: (() => void) | null = null;
 // asked for is the older one, and must neither draw itself over the newer
 // nor leave its own clean-up in `leave`.
 let navigation = 0;
+// The list on the screen, if it shows one of the tabs' lists: how to draw
+// it again (see redrawList).
+let list: ((into: HTMLElement, isCurrent: () => boolean) => Promise<void>) | null = null;
+// Whether the screen is one of the tabs', a list's or the Profile's.
+let onTab = false;
+
+/** The list a tab's address shows: Studies, Community, or Practice, the
+ * home screen (#/; #/practice too, as it used to be). */
+function listOf(hash: string): (into: HTMLElement, isCurrent: () => boolean) => Promise<void> {
+  if (hash.startsWith("#/studies")) return renderStudies;
+  if (hash.startsWith("#/community")) return (into, isCurrent) => renderCommunity(into, hash === "#/community/eval" ? "eval" : "score", isCurrent);
+  return renderPracticeList;
+}
 
 function signedOut(): void {
   app.innerHTML = `
@@ -52,6 +66,8 @@ function signedOut(): void {
 async function route(): Promise<void> {
   leave?.();
   leave = null;
+  list = null;
+  onTab = false;
   const mine = ++navigation;
   const isCurrent = () => mine === navigation;
   const hash = location.hash || "#/";
@@ -65,11 +81,14 @@ async function route(): Promise<void> {
     else if (bullet) undo = await renderBullet(app, Number(bullet[1]), bullet[2] ? Number(bullet[2]) : null, isCurrent);
     else if (view) undo = await renderStudyView(app, Number(view[1]), isCurrent);
     else if (stats) await renderStats(app, Number(stats[1]), isCurrent);
-    else if (hash.startsWith("#/studies")) await renderStudies(app, isCurrent);
-    else if (hash.startsWith("#/profile")) undo = await renderProfile(app, isCurrent);
-    else if (hash.startsWith("#/community")) await renderCommunity(app, hash === "#/community/eval" ? "eval" : "score", isCurrent);
-    // Practice is the home screen (#/; #/practice too, as it used to be).
-    else await renderPracticeList(app, isCurrent);
+    else if (hash.startsWith("#/profile")) {
+      undo = await renderProfile(app, isCurrent);
+      if (isCurrent()) onTab = true;
+    } else {
+      const draw = listOf(hash);
+      await draw(app, isCurrent);
+      if (isCurrent()) [list, onTab] = [draw, true];
+    }
     // Overtaken while it loaded: what it set up, if anything, is undone.
     if (isCurrent()) leave = undo;
     else undo?.();
@@ -89,6 +108,37 @@ async function route(): Promise<void> {
     document.getElementById("retry")?.addEventListener("click", () => void route());
   }
 }
+
+// A tab is drawn at once from what the app holds, which may be over a
+// minute old (kept.ts): when the server's answer has come, its list is
+// drawn again. Apart first: a list that comes out the same is left alone
+// (replacing it would lose a tap under way), and one that changed stays
+// where it was scrolled to.
+async function redrawList(): Promise<void> {
+  const draw = list;
+  if (!draw) return;
+  const mine = navigation;
+  const isCurrent = () => mine === navigation && list === draw;
+  const apart = document.createElement("div");
+  try {
+    await draw(apart, isCurrent);
+  } catch {
+    return; // the screen stays as it is
+  }
+  if (!isCurrent() || !apart.innerHTML || apart.innerHTML === app.innerHTML) return;
+  const scrolled = app.querySelector(".list")?.scrollTop ?? 0;
+  app.replaceChildren(...apart.childNodes);
+  const now = app.querySelector(".list");
+  if (now) now.scrollTop = scrolled;
+}
+
+onRenewed((_url, failure) => {
+  // Signed out meanwhile: a tab is asked for again, and says so (another
+  // screen finds out by itself).
+  if (failure instanceof SignedOut) {
+    if (onTab) void route();
+  } else if (!failure) void redrawList();
+});
 
 // Offline, or answers waiting to be sent: a small note above the bottom bar.
 function showNetwork(): void {
