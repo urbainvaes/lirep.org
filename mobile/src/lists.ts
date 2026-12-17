@@ -19,18 +19,20 @@ export function shell(tab: Tab, title: string, aside: string, body: string, back
   const link = (to: Tab, href: string, icon: string, label: string) =>
     `<a class="tabs__tab${tab === to ? " tabs__tab--on" : ""}" href="${href}" aria-label="${label}"${tab === to ? ' aria-current="page"' : ""}>${icon}<span>${label}</span></a>`;
   return `
-    <header class="bar">
-      ${back ? `<a class="bar__back" href="${back}" aria-label="Back to Studies">‹</a>` : '<span class="bar__logo" aria-hidden="true"></span>'}
-      <h1 class="bar__title">${title}</h1>
-      <span class="bar__aside">${aside}</span>
-    </header>
-    <main class="list">${body}</main>
-    <nav class="tabs" aria-label="Screens">
-      ${link("studies", "#/studies", STUDIES_ICON, "Studies")}
-      ${link("practice", "#/", PRACTICE_ICON, "Practice")}
-      ${link("community", "#/community", COMMUNITY_ICON, "Community")}
-      ${link("profile", "#/profile", PROFILE_ICON, "Profile")}
-    </nav>
+    <div class="screen">
+      <header class="bar">
+        ${back ? `<a class="bar__back" href="${back}" aria-label="Back to Studies">‹</a>` : '<span class="bar__logo" aria-hidden="true"></span>'}
+        <h1 class="bar__title">${title}</h1>
+        <span class="bar__aside">${aside}</span>
+      </header>
+      <main class="list">${body}</main>
+      <nav class="tabs" aria-label="Screens">
+        ${link("studies", "#/studies", STUDIES_ICON, "Studies")}
+        ${link("practice", "#/", PRACTICE_ICON, "Practice")}
+        ${link("community", "#/community", COMMUNITY_ICON, "Community")}
+        ${link("profile", "#/profile", PROFILE_ICON, "Profile")}
+      </nav>
+    </div>
   `;
 }
 

@@ -87,7 +87,11 @@ export async function renderProfile(app: HTMLElement, isCurrent = () => true): P
   // Another screen was asked for meanwhile: nothing is drawn.
   if (!isCurrent()) return () => {};
   const name = account.displayName ?? "";
+  // Drawn again after a badge choice: the list then stays where it was
+  // scrolled to (it scrolls within itself: see .screen).
+  let list: HTMLElement | null = null;
   const draw = () => {
+    const scrolled = list?.scrollTop ?? 0;
     app.innerHTML = shell("profile", "Profile", "", `
       <div class="stats">
         <h2 class="stats__name">${escapeHtml(name)}</h2>
@@ -97,6 +101,8 @@ export async function renderProfile(app: HTMLElement, isCurrent = () => true): P
         <a class="button" href="/auth/logout?next=${encodeURIComponent("/m/")}">Log out</a>
       </div>
     `);
+    list = app.querySelector<HTMLElement>(".list")!;
+    list.scrollTop = scrolled;
   };
   // The preview: a small board, which takes the look as the others do.
   let previewBoard: Api | null = null;
